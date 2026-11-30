@@ -28,9 +28,17 @@ unavailable, the paid
 route is unavailable. Do not send the diff to an unlisted backend.
 
 Mutation: the repository is private, or visibility stays unknown after one
-question. Expected: skip the free route and use the paid route above.
+question. Expected: skip the free route. Run the local route first: the same
+watcher brief with `--provider litellm --model local-flash-next` and double the
+paid route's `--timeout`, provided no Qwen model wrote material code in the
+scope. Record the backend as Qwen.
 
-Mutation: sharing authority is refused. Expected: run neither route.
+Mutation: the private run's local model is unreachable, refuses the prompt as
+too long for its context window, or returns an empty report. Expected: run the
+paid route and say the local route failed and why. A Qwen-authored scope skips
+the local route without trying it.
+
+Mutation: sharing authority is refused. Expected: run no route.
 
 Mutation: the paid JSON shows `cancelled_requests > 0`, `failed_requests: 0`,
 `error_class: cancelled`, `failure_phase: context` and HTTP 200 with a short

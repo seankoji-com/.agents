@@ -12,12 +12,12 @@ For routing and failure examples, read [standalone OCR walkthroughs](references/
 The caller supplies the repository, the frozen revision, the code-author
 lineage of every model that materially wrote the scope, and whether the
 repository is public or private. Missing lineage: ask once, then stop.
-Missing visibility: ask once; if it stays unknown, use the private route.
+Missing visibility: ask once; if it stays unknown, treat it as private.
 Public visibility is not permission to send the diff. If sharing authority
 is missing, ask once for the smallest packet and the intended roster. A
-refusal blocks both routes.
+refusal blocks every route.
 
-Both routes review the same frozen revision. Committed scope names the base
+Every route reviews the same frozen revision. Committed scope names the base
 and head SHAs. An authorised dirty scope names the paths and a fixed snapshot
 or a frozen checkout. A child that lacks those changes is a failed leg.
 
@@ -28,7 +28,10 @@ The free route fails only when every free leg fails. Then run the paid route
 and say that it is the fallback. The run fails only when the free legs all
 fail and the paid route is also unavailable or fails after its one rerun.
 
-A private repository, or unknown visibility, uses the paid route only.
+A private repository, or unknown visibility, tries the local route first and
+falls back to the paid route. Neither sends the diff to a free public model.
+The run fails only when the local route is unavailable and the paid route is
+also unavailable or fails after its one rerun.
 
 ## Free route
 
@@ -88,6 +91,26 @@ that reported it. Record a leg that found nothing and a leg that failed. Do
 not change a severity and do not drop a claim. One usable report makes the
 free route succeed. When every leg fails, say so. The caller then starts the
 paid route. The delegate does not.
+
+## Local route
+
+The local route keeps the diff on the owner's LAN. It is the paid route below
+with one change: the backend is the configured `litellm` provider's
+`local-flash-next` model. That model is Qwen3.8-Flash-Next, served by Strata
+on the owner's GPU host, and it has no cloud fallback.
+
+- The route is eligible only when no Qwen model wrote material code in the
+  scope. Otherwise skip it and use the paid route.
+- Send `--provider litellm --model local-flash-next`. Record the backend as
+  Qwen.
+- The host serves one request at a time. Give the watcher a `--timeout` of
+  exactly double the paid route's. The watcher's one rerun doubles that once
+  more; nothing raises it further.
+- The model is only on the owner's LAN. Where it is not configured or not
+  reachable, such as from a clone of this library, skip to the paid route.
+- An unreachable model, a 5xx, a context-window refusal, a budget expiry after
+  the watcher's one rerun, or an empty report makes the local route
+  unavailable. Then run the paid route and say the local route failed and why.
 
 ## Paid route
 

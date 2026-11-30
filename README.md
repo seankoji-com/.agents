@@ -192,7 +192,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [implement](skills/implement/SKILL.md): Move substantial coding into a separate workspace and return reviewed commits to the main conversation for integration. Requires T3 delegation.
 - [plan-report](skills/plan-report/SKILL.md): Show proposed plans, progress and final calibration on a timeline from a private ledger.
 - [review](skills/review/SKILL.md): Evaluate a plan, change, or release against its requirements. Code reviewers differ in family from code authors. Return evidence-backed findings without edits.
-- [ocr](skills/ocr/SKILL.md): Run OpenCodeReview on a frozen diff. A public repository draws up to three free OpenCode reviewers and returns one grouped report. A private one runs the `ocr` CLI through one watcher.
+- [ocr](skills/ocr/SKILL.md): Run OpenCodeReview on a frozen diff. A public repository draws up to three free OpenCode reviewers and returns one grouped report. A private one runs the `ocr` CLI through one watcher, first against a local model that keeps the diff on the LAN, then a paid backend if that fails.
 - [review-loop](skills/review-loop/SKILL.md): Run up to two scored reviews by default, keeping an HTML score graph. On failure, the caller diagnoses the cause, adjusts and invokes up to two more rounds. A second failure goes to the operator for a decision.
 - [hillclimb](skills/hillclimb/SKILL.md): Run review-loop without a default round cap. When the primary scores at least 90% of target, the second reviewer joins on the same candidate. Two consecutive scores below the phase high trigger recovery.
 - [test-writer](skills/test-writer/SKILL.md): Choose tests that catch consequential failures, with attention to reliability, maintenance, and CI time.
@@ -410,7 +410,10 @@ Reading the instructions needs no running service. Python helpers require Python
 3.10+ and the standard library. The paid OCR route needs the installed
 [OpenCodeReview CLI](https://github.com/alibaba/open-code-review) and a configured,
 authorised OCR provider. A public repository uses free OpenCode models first and
-falls back to that CLI only when every free reviewer fails. UI/visual review needs host browser or device access and
+falls back to that CLI only when every free reviewer fails. A private repository
+tries the provider's local model (`local-flash-next`) before its paid backend.
+That model is on the owner's LAN, so other installs skip straight to the paid
+backend. UI/visual review needs host browser or device access and
 Hydrogen high.
 Owner host-delivery configuration is only for
 maintaining this repository, not for using skills from a clone.
@@ -711,7 +714,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 3af410d7e94104c9cafc339c7bb4f7967111eb2407925fbb69d28cc890c0611b -->
+<!-- skills-review: 791e9e629748e5e491406c434bd631b43f81d6df36beb6903f963d4a59c22bfe -->
 
 ### Owner maintenance
 
