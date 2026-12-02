@@ -481,7 +481,8 @@ packet carries that authority, reads every closure back, continues across passes
 whenever closures, merges or answers uncover more work, and reports zero only
 with complete coverage. T3's forge listing caps at 100 issues and 100 pull
 requests per call and hides its continuation cursor, so a list at either cap
-reports `not-finished` rather than a false zero.
+reports `not-finished` rather than a false zero. The final message summarizes
+the outcome and points to the complete ledger, available before the turn ends.
 
 `review-loop` and `hillclimb` need no workflow: they run their rounds in normal
 T3 threads, and their judges read the committed candidate through `git show`
@@ -717,7 +718,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 625c15dc9b577d326997ddf2f25a177c766e07ce6bcac3a3e9e4f685116989eb -->
+<!-- skills-review: 423fc863e9c54d160a2e0dbf9f7db745c643f44f0423b96178116e0134dd4613 -->
 
 ### Owner maintenance
 
@@ -810,8 +811,9 @@ config holds the hook URL and token, so neither appears in command text or
 transcripts. After a successful install, the installer reads
 `t3 workflow hooks --json` and writes a mode-600 config for each manual
 webhook workflow, printing only file paths. A rotated token is picked up on the
-next sync. Agents run the `t3 workflow` CLI only through that installer unless
-explicitly directed by the operator to inspect or clear a blocked run.
+next sync. Agents run the `t3 workflow` CLI through that installer, for a
+[scoped backlog payload read](skills/backlog-burn/references/ledger.md#read-a-workflow-payload),
+or when the operator directs an inspection or recovery of a blocked run.
 
 If delivery stops with `unfinished runs would be interrupted by the reload: ...`
 when nothing appears to be running, check for `paused` workflow runs. The

@@ -151,6 +151,46 @@ is held, in flight elsewhere or awaiting a submitted question stays "not zero".
 An owned PR, an unsubmitted question, an acceptance-pending issue or partial
 coverage remains `not-finished` and retains its owner and next trigger.
 
+## Read a workflow payload
+
+Use this when a triage turn or final callback names an indexed payload. Use the
+run ID from its start receipt and the exact prefix from the message. Confirm you
+are reading the same T3 environment and data root as that run. Use the local
+configured T3 CLI with its effective permissions. If the start used an explicit
+data root, pass that same `--base-dir` to `workflow show`.
+
+The only CLI access this procedure grants is `t3 workflow show --json RUN_ID`
+for that run. Select the named payload locally with `jq`. Send only the needed
+fields to a model. Never pass the full CLI response into a turn, access the
+database directly, or escalate a blocked read on this procedure's authority.
+
+Substitute the exact run ID and prefix in the command. Use a shell that reports
+pipeline errors. Direct the extracted payload to authorized scratch before
+reading it, or append a `jq` projection for just the necessary fields.
+
+```sh
+t3 workflow show --json RUN_ID | jq -e --arg run RUN_ID --arg prefix STEP_PREFIX '
+  def step($name):
+    [.steps[] | select(.name == $name and .status == "completed"
+      and (.result | type) == "string") | .result]
+    | if length == 1 then .[0] else error("missing or duplicate step: " + $name) end;
+  select(.run.runId == $run and .run.workflow == "backlog-burn") as $show
+  | ($show | step($prefix + "/manifest") | fromjson) as $m
+  | if $m.run != $run or $m.prefix != $prefix or $m.chunks < 1
+    then error("wrong payload manifest") else . end
+  | [range(1; $m.chunks + 1) as $n | $show | step($prefix + "/" + ($n | tostring))]
+  | join("") as $raw
+  | if ($raw | length) != $m.codepoints then error("short payload") else $raw end
+  | fromjson | select(.run == $run)'
+```
+
+For triage, read the extracted `brief` and classify the full inventory once.
+On a failed read, submit `inputUnavailable: true`, empty `items` and `questions`,
+and the error in `notes`. The workflow ends this pass before applying new triage
+actions. For a final ledger read failure, report the inaccessible run/prefix
+and keep acceptance incomplete. Headline counts and the first refs alone cannot
+prove zero, completion or the disposition of omitted rows.
+
 ## Handoff
 
 The ledger stays with the task artifacts until the run ends. Because the worktree

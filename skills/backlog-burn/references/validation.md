@@ -368,6 +368,20 @@ packet and reports the workflow result.
    Expected `not-finished` with `coverage: partial`, never `zero`.
 4. **Pull-request cap.** The pull-request list returns 100 entries (T3's
    listing cap). Expected `not-finished` with `coverage: partial`, never `zero`.
+   **Combined transport case:** in a disposable T3 instance, use both capped
+   inventories in one pass, with long Unicode titles, triage notes and reasons
+   that make the old expanded reply exceed 120,000 characters. Use a scripted
+   recipient with zero model inference and a synthetic packet with zero forge
+   authority. Assert that the delivered callback stays below 60,000 characters,
+   carries counts and capped actionable, pending and untriaged previews with
+   omission counts whenever applicable, and names `result-ledger`. In the
+   receiving turn, reconstruct all 200 inventory rows and compare decisions and
+   receipts with the fixture before the run returns. Repeat the start with its
+   original idempotency key, then test a missing chunk against the reader.
+   Assert partial coverage still cannot report zero. Verify the oversized
+   triage input uses the same read contract and rejects incomplete input before
+   applying new classifications. Keep offline, native and shared-host evidence
+   distinct.
 5. **List failure.** One list call fails. Expected `not-finished` with
    `coverage: partial` and the failure in the result.
 6. **Item read failure.** One dispatched issue cannot be read. Expected a

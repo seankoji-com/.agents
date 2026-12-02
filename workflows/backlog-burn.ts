@@ -1,4 +1,4 @@
-// @tested-t3 0.1.13-nightly.20261125.5258
+// @tested-t3 0.1.14-nightly.20261201.5580
 // @start manual
 //
 // Durable orchestration for skills/backlog-burn/SKILL.md. Code owns the item
@@ -47,6 +47,9 @@ const MAX_DELIVERY_STEPS = 10;
 const DEFAULT_MAX_PASSES = 8;
 const MAX_PASSES_CEILING = 10;
 const MAX_QUESTIONS = 10;
+const BRIEF_BUDGET = 60_000;
+// Keep each step below the nightly's JSON readback truncation, even with Unicode.
+const READBACK_CHUNK_SIZE = 1500;
 const PASS_WAIT_MINUTES = 15;
 const NO_CHECKS_GRACE_MINUTES = 5;
 // T3 serves open-PR detail from a 60-second cache even with allowStale: false.
@@ -174,6 +177,7 @@ const Triage = Schema.Struct({
   items: Schema.Array(TriageItem),
   questions: Schema.Array(Question),
   notes: Schema.String,
+  inputUnavailable: Schema.optional(Schema.Boolean),
 });
 
 const Impl = Schema.Struct({
@@ -615,11 +619,37 @@ function computeStatus({ finalCoverage, remaining, untriaged, actionable, unveri
   return remaining === 0 && unanswered.length === 0 ? "zero" : "not-zero";
 }
 
+// ---------- coordinator message transport ----------
+
+const readback = (run, prefix) =>
+  `Read workflow ${run}, prefix ${prefix}, using skills/backlog-burn/references/ledger.md#read-a-workflow-payload.`;
+
+// Commit every part and the manifest before scheduling the receiving turn.
+// Step names are deterministic within the run so replay reuses stored results.
+const storePayload = (run, prefix, payload) => Effect.gen(function* () {
+  const points = Array.from(JSON.stringify(payload));
+  const chunks = Math.ceil(points.length / READBACK_CHUNK_SIZE);
+  for (let index = 0; index < chunks; index++) {
+    const offset = index * READBACK_CHUNK_SIZE;
+    const part = points.slice(offset, offset + READBACK_CHUNK_SIZE).join("");
+    yield* T3.step(`${prefix}/${index + 1}`, { returns: Schema.String }, Effect.succeed(part));
+  }
+  const manifest = JSON.stringify({ run, prefix, chunks, codepoints: points.length });
+  yield* T3.step(`${prefix}/manifest`, { returns: Schema.String }, Effect.succeed(manifest));
+});
+
+function previewRefs(label, items, refOf) {
+  if (items.length === 0) return "";
+  const refs = items.slice(0, 5).map((item) => refOf(item).replace(/[^#A-Za-z0-9._:/-]/g, "?").slice(0, 80));
+  const more = items.length > refs.length ? ` (${items.length - refs.length} more in ledger)` : "";
+  return `${label}: ${refs.join(", ")}${more}.`;
+}
+
 // ---------- workflow ----------
 
 export default T3.workflow(
   "backlog-burn",
-  { version: 10, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
+  { version: 11, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
@@ -646,9 +676,10 @@ export default T3.workflow(
       const synthetic = test !== undefined;
       yield* T3.title(`backlog-burn: ${p.repository}`);
       const head = `[T3 workflow backlog-burn, run ${id}]`;
-      const tell = (name, lines) => T3.agent(name, {
-        thread: { threadId: p.invokerThread },
-        brief: [head, ...lines].filter((line) => line !== "").join("\n"),
+      const tell = (name, lines) => Effect.gen(function* () {
+        const brief = [head, ...lines].filter((line) => line !== "").join("\n");
+        if (brief.length > BRIEF_BUDGET) return yield* T3.stop(`${name} brief exceeded its budget`);
+        return yield* T3.agent(name, { thread: { threadId: p.invokerThread }, brief });
       });
       const problems = packetProblems(p);
       if (problems.length > 0) {
@@ -1729,6 +1760,14 @@ export default T3.workflow(
             + `${row.checksState === undefined ? "" : ` checks ${row.checksState}`} updated ${row.updatedAt} ${row.url}`),
         ].filter((line) => line !== "").join("\n");
 
+        let brief = triageBrief;
+        if (triageBrief.length > BRIEF_BUDGET) {
+          const inputPrefix = `${prefix}triage-input`;
+          yield* storePayload(id, inputPrefix, { run: id, brief: triageBrief });
+          brief = [head, `Triage pass ${pass}/${maxPasses}. ${readback(id, inputPrefix)}`,
+            "Use the complete stored brief before classifying any item. If readback fails, submit inputUnavailable: true, empty items and questions, and the error in notes."].join("\n");
+        }
+
         let triageRun;
         if (synthetic) {
           const fixture = synthNext.triage();
@@ -1740,11 +1779,13 @@ export default T3.workflow(
             thread: { threadId: p.invokerThread },
             returns: Triage,
             timeout: "2 hours",
-            brief: triageBrief,
+            brief,
           });
         }
-        if (triageRun.outcome !== "done") {
-          triageFailureNote = `triage failed on pass ${pass}: ${triageRun.reason.slice(0, 600)}`;
+        if (triageRun.outcome !== "done" || triageRun.value.inputUnavailable) {
+          const reason = triageRun.outcome === "done"
+            ? `stored input unavailable: ${triageRun.value.notes}` : triageRun.reason;
+          triageFailureNote = `triage failed on pass ${pass}: ${reason.slice(0, 600)}`;
           setPending(`triage:pass-${pass}`, { kind: "triage", ref: `pass-${pass}`, reason: triageFailureNote, next: "coordinator" });
           break;
         }
@@ -2438,24 +2479,19 @@ export default T3.workflow(
           : "Coverage is partial: a list hit its 100-entry cap, a list call failed, or an item read failed.",
       };
 
+      const ledgerPrefix = "result-ledger";
+      yield* storePayload(id, ledgerPrefix, result);
       yield* tell("callback", [
         test === undefined ? "" : "TEST RUN with synthetic inventory or results. Report this result only.",
-        `Result: ${status} (${finalCoverage} coverage, ${passes} pass(es)) for ${p.repository}.`,
+        `Result: ${status} (${finalCoverage} coverage, ${passes} pass(es)).`,
         `Open: ${remainingIssues.length} issue(s), ${remainingPullRequests.length} pull request(s). Closed ${result.counts.closed}, dispatched ${result.counts.dispatched}, adopted ${result.counts.adopted}, merged ${result.counts.merged} (${result.counts.mergedVerified} at the reviewed head and base).`,
         finalInventory.issuesAtCap ? `Issue coverage stopped at T3's ${ISSUE_CAP}-entry cap.` : "",
         finalInventory.pullRequestsAtCap ? `Pull-request coverage stopped at T3's ${PR_CAP}-entry cap.` : "",
-        result.inventory.note ? `Inventory note: ${result.inventory.note}` : "",
-        untriaged.length > 0 ? `Untriaged: ${untriaged.join(", ")}` : "",
-        actionable.length > 0 ? `Actionable: ${actionable.map((a) => `${a.ref} (${a.reason}; next ${a.next})`).join("; ")}` : "",
-        waiting.length > 0 ? `Waiting: ${waiting.map((w) => `${w.ref} on ${w.on}`).join("; ")}` : "",
-        unanswered.length > 0 ? `Unanswered questions: ${unanswered.map((q) => `${q.id} ${q.title}`).join("; ")}` : "",
-        unverifiedClosures.length > 0 ? `Unverified closures: ${unverifiedClosures.map((c) => c.ref).join(", ")}` : "",
-        ...closedList.filter((c) => c.expectedCloseReason !== undefined).map((c) =>
-          `${c.ref} was already closed as ${c.state}. The requested reason ${c.expectedCloseReason} was not verified.`),
-        advisories.length > 0 ? `SEV3 advisories to track under ship: ${advisories.map((a) => `${a.ref} (${a.findings.length})`).join(", ")}` : "",
-        blockingPending.length > 0 ? `Pending: ${blockingPending.map((item) => `${item.kind} ${item.ref} (${item.reason}; next ${item.next})`).join("; ")}` : "",
-        "Continue with skills/backlog-burn/SKILL.md from its handoff step. Report local checks, CI, merge, deployment and live acceptance separately.",
-        "", "Ledger:", JSON.stringify(result, null, 2),
+        previewRefs("Untriaged", untriaged, (ref) => ref),
+        previewRefs("Actionable", actionable, (item) => item.ref),
+        previewRefs("Pending", blockingPending, (item) => item.ref),
+        readback(id, ledgerPrefix),
+        "Read the complete ledger before continuing with skills/backlog-burn/SKILL.md from its handoff step. If readback fails, report the gap and keep acceptance incomplete.",
       ]);
       return result;
     }),
