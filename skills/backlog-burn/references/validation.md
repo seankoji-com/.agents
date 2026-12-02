@@ -423,3 +423,17 @@ packet and reports the workflow result.
 18. **Out-of-scope closure.** Triage asks to close a PR whose inventory row or
     forge detail points outside the packet's repository. Expect zero comment
     and close calls and a blocking record with the mismatch.
+19. **Owner answer after withdrawal or timeout.** Return an ask for issue #101
+    in pass 1 and no native answer. Supply a `test.confirmedAnswers` entry at
+    `ask/q-p1-1/after` with an exact choice, linked item/action pairs and an
+    owner-message reference. Pass 2 should dispatch #101 without another ask.
+    Repeat with `answers/final/q-p1-1`, with no other progress in the first
+    pass. A different choice, scope mismatch, missing required guidance or
+    empty owner reference must preserve the approval gate.
+20. **Reclassification after unresolved evidence.** In pass 1 classify #102
+    as ask without a submitted question. In pass 2 provide verified closure
+    evidence. The earlier evidence gap must not act as a new owner hold.
+21. **Named terminal states.** Use a mock forge for this case. Close an obsolete GitHub issue whose
+    read lists `Done` and `Not planned`. The closure must use `Not planned`
+    and verify `not-planned`. Repeat with Linear's `Canceled` state and verify
+    `canceled`. If the desired state is absent, block before posting or writing.

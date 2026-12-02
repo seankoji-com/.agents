@@ -38,6 +38,48 @@ Recommended question shape:
 
 ## What to ask
 
+### Answers received in chat
+
+When the owner answers in the coordinator thread, relay the answer in that turn.
+Use the workflow run, question ID, wait name and item/action scope from the
+host or triage receipt. Read the owner-authored message. A recommendation,
+assistant recap or issue comment is not approval.
+
+For an open wait with a matching choice, use the host workflow signal. The
+T3 CLI calls the workflow MCP tool when it is hidden from the thread:
+
+```sh
+t3 workflow signal '{"choice":"Approve the scoped edit"}' \
+  --run <run-id> --wait <exact-wait-name> --id <stable-answer-id>
+```
+
+For backlog-burn version 10 or later, record an exact choice that arrived
+after timeout:
+
+```sh
+t3 workflow store set 'backlog-burn/<run-id>/answers/<question-id>' \
+  '{"choice":"Approve the scoped edit","items":["issue:#123 dispatch"],"source":"<owner-message-id>"}'
+```
+
+Copy the question card's **Answer scope** entries exactly. Issues use
+`issue:#123 dispatch` and PRs use `pullRequest:123 adopt`, even when triage
+called the PR action dispatch. The workflow derives approval from the
+question's proceed choices. Include the owner's guidance in `reason` when
+the choice requires it. If the owner chose a different approach, replace the
+question with options that reflect the decision and relay the authorized choice
+when the replacement opens. A different item or action needs its own authority.
+
+If a recorded answer has an open wait, withdraw it after saving the answer so
+the workflow reads the record immediately:
+
+```sh
+t3 workflow withdraw --run <run-id> --wait <exact-wait-name>
+```
+
+Verify the signal or recorded decision. An expired answer is reconciled on the
+next pass while the run is active. Carry it into the next run if this run ended.
+Report the handoff if the host rejects it.
+
 ### A decision that makes an issue dev-ready
 
 Name the missing choice, the two or three viable answers, the evidence, and what

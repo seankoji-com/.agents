@@ -473,7 +473,9 @@ through T3's forge, dispatches one implementer per ready issue into its own
 worktree and a read-only reviewer at the committed head, adopts unowned open
 PRs, runs automated CI and conflict repairs with fresh re-review, asks the
 owner's questions concurrently through `T3.ask`, and sends merge turns back to
-your thread. Active delegates share the 20-slot pool while passive PR waits hold
+your thread. If you answer in chat, the coordinator relays your choice to the
+workflow. An expired question can pick up a recorded answer on the next pass.
+Active delegates share the 20-slot pool while passive PR waits hold
 no slot. It closes an item only after your triage classifies it `close` and the
 packet carries that authority, reads every closure back, continues across passes
 whenever closures, merges or answers uncover more work, and reports zero only
@@ -715,7 +717,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: c379d1aabcccfe77c21889f07573473a0649564885f967a335d02fbdace599ce -->
+<!-- skills-review: 625c15dc9b577d326997ddf2f25a177c766e07ce6bcac3a3e9e4f685116989eb -->
 
 ### Owner maintenance
 
