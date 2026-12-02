@@ -47,12 +47,14 @@ does not edit around the boundary or create a replacement checkout.
 
 For a settled owner decision, send to the original lead with
 `t3_thread_send(mode: "auto")` when supported. Restate the coordinator role,
-dispatch authority, scores, counters and limits. Record actual delivery and any
-new task ID. A queued send remains pending until the lead consumes it. The lead
-verifies its checkout, branch, HEAD, ledger and counters before resuming.
+dispatch authority, scores, counters and limits. Record actual delivery
+(`started`, `steered` or `queued`), message ID and any new task ID. A queued
+send remains pending until consumed. In every delivery mode, the lead verifies
+its checkout, branch, HEAD, ledger and counters before acting on the decision.
 Dispatch each independent reviewer recheck as a fresh review task.
 
 | Situation | Action and stop condition |
 | --- | --- |
 | Lead goes idle between read and send | Use `auto`; record its delivery and new task ID if T3 starts a run. Confirm the same checkout and candidate. |
-| Lead is busy and the answer queues | Keep the send receipt, follow native continuation and confirm consumption before marking the answer delivered. |
+| T3 steers a running turn | Keep the receipt for that run. The lead reconciles the checkpoint before acting on the new decision. |
+| T3 queues the answer | Keep the send receipt, follow native continuation and confirm consumption before marking the answer delivered. |

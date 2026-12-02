@@ -128,8 +128,9 @@ timeout or empty response is not a completed review.
 
 ## Create or update and verify
 
-Within existing authorization, follow [creation preflight](references/preflight.md#verify-head-and-reconcile-creation)
-when using a native forge tool or supported authenticated CLI. Preserve the
+Never submit through a browser form. Within existing authorization, follow
+[creation preflight](references/preflight.md#verify-head-and-reconcile-creation)
+before using a native forge tool or supported authenticated CLI. Preserve the
 intended base, branch and draft status. Verify the returned PR URL and read back its
 description, template sections, evidence and attribution. Read the PR's
 `closingIssuesReferences` and confirm they match the issues it is meant to
