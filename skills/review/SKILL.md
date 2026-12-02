@@ -9,10 +9,9 @@ Check the requested work against its requirements. Return findings with evidence
 and severity. Read [project settings](../ship/references/project-settings.md)
 before choosing reviewers.
 
-Code and readiness reviewers must differ in model family from each material
-author of the code or brief. Other plan, prose and visual reviews follow the
-caller's eligibility rules. The caller owns repairs,
-filing and release authority.
+Code reviewers must differ in family from each material code author. A prose
+readiness review requires a separate reviewer and allows the author's family.
+Honor stricter caller requirements. The caller owns repairs, filing and release.
 
 ## Obtain an independent review
 

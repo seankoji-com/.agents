@@ -75,6 +75,9 @@ Remove only what this session owns:
 - The session scratch directory and task artifact directories you verified are
   ignored.
 - Temporary preview files and downloads the task created.
+- A preview tab this thread opened for its own check, after evidence handoff.
+  Use its recorded ID with `t3_preview_close` when exposed. Keep tabs the user
+  asked to retain. If native close is unavailable, report the ID and gap.
 - Another disposable worktree this session created, only when it is clean and its
   HEAD commits are reachable from a remote.
 - Task-owned processes, stopped by the PID captured at launch. Never match by

@@ -55,8 +55,9 @@ which runs agents from several providers, such as Codex, Claude and OpenCode, in
 one app. They use what T3 provides:
 
 - **Separate reviewers.** `review`, `think`, `challenge`, `review-loop` and
-  `hillclimb` use separate reviewers or judges. Code and readiness reviewers
-  differ in family from the authors. A model checking its own code tends to share the blind spots that produced it
+  `hillclimb` use separate reviewers or judges. Code reviewers differ in family
+  from the code authors. Readiness reviewers can share the brief author's family.
+  A model checking its own code tends to share the blind spots that produced it
   ([research](#why-a-different-model-family-reviews-the-work)). T3 can start that
   reviewer on another provider from inside the same conversation.
 - **Three-model votes on T3 Workflows.** `vote` posts a packet to the
@@ -143,10 +144,10 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   inside `implement`. If no eligible authorised route remains, review stays
   pending. The `vote` workflow uses its own fixed roster and can fill one
   unavailable seat with DeepSeek Flash.
-- Code and readiness reviewers must differ from the models that materially
-  wrote the code or brief. Sol can review Opus/Fable-authored code while Sol
-  orchestrates. Other plans, prose and visual judgments follow the caller's
-  eligibility rules.
+- Code reviewers must differ in family from every material code author. Sol can
+  review Opus/Fable-authored code while Sol orchestrates. A separate readiness
+  reviewer can share the brief author's family. Stricter caller requirements
+  apply to the stated review.
   Versions, effort settings and provider aliases do not change a model's lineage.
 - The primary reviews the whole scope. For UI changes, including mixed
   changes, Hydrogen high runs a [second visual review](skills/review/references/parallel-review.md)
@@ -160,7 +161,7 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   distinct material findings, `review-loop` reconsiders it before the next repair.
 - Extra plan and visual judges may share a lineage without an effort exception.
   Their judgments do not replace independent review of authored code.
-- If no eligible second family is reachable for code or readiness review, the agent reports it as unavailable.
+- If no eligible second family is reachable for code review, the agent reports it as unavailable.
   It does not review its own work and call that independent.
 
 These studies measure LLM judges and reasoning benchmarks, not code review with
@@ -192,7 +193,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [implement](skills/implement/SKILL.md): Move substantial coding into a separate workspace and return reviewed commits to the main conversation for integration. Requires T3 delegation.
 - [plan-report](skills/plan-report/SKILL.md): Show proposed plans, progress and final calibration on a timeline from a private ledger.
 - [review](skills/review/SKILL.md): Evaluate a plan, change, or release against its requirements. Code reviewers differ in family from code authors. Return evidence-backed findings without edits.
-- [ocr](skills/ocr/SKILL.md): Run OpenCodeReview on a frozen diff. A public repository draws up to three free OpenCode reviewers and returns one grouped report. A private one runs the `ocr` CLI through one watcher, first against a local model that keeps the diff on the LAN, then a paid backend if that fails.
+- [ocr](skills/ocr/SKILL.md): Run OpenCodeReview on a frozen diff. A public repository draws up to three free reviewers from the OpenCode CLI inventory. Paid fallback requires complete discovery and no usable free result. A private repository uses one `ocr` watcher, first against a LAN model, with an authorized paid fallback.
 - [review-loop](skills/review-loop/SKILL.md): Run up to two scored reviews by default, keeping an HTML score graph. On failure, the caller diagnoses the cause, adjusts and invokes up to two more rounds. A second failure goes to the operator for a decision.
 - [hillclimb](skills/hillclimb/SKILL.md): Run review-loop without a default round cap. When the primary scores at least 90% of target, the second reviewer joins on the same candidate. Two consecutive scores below the phase high trigger recovery.
 - [test-writer](skills/test-writer/SKILL.md): Choose tests that catch consequential failures, with attention to reliability, maintenance, and CI time.
@@ -318,8 +319,8 @@ a job, especially one that can publish or merge changes.
   shared only with you; it does not permit public access or another destination.
   These sends are subject to your sharing limits. Redact secrets and unrelated
   private data; broader raw-file sharing needs separate authority.
-- **Review.** Code and readiness reviewers use a different model family from
-  the code or brief authors. The primary reviews the whole scope. Hydrogen
+- **Review.** Code reviewers use a different model family from the code authors.
+  Prose readiness has a separate reviewer. The primary reviews the whole scope. Hydrogen
   high adds a visual review when the change affects the UI.
 - **Hillclimb scoring.** Confirm the models, effort and any shared lineage before
   a run. The panel scores the same frozen candidate once the primary reaches
@@ -409,8 +410,8 @@ required capability is missing. Inline issue work requires an explicit request.
 Reading the instructions needs no running service. Python helpers require Python
 3.10+ and the standard library. The paid OCR route needs the installed
 [OpenCodeReview CLI](https://github.com/alibaba/open-code-review) and a configured,
-authorised OCR provider. A public repository uses free OpenCode models first and
-falls back to that CLI only when every free reviewer fails. A private repository
+authorised OCR provider. A public repository uses the free OpenCode route first.
+The paid CLI requires complete discovery and no usable free result. A private repository
 tries the provider's local model (`local-flash-next`) before its paid backend.
 That model is on the owner's LAN, so other installs skip straight to the paid
 backend. UI/visual review needs host browser or device access and
@@ -714,7 +715,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 791e9e629748e5e491406c434bd631b43f81d6df36beb6903f963d4a59c22bfe -->
+<!-- skills-review: 5f4257250596c110dc5d60f3917857820726db8e2805153af851d3a277b175c3 -->
 
 ### Owner maintenance
 

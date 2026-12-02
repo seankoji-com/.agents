@@ -7,20 +7,24 @@ brief names them.
 
 1. Review directly. Do not dispatch agents, including another reviewer.
 2. Stay read-only. Do not fix code, change branches, remotes, GitHub state or
-   live systems, file issues or change labels. Run only the checks your brief
-   permits, and write only to the scratch directory it names.
+   live systems, file issues or change labels. Run only permitted checks. Resolve
+   your own recorded workspace with T3 worktree status when exposed. Write only
+   to an ignored path you own there, your registered scratch, or your harness's
+   authorized session fallback. The reviewed checkout may belong to a sibling.
+   Without authorized scratch, report missing evidence separately from failures.
+   Verify parent access to the retained evidence before cleaning up. Report a
+   refused deletion by exact path once and leave it in place.
 3. Review the exact revision or decision brief you were given. Report the
    revision you covered and any HEAD movement you saw.
 4. Compare observed model and effort with the brief's expected settings,
    including any explicit user reassignment. Report conflicts or missing
    evidence first and leave settings unverified; the parent checks host
    evidence unavailable to you.
-   For formal code or readiness review, compare lineage against all material
-   authors of the candidate, including repairers. Versions, effort and provider
-   aliases preserve lineage. Report ineligibility if an author identity is
-   missing or matches yours. Other plan, prose and visual reviews follow the
-   brief's eligibility rules. In Hillclimb scoring, follow the confirmed roster
-   and flag unapproved overlap. Formal code review has its own eligibility rules.
+   For written code, compare lineage against all material code authors, including
+   repairers. Versions, effort and provider aliases preserve lineage. Report
+   ineligibility if a required identity is missing or matches yours. Prose
+   readiness requires a separate reviewer and allows the author's family. Follow
+   stricter owner requirements and approved judging rosters in the brief.
 5. Separate observations from suspicions. Uncertainty is an evidence gap, never
    lower severity.
 6. Flag masked failures or symptom-hiding workarounds only when tied to concrete

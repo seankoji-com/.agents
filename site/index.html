@@ -620,7 +620,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <div class="need">
           <h3>What the agent brings</h3>
           <p>Installing a skill adds instructions, not access. Reviews, browser checks and delivery use the models, tools and permissions your agent already has. UI review needs browser or device access in the host.</p>
-          <p>The paid OCR route needs the <a href="https://github.com/alibaba/open-code-review">OpenCodeReview CLI</a> with a configured provider. A public repository uses free OpenCode models instead, and falls back to that CLI only when every free reviewer fails.</p>
+          <p>For a public repository, OCR draws free reviewers from the OpenCode CLI inventory. Paid fallback requires complete discovery and no usable free result. It uses the <a href="https://github.com/alibaba/open-code-review">OpenCodeReview CLI</a> with a configured provider.</p>
         </div>
       </div>
     </section>
@@ -744,7 +744,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <li><strong>Find the decisions that matter</strong><p>Ones whose answers change the goal, design, risk or next step.</p></li>
         <li><strong>Ask together</strong><p>One decision per question, with a recommendation first. Facts get looked up, not asked.</p></li>
         <li><strong>Write the brief</strong><p>Goal, scope, choices, acceptance criteria and open gates.</p></li>
-        <li><strong>Readiness review</strong><p>Review-loop checks the brief with a reviewer from a different model family.</p></li>
+        <li><strong>Readiness review</strong><p>Review-loop asks a separate reviewer to check the brief for gaps that could change implementation.</p></li>
         <li><strong>Choose the output</strong><p>An issue, a brief file, or build it now.</p></li>
       </ol>
       <div class="flow-loop" style="--from:2;--to:4"><span>A gap sends back only the affected questions, with up to three readiness reviews</span></div>

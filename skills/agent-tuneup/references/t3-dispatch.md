@@ -14,7 +14,7 @@ Either way, give each new delegate a self-contained brief.
    or failed observation as a distinct reason for unknown capacity. Connection
    settings belong to the host owner. Keep credentials and personal endpoints
    out of briefs and library source.
-2. Apply the hard gates first: lineage independence from every material author,
+2. Apply the hard gates first: applicable code-author lineage exclusions,
    explicit model choices, permission and runtime mode, tool support, and the
    models the provider actually offers. Lineage follows the model family, not the
    provider alias: Opus and Sonnet stay Anthropic when routed through AGY.
@@ -139,7 +139,11 @@ authority. Do not change runtime mode or bypass the host to defeat a rejection.
 
 ## Keep the execution trace addressable
 
-Record returned task and child-thread IDs, provider/model/options, requested and
+Record the exact returned task ID, child T3 thread ID and display link as
+separate values. Treat IDs as opaque, retaining prefixes and percent escapes.
+For self-lookup, use the host's current T3 thread ID or documented
+`T3CODE_THREAD_ID`. Use a provider session ID only when its harness requests it.
+Also record provider/model/options, requested and
 verified mode, role and owned scope. Retain failed and cancelled attempts too.
 For ship-owned work, include the parent task item and execution start boundary.
 Require coordinating delegates to return their complete descendant task/thread
@@ -150,3 +154,8 @@ Keep the manifest's evidence locations current while following host worktree
 cleanup rules. Never delete the only copy before it is covered. Never copy credentials or private reasoning
 into briefs or public issues. Follow T3's returned `next`; this record does not
 authorise polling or further delegation.
+
+Worked case: T3 returns task `node:delegated-task:command%3Amcp%3Atest`, child
+`thread:delegated-task:command%3Amcp%3Atest` and a display link. Pass the original
+child ID to thread read and retain the original task ID for authorized
+cancellation. Stop if readback identifies a different task or thread.

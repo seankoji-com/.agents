@@ -127,6 +127,14 @@ Advisory status does not waive required review, approvals or release findings.
 
 ## Keep one continuation owner
 
+Worked cases for the native watcher:
+
+| Wake or endpoint | Next action and stop condition |
+| --- | --- |
+| CI green, required human approval pending | Keep the `merged` registration. Record the owner and next trigger. Recheck approval and merge eligibility at the next wake. |
+| Green aggregate, required context missing for the current head | Inspect the effective context and producer. Keep the merge gate open until it reports for that head or an authorized resolution is verified. |
+| Explicit checks-only handback | Use `checks`. Verify the required contexts on the current head and return their result without taking merge ownership. |
+
 At each start, wake or resume, read native watch state once when the host exposes
 and permits that read. In T3 this may be `list_thread_pull_requests`; inspect its
 actual contract. Record the returned boolean, time and source, not a claim copied
@@ -145,6 +153,9 @@ coverage. Re-arming an observed missing registration is recovery of the sole
 watch, not authority for a second watcher or a polling loop.
 
 Reconcile feedback immediately before arming/rearming the sole native watch.
+Record the requested endpoint with its receipt. On a green wake, verify the
+effective required contexts and approvals for the latest head before deciding
+whether to merge, continue under the same registration, or hand back checks.
 Do not arm over fixable work: clear known conflicts, unresolved threads,
 undiagnosed failing checks and a branch behind its base first, then re-run the
 audit. Verify registration and follow the returned next action; end the turn

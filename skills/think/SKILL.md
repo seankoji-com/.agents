@@ -36,6 +36,8 @@ If the user requests an exhaustive interview, continue to that endpoint instead.
 Before concluding the interview or handing off implementation, call
 [review-loop](../review-loop/SKILL.md) in readiness mode with the brief, original
 request, settled decisions, evidence and intended next implementation step.
+Use a separate reviewer for prose readiness and carry any stricter reviewer
+requirements from the user.
 Use the same loop record when a material gap sends a question back to the
 user. Resume it after the answer.
 

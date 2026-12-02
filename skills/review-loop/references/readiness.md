@@ -5,11 +5,11 @@ unresolved issue could materially change the next implementation step. Use a
 reasoned readiness verdict and an attempt record.
 
 1. On setup record the user's request, frozen brief, settled decisions,
-   assumptions, next step and every material brief author's model family.
-2. Before quota ranking on every dispatch, exclude each material brief author's
-   family. Require a separate read-only reviewer. If an author identity is
-   unknown or no eligible authorised route is available, return incomplete
-   with the specific reason.
+   assumptions, next step and material authors as known.
+2. Require a separate read-only reviewer. Before quota ranking, apply stricter
+   caller requirements and the written-code lineage rule if the scope calls for
+   code review. Prose readiness permits the brief author's family. If no
+   eligible authorised route is available, return incomplete with the reason.
 3. Ask whether the gate is met. Require reasoning for the verdict and, for
    every material gap, its impact and the question or investigation that
    could resolve it. Confirm the report covers the current brief.

@@ -42,3 +42,17 @@ route. Name the exact new base SHA and permitted integration method. The lead
 verifies its checkout, resolves the conflicts, reruns affected checks and
 reconciles review coverage. A coordinator whose guard excludes that checkout
 does not edit around the boundary or create a replacement checkout.
+
+## Resume the existing lead
+
+For a settled owner decision, send to the original lead with
+`t3_thread_send(mode: "auto")` when supported. Restate the coordinator role,
+dispatch authority, scores, counters and limits. Record actual delivery and any
+new task ID. A queued send remains pending until the lead consumes it. The lead
+verifies its checkout, branch, HEAD, ledger and counters before resuming.
+Dispatch each independent reviewer recheck as a fresh review task.
+
+| Situation | Action and stop condition |
+| --- | --- |
+| Lead goes idle between read and send | Use `auto`; record its delivery and new task ID if T3 starts a run. Confirm the same checkout and candidate. |
+| Lead is busy and the answer queues | Keep the send receipt, follow native continuation and confirm consumption before marking the answer delivered. |

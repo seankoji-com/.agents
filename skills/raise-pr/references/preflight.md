@@ -19,6 +19,40 @@ when the owner must choose access, post-release verification or a disclosed gap.
 Apply [raise-pr's visual evidence rules](../SKILL.md#include-visual-evidence)
 to any missing captures. Preflight grants no deployment or access changes.
 
+Record any preview tab ID this thread opens. After evidence handoff, follow
+[settle's cleanup rules](../../settle/SKILL.md#clean-up) for that ID.
+
+## Verify head and reconcile creation
+
+Before `pull_request_create`, verify the local branch and reviewed SHA, remote
+branch and observed SHA (or absence), and intended base. In the nightly's native
+tool `head` selects a local branch, including one in another worktree. Confirm
+the supported mapping before allowing the tool to push. Preserve mismatched
+upstreams and foreign locks. Report unsupported mappings or use an authorized
+supported route under the active host rules. Never submit through a browser form.
+
+An error after a possible push calls for remote SHA and open PR readback by
+repository, head and base before any retry. Verify the returned or recovered PR
+URL, reviewed SHA and base, then follow the host's linking contract.
+
+| Situation | Action and stop condition |
+| --- | --- |
+| Local and remote head names match | Verify the mapping and confirm URL, reviewed SHA and base after creation. |
+| Local and remote names differ | Check the tool's mapping support. Stop on an unsupported mapping unless an authorized route can preserve it. |
+| Tool returns an existing PR | Confirm its repository, head SHA and base. Reuse the verified PR. |
+| Push succeeds but registration or response fails | Read the remote and query the targeted open PR. Reuse a match. Retry once only after verifying absence and the expected remote SHA. |
+| Remote head has an unexpected SHA | Stop and reconcile ownership before any push, retry or claim of creation. |
+
+## Hand off preview evidence
+
+Record the retained capture and its parent-accessible path before cleanup.
+
+| Tab state | Action and stop condition |
+| --- | --- |
+| Two tabs are open, one belongs to this thread and one to another | Close only this thread's task-owned tab after handoff, unless the user wants it kept. |
+| Owned tab already closed | Record its closed state and stop. |
+| Native close unavailable or denied | Report the tab ID and gap. Leave the tab in place. |
+
 ## Read effective rules and their producers
 
 Read effective base-branch rules, including inherited rulesets, through the

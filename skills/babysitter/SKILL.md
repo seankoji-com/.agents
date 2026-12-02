@@ -146,9 +146,8 @@ bots and lifecycle acceptance scenarios.
    feedback immediately before arming.
 
    Then watch:
-   - The sole coordinator keeps one confirmed native watch per open owned PR,
-     records its receipt and next trigger, and yields under host rules.
-     Children never watch.
+   - Before yielding, arm one [endpoint-specific watch](references/t3.md#choose-the-watch-endpoint)
+     per owned PR and follow its continuation. Children never watch.
    - After each wake, repeat step 1 and
      [reconcile watch state](references/continuation.md#keep-one-continuation-owner).
      After a push or resume, repeat the audit. A receipt proves observed

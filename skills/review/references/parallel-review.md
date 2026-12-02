@@ -15,7 +15,7 @@ assignments use its own confirmed roster.
    every required report before accepting review; a missing or failed companion
    remains incomplete. Keep findings and coverage from each report distinct.
    Companions supply evidence and findings, not a score unless assigned a rubric.
-3. Apply the [eligibility rules](model-selection.md) to code and readiness review.
+3. Apply the [eligibility rules](model-selection.md) for the review's scope.
    Visual judgments cannot stand in for independent review of the underlying code.
 
 ## Hydrogen high

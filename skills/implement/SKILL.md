@@ -108,13 +108,9 @@ Before returning for a decision, checkpoint scoped work locally. Report task
 handles, worktree, branch, HEAD, dirty paths, ledger, scores, counters and explicit
 limits. Mark work incomplete; exclude secrets and unrelated changes.
 
-The main thread returns the settled answer to the same lead child thread through
-`t3_thread_send`, restating the coordinator role, dispatch authority, scores,
-counters and explicit limits, and recording the returned task handle. Before resuming, the lead
-verifies its existing worktree, branch, HEAD and ledger against the handoff.
-Resume the existing lead for a settled decision; owner routing changes use the
-[routing handoff](references/routing-changes.md). Never create a replacement checkout. If its
-bound checkout cannot be recovered, report the blocker.
+For a settled decision, use the [existing lead resume](references/routing-changes.md#resume-the-existing-lead).
+Preserve its worktree, HEAD, ledger and counters. If the bound checkout cannot
+be recovered, report the blocker. Follow the routing handoff for owner changes.
 
 If nested reviewer dispatch is unavailable, the lead returns checkpointed work
 marked review-pending. The main thread obtains review against that worktree's

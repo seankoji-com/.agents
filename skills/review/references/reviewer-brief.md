@@ -35,16 +35,22 @@ and relevant prerequisites when checks are expected. Require results for checks
 run and reasons for checks omitted. Do not instruct the reviewer to discover an
 environment the coordinator already knows.
 
-Name a task-owned evidence/scratch directory verified with `git check-ignore`
-inside the session worktree, or a host-approved registered scratch root. State
-that the child may create and remove its own files there. Put browser profiles,
-probe output and custom test temporary roots there too; generic `$TMPDIR` is not
-automatically approved. Self-cleaning temporary directories inside test helpers
-remain subject to the host's permissions and the task's ownership rules.
+Name the permitted evidence writes. The child resolves its recorded workspace
+with `t3_worktree_status` when exposed and chooses a literal task-owned path.
+Verify it with `git check-ignore` in the child's recorded worktree, or use the
+child's registered scratch root or the session-specific fallback allowed by its
+harness. `attached: false` alone grants no write location. The frozen source may
+be in a sibling checkout. Put profiles, logs and test temp roots in owned scratch.
 
-Specify what evidence must survive for the parent, with stable IDs and accessible
-paths. Clean disposable files and report what remains and why. Do not delete the
-only evidence needed for handoff or issue tracking. Report a refused deletion;
-do not wrap it or switch tools to evade the refusal. An ignored path alone does
-not prove deletion is permitted. If no approved path exists, avoid ad hoc output
-locations and mark affected checks or captures unavailable.
+Specify what evidence must survive for the parent. Verify the parent can open the
+handoff paths before removing disposable inputs. Report any refused deletion by
+exact path once and leave it in place. If there is no authorized output location,
+report that gap separately from a failed check.
+
+## Worked cases
+
+| Situation | Action and stop condition |
+| --- | --- |
+| Frozen source in a sibling checkout | Read the requested revision there. Write only to the child's owned location. Return baseline and after evidence paths for parent readback and verify the reviewed checkout has no task changes. |
+| `attached: false` with no verified fallback | Use allowed read-only checks. Mark checks requiring output unavailable until the harness supplies an authorized location. |
+| Cleanup denied after handoff | Return the exact refused path once and stop cleanup at that path. |

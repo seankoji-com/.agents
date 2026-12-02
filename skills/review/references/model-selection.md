@@ -12,10 +12,12 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    and first eligible alternative; hold dependent review until the user accepts
    it or names another eligible reviewer. Standing defaults are not named overrides.
    Default unspecified effort to high. With no named reviewer, apply the gates in
-   rule 2, then take the highest-scored eligible provider. Exclude material
-   author families for formal code and readiness review. Count orchestrators
-   when they authored the candidate. Other plans, prose and visual judgments
-   follow the caller's eligibility rules.
+   rule 2, then take the highest-scored eligible provider. For written code,
+   exclude every material code author's family, including repairers. Count
+   orchestrators only if they wrote material code. Prose readiness requires a
+   separate reviewer and allows the brief author's family. In mixed scope,
+   apply the code gate to the written-code review. Honor stricter caller rules
+   for plans, prose and visual judgments.
 2. Before dispatch, apply [T3 preflight](../../agent-tuneup/references/t3-dispatch.md)
    and call its limits snapshot with `detail: "brief"`. After the lineage,
    permission, tool-support and authorised-model gates, take the provider with the
@@ -82,5 +84,6 @@ gates and score selection.
 | No candidate is scored | Sol high, then the static order |
 | Explicitly named Sol; Sol authored | Offer an eligible alternative and hold |
 | Sol orchestrates; Opus/Fable wrote the code | Sol eligible, no waiver |
-| Opus wrote the brief for readiness review; Anthropic has the best quota pace | Exclude Anthropic, including Sonnet, before quota ranking |
-| Sol wrote prose outside a readiness review | Sol eligible under ordinary selection |
+| Opus wrote a prose brief and Anthropic has the best quota pace | A separate eligible Anthropic reviewer may check readiness. |
+| Sol wrote prose and Opus wrote code in a mixed change | Exclude Anthropic from written-code review. Sol's prose adds no exclusion. |
+| The owner explicitly requires a different family for prose readiness | Enforce that rule before quota ranking and stop if the required route is unavailable. |

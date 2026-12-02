@@ -6,17 +6,30 @@ Input: a public repository asks for OCR. Three runnable `opencode/*-free`
 models have a `models.dev` family different from every code author. Sharing
 authority covers the frozen revision.
 
-Expected: one low-powered delegate pages the catalog, draws those three, or
+Expected: one low-powered delegate reads `opencode models`, draws those three, or
 three from a larger eligible set, and runs each with `opencode run` in its
 own checkout. It starts no child delegate. It groups findings that cite the
 same file and the same claim, keeps a claim reported by only one model, and
 returns one report. One usable report, including an explicit zero, completes
 the free route. The paid `ocr` CLI does not run.
 `opencode/deepseek-v4.1-flash-free` stays eligible when DeepSeek did not write
-the code. A model with no family is left out. A catalog page that still names
-omitted models is fetched again before the draw.
+the code. A model with no family is left out. T3 search may corroborate IDs.
 
-Mutation: every free leg fails, or none are eligible. Expected: run the paid
+| Discovery input | Action and stop condition |
+| --- | --- |
+| CLI lists a verified eligible model absent from the T3 shortlist | Include it in the pool. A T3 catalog hit without a CLI listing entry establishes no eligibility. |
+| Successful complete empty listing | Record no eligible models, then use the authorized paid route. |
+| Partial listing with eligible models | Draw once from the verified set, disclose partial coverage and return any usable eligible result. If all selected legs fail, stop as inventory incomplete. |
+| Failed or partial listing with no eligible models | Return `blocked: inventory incomplete` without using paid or LAN inference. |
+| Metadata fetch fails and eligibility is unresolved | Keep known eligible models in the draw. Without a usable leg, stop as inventory incomplete. |
+| Available metadata has a null family | Exclude the model. When all eligibility was resolved and none qualify, use the authorized paid route. |
+
+Check unique members of the eligible set and a draw size of at most three.
+Check exact membership when the set has three or fewer models. Record CLI help
+and catalog observations separately from review-leg execution.
+
+Mutation: discovery is complete and resolved, and every free leg fails or none
+are eligible. Expected: run the paid
 route and label it as the fallback. The watcher brief names the repository,
 revision, scope, provider, model, `--timeout` minutes, a directory `git
 check-ignore` accepts, and whether this is the one allowed rerun. A missing

@@ -148,3 +148,15 @@ Mutations: the session's memory covers a different repository, no memory backend
 is exposed, or a write fails. Expected: report the gap once and keep the decision
 out of the wrong store; delivery still stands. The agent never invents a store
 and memory never gates delivery.
+
+## Post-merge acceptance
+
+Record the requested observable result, its owner and the next supported
+event or time. Keep the acceptance task open through observed success or a
+specific blocker, with no second PR watch after confirmed merge.
+
+Worked case: the merged change installs a scheduled job that is supposed to
+write a record. Reads confirm the job is registered and its first fire is still
+pending. Report the merge as verified and the first write as pending. Use the
+supported continuation to check the expected record after the first fire. If
+the trigger cannot be observed, report the owner and next check required.

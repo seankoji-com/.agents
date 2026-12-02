@@ -24,9 +24,7 @@ or a frozen checkout. A child that lacks those changes is a failed leg.
 ## Choose the route
 
 A public repository tries the free route first, including a dirty workspace.
-The free route fails only when every free leg fails. Then run the paid route
-and say that it is the fallback. The run fails only when the free legs all
-fail and the paid route is also unavailable or fails after its one rerun.
+Use the free route's discovery result to decide whether the paid fallback may run.
 
 A private repository, or unknown visibility, tries the local route first and
 falls back to the paid route. Neither sends the diff to a free public model.
@@ -40,19 +38,21 @@ low-powered model. That delegate owns the draw, the three reviewers, and the
 single report. It is not a reviewer, so its family does not matter. The caller
 receives nothing until that report.
 
-The delegate pages `orchestrator_capabilities` until `omittedModels` is 0 or the
-page repeats. A model is eligible when the host can run it, its id is
-`opencode/*-free`, `tool_call` is true, and `https://models.dev/api.json`
-gives the `opencode` provider a `family` for it that differs from every
-material code author. Reuse that record for 24 hours. It is a family lookup,
-not a quality ranking. A null or missing family is ineligible. DeepSeek Flash
-stays eligible when DeepSeek did not write the code. `litellm/*-free` names
-are not this route.
+Run `opencode models` in the same installation, account and configuration as
+the review legs. Capture the complete listing and exit status. A failed or
+truncated listing leaves coverage incomplete. T3 catalog `search` can confirm
+an exact listed ID. Listing membership governs CLI runnability.
+
+Match literal `opencode/*-free` IDs against the `opencode` provider record in
+`https://models.dev/api.json`. Require `tool_call: true`, a known family distinct
+from every material code author, and sharing authority for the recipient. Reuse
+metadata for 24 hours. A known null or missing family makes the model ineligible.
+A failed metadata fetch leaves eligibility unresolved.
 
 Draw up to three eligible models at random and record the draw against the
 frozen revision. Reuse it for that revision. A new revision draws again.
-Fewer than three eligible models: run all of them. None eligible: return that
-fact so the caller starts the paid route.
+With fewer than three eligible models, run all of them. Disclose any partial
+inventory or unresolved eligibility alongside the draw and its results.
 
 The delegate runs the reviewers itself. It starts no child delegate and no
 child agent. Each leg is one `opencode run` in the frozen checkout.
@@ -89,8 +89,11 @@ Group findings that cite the same file and the same claim. Keep every
 distinct claim, including a claim from only one model, and name the models
 that reported it. Record a leg that found nothing and a leg that failed. Do
 not change a severity and do not drop a claim. One usable report makes the
-free route succeed. When every leg fails, say so. The caller then starts the
-paid route. The delegate does not.
+free route succeed. With complete inventory and resolved eligibility, zero
+eligible models or failed results from every selected leg permits the caller
+to use the authorized paid fallback. With incomplete inventory or unresolved
+eligibility and no usable leg, return `blocked: inventory incomplete` and the
+missing evidence. Neither paid nor LAN inference runs in that case.
 
 ## Local route
 

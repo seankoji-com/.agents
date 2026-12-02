@@ -118,7 +118,9 @@ evidence. These are options, not a required sequence:
    ship's own acceptance requirements — observed proof, retrospective and
    deferred-bug tracking — to that owner rather than running a parallel merge
    path. Merge with the repository's permitted method once the gate below passes;
-   verify the resulting merge.
+   verify the resulting merge. For requested post-merge outcomes, follow the
+   [acceptance receipt](references/validation-scenarios.md#post-merge-acceptance)
+   through the observable result or a concrete blocker.
 6. After delivery and required deferred-bug tracking, perform the final
    [workflow retrospective](references/retrospective.md) using the recorded
    evidence and targeted log reads. Pitch supported, broadly applicable skill

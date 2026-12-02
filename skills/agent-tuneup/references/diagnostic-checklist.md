@@ -50,3 +50,18 @@ behavior carries across hosts.
 - **Drift and evidence:** Check whether dotfiles or a sync job overwrites a
   generated copy, and separate observed tool calls from actual approval policy
   (an observed call does not prove a rule authorized it).
+
+## Multi-step scratch checks
+
+For a synthetic reviewer check, resolve the child's recorded worktree or harness-
+authorized scratch before any write. Use literal paths. For example, in the
+recorded synthetic worktree `/workspace/reviewer`, run
+`git check-ignore /workspace/reviewer/.repos/probe/before.txt`, then inspect a
+frozen sibling source with `git -C /workspace/source show HEAD:README.md` when
+the brief pins that HEAD. A literal read such as
+`sed -n '1,12p' /workspace/reviewer/.repos/probe/before.txt` can verify the retained
+receipt. To write synthetic before/after results, use the authorized file-edit
+tool with the explicit paths `/workspace/reviewer/.repos/probe/before.txt` and
+`/workspace/reviewer/.repos/probe/after.txt`. Return both paths for the parent
+to open. A tooling refusal that explains a supported syntax can be addressed
+within that guidance. A substantive guard denial stands across tools.
