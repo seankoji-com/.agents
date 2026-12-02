@@ -95,7 +95,10 @@ recovery path. Similar symptoms or shared labels are not enough.
   unless the repository's own policy says to reopen it for a proven recurrence.
 - Protected issues (security, hardware, resilience, P0/P1) are never folded
   without explicit owner review.
-- Close with a link to the canonical and the `duplicate` state reason.
+- When the tracker exposes a duplicate state, close with the `duplicate`
+  reason and a link to the canonical. Linear's workflow route exposes
+  `completed` and `canceled`. Keep a Linear duplicate open and report the
+  tracker limitation unless the owner authorizes a separate disposition.
 
 ## Hold and blocker
 

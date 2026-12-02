@@ -718,7 +718,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 423fc863e9c54d160a2e0dbf9f7db745c643f44f0423b96178116e0134dd4613 -->
+<!-- skills-review: 724aa423732ba10a7189ea165ef38b3773ff60322c8922e6d3920f6772755059 -->
 
 ### Owner maintenance
 
@@ -813,6 +813,7 @@ transcripts. After a successful install, the installer reads
 webhook workflow, printing only file paths. A rotated token is picked up on the
 next sync. Agents run the `t3 workflow` CLI through that installer, for a
 [scoped backlog payload read](skills/backlog-burn/references/ledger.md#read-a-workflow-payload),
+to [relay an owner's chat answer](skills/backlog-burn/references/questions.md),
 or when the operator directs an inspection or recovery of a blocked run.
 
 If delivery stops with `unfinished runs would be interrupted by the reload: ...`
