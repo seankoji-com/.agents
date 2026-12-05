@@ -757,6 +757,17 @@ or export settings to subprocesses. Other settings are ignored. Missing, empty,
 invalid or duplicate destinations stop publication before commits or pushes.
 Validation and commit hooks need no local host configuration.
 
+To add a receiver, do these once before the first sync:
+
+1. Add its destination to `.env` in every checkout you publish from. Each clone
+   and worktree reads its own `.env`, so a copy on another machine or worktree
+   does not count.
+2. Connect once with `ssh <destination>` and accept the host key. Sync cannot
+   answer that prompt.
+3. Turn on Workflows in T3 on the receiver. Delivery fails with "Workflows may
+   be off" until you do. Dotfiles documents the steps, including a headless
+   host, under "Enabling Workflows on a host" in `docs/t3-workflow-delivery.md`.
+
 #### Publish and retry delivery
 
 ```sh
