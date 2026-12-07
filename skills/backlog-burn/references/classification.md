@@ -87,7 +87,9 @@ artifact. A question to the owner is the fallback, not the first move.
 
 The work needs a host, secret, deployment, restore, deletion or other live
 operation. Split it: the repo-side change may be dev-ready, while the live step
-becomes a per-action risky ladder question. Never treat a live step as covered by a merged PR.
+becomes a per-action risky vote the coordinator runs outside the workflow (see
+[a live-write approval](questions.md#a-live-write-approval)). Never treat a
+live step as covered by a merged PR.
 
 ## Duplicate
 
@@ -115,7 +117,7 @@ not a hold. A `blocked-external` issue stays open and is reported until the owne
 decides.
 
 Classifications describe the next action, not a reason to stop. A live-only issue
-needs an exact risky ladder question and any independent source work dispatched.
+needs an exact per-action risky vote and any independent source work dispatched.
 An evidence gap needs an investigation or a precise question for inaccessible
 evidence. An unasked question or unexamined issue cannot justify awaiting-owner.
 

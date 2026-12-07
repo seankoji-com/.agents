@@ -484,9 +484,11 @@ PRs, runs automated CI and conflict repairs with fresh re-review, and sends
 merge turns back to your thread. Decisions follow your standing Decisions rule:
 the coordinator settles routine choices itself, with a second opinion or a
 routine vote when in doubt, and runs a risky vote for steps such as closing a
-protected issue or a manual deployment. The workflow gives each such question
-20 minutes for that result. Then a routine question takes the coordinator's
-recommendation and a risky one asks you through `T3.ask`. Spending, blockers
+protected issue or a manual deployment. For each such question the workflow
+asks the coordinator to start the panel, then waits 12 minutes for the result.
+Without one, a routine question takes the coordinator's recommendation and a
+risky one asks you through `T3.ask`. A risky step goes ahead without you only
+on a vote showing `riskyQualified: true`. Spending, blockers
 only you can clear and repository rules that name you go straight to you. The
 report lists every decision made for you. If you answer in chat, the
 coordinator relays your choice to the workflow. An expired question can pick up a recorded answer on the next pass.
@@ -733,7 +735,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 32e4453a9ca3819f29884789e36093dbc799a9bb1fed0f9ba82957a50c281d7a -->
+<!-- skills-review: a9bed0e8128761230ed382ee817674cc47ea15c40a34f06b64a09afb9b09f58e -->
 
 ### Owner maintenance
 

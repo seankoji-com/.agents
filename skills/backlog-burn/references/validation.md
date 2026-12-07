@@ -455,10 +455,27 @@ packet and reports the workflow result.
     for #103 with `recommendedChoice`, a `risky` one for closing protected
     #104, and an untagged spending question for #105. Supply a
     `test.confirmedAnswers` entry at `ask/q-p1-2/ladder/1/check` with the
-    proceed choice and source `vote:<run-id>`, and none for the others. #103
-    must take its recommended choice with source `ladder default` and no
-    owner ask. #104 must proceed to closure without an owner ask. #105 must
-    reach the owner ask at once. Repeat with no entry for #104: it must reach
-    the owner ask after the window. A routine question without a listed
-    `recommendedChoice` must be rejected. The result lists each question's
-    `ladder` and `source`.
+    proceed choice, source `vote:<run-id>` and `riskyQualified: true`, and
+    none for the others. #103 must take its recommended choice with source
+    `ladder default` and no owner ask. #104 must proceed to closure without an
+    owner ask. #105 must reach the owner ask at once. Then check each
+    rejection, which must keep the gate and record a correction pending:
+    #104's entry without `riskyQualified: true`, with source
+    `challenge:<id>`, or with the hold choice; and a `vote:` entry for #105.
+    With no entry for #104, or `test.ladderStarts: [{ started: false }]`, it
+    must reach the owner ask. With `test.limitReached: true`, #103 must take
+    its default and #104 must reach the owner ask without a panel. A routine
+    question without a listed `recommendedChoice` must be rejected. The result
+    lists each question's `ladder` and `source`, and a triage
+    `decisionsMade` entry from every pass.
+23. **Implementer decide turn.** Return an implementer question for #106.
+    With `test.decides: [{ route: "decided", choice: <proceed> }]` it must
+    record source `coordinator` and no owner ask. With `{ route: "routine" }`
+    and no choice, with the guidance choice and no reason, or with `null` (a
+    failed turn), it must reach the owner ask. With `{ route: "risky" }` it
+    must take the ladder path of case 22.
+24. **A PR changed after its close was approved.** Answer a risky close of
+    draft PR 7 with a qualifying vote. In the next pass's inventory, change
+    the PR's `updatedAt`. Triage classifies it `close`; the workflow must not
+    close it, must record `link a new question`, and must accept closure only
+    after a new question is answered.

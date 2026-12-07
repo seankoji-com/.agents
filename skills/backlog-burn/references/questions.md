@@ -5,51 +5,77 @@ question that does not change what happens next is noise.
 
 ## Decision ladder
 
-Read this before writing a triage question or answering an implementer
-decide turn. In T3 Code the owner's standing Decisions rule says who settles
-each decision. Classify it first:
+Read this before triage, a decide turn, a ladder turn or a live action. In
+T3 Code the owner's standing Decisions rule says who settles each decision.
+Classify it first:
 
 | Class | Backlog examples | Who settles it |
 |---|---|---|
 | Spending | Raising a budget, spend or usage cap. | Owner question: omit `ladder`. |
 | Owner-only | Access, a credential or an outside party only the owner can supply. A repository rule that names the owner, such as careynas.net's protected issues, wiki edits and undocumented topology. `reviewOverlapApproval`. Authority the request did not grant. | Owner question: omit `ladder`. The ladder never widens authority or overrides a repository or host rule. |
-| Risky | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. Each manual deployment, live-host, secret or destructive-data action. | `ladder: "risky"`. One question per action. |
+| Risky | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | `ladder: "risky"`. |
+| Risky live action | Each manual deployment, live-host, secret or destructive-data action. | Not a workflow item: see [a live-write approval](#a-live-write-approval). |
 | Routine | Behaviour, scope, compatibility or priority choices. Splitting an epic. Migrating now versus ignoring a dependency major. Implementer questions. | Decide yourself when about 80% sure; otherwise `ladder: "routine"`. |
 
-Steps:
+### In triage
 
 1. **Routine, about 80% sure:** classify the item directly (`dispatch`,
-   `close` or `adopt`). Add a line to triage `notes` under **Decisions made
-   for you**: item, choice, one-line reason. Ask no question.
+   `close` or `adopt`) and add `{ ref, choice, reason }` to `decisionsMade`.
+   Ask no question.
 2. **Routine, in doubt:** return the question with `ladder: "routine"` and
-   `recommendedChoice` naming your choice. In the same turn, start
+   `recommendedChoice` naming your choice.
+3. **Risky:** return the question with `ladder: "risky"`.
+4. Start no panel in triage. The workflow sends a ladder turn for each
+   tagged question when it reaches it, including one held back by the
+   ten-question cap.
+
+### In a ladder turn
+
+The turn names the question ID, choices, answer scope and the exact
+`t3 workflow store set` command.
+
+1. **Routine:** start
    [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion).
-   If it agrees, record your choice. If it disagrees, run a `routine` ladder
-   [vote](../../vote/SKILL.md) on the question's choices and record the
-   majority, or your own choice when there is none.
-3. **Risky:** return the question with `ladder: "risky"`. In the same turn,
-   start a `risky` ladder vote with the options `Do <the act>` and `Hold: do
-   nothing now and ask the owner`. Vote only on an act that serves the run's
-   objective and spends nothing. Record the proceed choice only when the
-   result shows `riskyQualified: true`. Otherwise record nothing.
-4. **Record** each result with `t3 workflow store set`, as in
-   [answers received in chat](#answers-received-in-chat), with `source` naming
-   the evidence: `vote:<run-id>`, `challenge:<thread-id>` or `coordinator`.
-   Triage question IDs are `q-p<pass>-<n>`, numbered in the order you
-   returned them; a decide turn names its own. If the owner card is already
-   open, signal it instead.
-5. If `challenge` or `vote` is unavailable, decide a routine case and record
-   it. Leave a risky one unrecorded.
+   If it agrees, record the recommended choice with source
+   `challenge:<thread-id>`. If it disagrees, run a `routine` ladder
+   [vote](../../vote/SKILL.md) on the question's choices. Record the majority,
+   or the recommendation when there is none, with source `vote:<run-id>`.
+2. **Risky:** start a `risky` ladder vote with the options `Do: <the proceed
+   choice>` and `Hold: do nothing now and ask the owner`. Vote only on an act
+   that serves the run's objective and spends nothing. When the result shows
+   `riskyQualified: true`, record the proceed choice with source
+   `vote:<run-id>` and `"riskyQualified": true`. Otherwise record nothing.
+3. Put the backlog run ID, question ID, answer scope and record command in
+   the challenge brief or the vote packet's `context`. The result turn then
+   carries them, even with several panels in flight.
+4. Return `started: true` with the challenge thread or vote run ID, or
+   `started: false` when the panel cannot start. End the turn.
 
-The workflow waits 20 minutes for a recorded result from the moment it would
-ask. Without one, a routine question takes `recommendedChoice` and a risky
-question opens the owner card. A decide turn for an implementer question
-returns `decided` (with the choice), `routine`, `risky` or `owner`; follow
-steps 2–4 for the ladder routes. A failed decide turn asks the owner.
+The workflow waits 12 minutes after a started panel. Without a recorded
+result, a routine question takes `recommendedChoice` and a risky question
+opens the owner card. A late result for an open owner card is signalled as in
+[answers received in chat](#answers-received-in-chat). A spend cap or deadline
+skips the panel. The workflow rejects a record whose class does not match: a
+panel source (`vote:`, `challenge:`, `coordinator`) never answers an owner
+question, and a risky question accepts only a proceed choice from a vote with
+`riskyQualified: true`.
 
-In the final report, list every decision whose `source` is not an owner
-message under **Decisions made for you**: the item, the choice, and the
-coordinator, panel or default that made it.
+### In a decide turn
+
+An implementer question arrives as a decide turn. Return `decided` with the
+choice when about 80% sure, `routine` with your recommended choice when in
+doubt, `risky` for a risky step, or `owner` for spending, an owner-only
+blocker or a repository rule. A `routine` verdict needs a listed choice, and
+"Proceed with my guidance" needs the guidance in `reason`. A failed or
+incomplete verdict asks the owner. For `routine` and `risky` a ladder turn
+follows.
+
+### In the report
+
+List every decision that did not come from an owner message under
+**Decisions made for you**: the result's `decisionsMade` and each question
+whose `source` is `coordinator`, `ladder default`, `vote:` or `challenge:`.
+Give the item, the choice and who made it.
 
 ## Batch protocol
 
@@ -153,7 +179,12 @@ proposed closure as already done.
 
 ### A live-write approval
 
-Use one risky ladder question per action. Include:
+A live action is not a workflow item: the workflow can only close, dispatch
+or adopt. The coordinator settles it in its own turn, one action at a time,
+after the repo-side work merges or in a merge turn. Run a `risky` ladder vote
+on the action and carry it out only when the result shows
+`riskyQualified: true`. Otherwise ask the owner through the host's question
+tool. Put these in the vote's `context` and in any owner question:
 
 - exact host and command or API call;
 - what will change and the blast radius;
@@ -162,8 +193,9 @@ Use one risky ladder question per action. Include:
 - the window and whether a restart is involved.
 
 A merge that already triggers an automatic deployment is covered by the standing
-merge authority, not by this question. If no qualifying vote is recorded and the
-owner card cannot be answered, stop at the proposal and record the blocker.
+merge authority, not by this vote. A repository rule that names the owner for
+the action keeps the owner question. If no vote qualifies and the owner cannot
+answer, stop at the proposal and record the blocker.
 
 ### A scope split
 

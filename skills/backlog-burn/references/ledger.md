@@ -27,7 +27,7 @@ Implementation model and effort: <main thread's exact settings; explicit owner o
 Eligible reviewer route: <provider/model and lineage eligibility>
 Board read: yes | no (<reason>)
 Authority: standing merge on gates; ordinary evidence-based closures;
-decision ladder: routine decided, risky steps voted per action, owner asked
+decision ladder: routine decided, risky steps and live actions voted one at a time, owner asked
 about spending, owner-only blockers and repository rules.
 Ship plan and execution manifest: <parent plan and task/thread evidence>
 Retrospective: pending | complete | incomplete; <history boundary, coverage,
