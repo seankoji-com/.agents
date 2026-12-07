@@ -16,6 +16,10 @@ the one blind re-ask, the DeepSeek substitute, the host model checks and the
 tally. This skill keeps the judgment: framing, authority, the packet, the
 invoker seat and what to do with the result.
 
+A **ladder vote** comes from the owner's standing Decisions rule in T3 Code,
+which is the owner's request to run it. Ladder votes use only the trusted panel (Opus, Sol and Neon at high effort), take no
+DeepSeek substitute, and may use those models' paid routes.
+
 ## Requires T3 Workflows
 
 Before anything else, confirm all three:
@@ -31,7 +35,8 @@ Before anything else, confirm all three:
   Workflows" section has the manual steps.
 
 If any is still missing, report `vote needs T3 Workflows: <what is missing>` and
-stop. Do not dispatch voters yourself, simulate a vote, read hook tokens or run
+stop. For a ladder vote, then decide a routine case and log it, or ask the
+owner about a risky one. Do not dispatch voters yourself, simulate a vote, read hook tokens or run
 the `t3 workflow` CLI yourself.
 
 ## Inputs
@@ -43,7 +48,9 @@ the `t3 workflow` CLI yourself.
 - Any deadline or urgency limit.
 
 If the decision or, for a closed vote, the options are missing, ask for them and
-stop. Do not invent options.
+stop. Do not invent options. For a ladder vote, the coordinator writes the
+question and a closed option set itself: `Do <one concrete act>` and
+`Hold: do nothing now and ask the owner`, plus any other real option.
 
 ## Steps
 
@@ -54,7 +61,9 @@ stop. Do not invent options.
    agent may not ballot a decision reserved for the operator, or an
    outward-facing, spending or destructive action it is not already authorised
    to take. A user invocation may ballot those only when the request authorises
-   the action. Done when the packet has a question, an option set or an open
+   the action. A `risky` ladder vote may ballot such an act when it serves the
+   thread's stated objective and involves no spending; it never widens scope.
+   Done when the packet has a question, an option set or an open
    scope, and an authorised action.
 
 2. **Decide the invoker seat.**
@@ -62,7 +71,8 @@ stop. Do not invent options.
    recommendation on this decision, read the
    [invoker-seat rule](references/invoker-seat.md) before writing the packet.
    Include the seat only when every condition there holds. Otherwise leave it
-   out and the workflow starts a fresh voter. Done when the seat is in or out.
+   out and the workflow starts a fresh voter. A ladder vote takes no invoker
+   seat. Done when the seat is in or out.
 
 3. **Write one packet** as a JSON file in a Git-ignored directory of your
    worktree:
@@ -73,7 +83,9 @@ stop. Do not invent options.
      scratch project is not `~/.t3/scratch`.
    - `kind`: `closed` or `open`, and `question` in neutral wording.
    - `options`: verbatim, in order, closed votes only. Add none, including a
-     status quo, unless the operator asks for one.
+     status quo, unless the operator asks for one or it is a ladder vote.
+   - `ladder`: `routine` or `risky` for a ladder vote; otherwise leave it out.
+     Ladder votes are closed and need no `paidRoutes`.
    - `context`: constraints, evidence, definitions and the authority boundary.
    - `authorises`: what a 2/3 majority authorises.
    - Optional `deadlineMinutes` (at most 5) for the request's shorter limit.
@@ -100,7 +112,8 @@ stop. Do not invent options.
 
    HTTP 202 with a `runId` means it started. The same key returns the same run,
    so reuse a key only to retry the same start. `404 hook_not_found` means the
-   workflow or hook is missing: report it and stop. Do not poll; the workflow
+   workflow or hook is missing: report it and stop, applying the ladder fallback
+   above for a ladder vote. Do not poll; the workflow
    writes to this thread.
 
 5. **Answer the receipt turn.**
@@ -113,13 +126,20 @@ stop. Do not invent options.
    else in that turn; the vote is not decided yet.
 
 6. **Act or return.**
-   The result turn gives the outcome, each seat's status and the labels. On a
-   2/3 majority the result is binding: execute the voted action without asking
-   again, within the invoker's existing authority, and at most once per run ID.
+   The result turn gives the outcome, each seat's status and the labels. Use
+   one case:
+   - `risky` ladder vote: act only when the result shows
+     `riskyQualified: true`; otherwise ask the owner, with the result and gaps.
+   - `routine` ladder vote: follow a majority; without one, decide. List
+     either under **Decisions made for you**.
+   - Any other vote: on a 2/3 majority the result is binding. On `No majority`,
+     complete split or incomplete, return the neutral result and stop.
+
+   Execute a binding action without asking again, within the invoker's
+   authority, and at most once per run ID. Spending always goes to the owner.
    A child invoker returns the result to its parent. If a required permission,
    check or hard constraint blocks the action, report the blocker; do not
-   substitute. On `No majority`, complete split or incomplete, return the
-   neutral result and stop. A test or rejected packet is reported only. The
+   substitute. A test or rejected packet is reported only. The
    operator may override a majority at any time; the no-re-vote and
    no-reframing limits apply to invokers. Done when the action is executed,
    returned or reported blocked.
@@ -132,7 +152,7 @@ stop. Do not invent options.
 | Packet rejected | Fix the packet; start again with a new idempotency key. |
 | Incomplete (fewer than three valid ballots) | Return it as held; never claim 2/3. |
 | A majority rests on a not-blind or unverified seat | Keep that label in your report. |
-| A route needs a broader runtime mode than yours | The workflow skips it and reports why; the seat may go to the substitute. |
+| A route needs a broader runtime mode than yours | The workflow skips it and reports why; the seat may go to the substitute, except in a ladder vote. |
 | Request to swap a named voter | Retired by owner decision on 23 November 2026: the roster is fixed in the workflow. Say so; do not hand-dispatch a voter. |
 | A majority action is blocked | Report the blocker and stop; do not re-vote. |
 
@@ -153,8 +173,10 @@ seat's choice and rationale. Do not add your own preference.
 ## Boundaries
 
 - The vote settles a choice within the invoker's authority; it never creates
-  authority.
-- Do not add options, merge labels or recommend on a split.
+  authority. The one exception is a `risky` ladder vote with
+  `riskyQualified: true`, which the owner's standing rule accepts as approval.
+- Outside ladder votes, do not add options. Never merge labels or recommend on
+  a split.
 - Report every substitution, route, unverified model and metadata gap the
   result shows. A vote with a gap is still reported as a vote, not as a cleaner
   result than it is.

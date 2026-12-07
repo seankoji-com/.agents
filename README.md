@@ -143,7 +143,7 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   [selection rules](skills/review/references/model-selection.md) also apply
   inside `implement`. If no eligible authorised route remains, review stays
   pending. The `vote` workflow uses its own fixed roster and can fill one
-  unavailable seat with DeepSeek Flash.
+  unavailable seat with DeepSeek Flash, except in ladder votes.
 - Code reviewers must differ in family from every material code author. Sol can
   review Opus/Fable-authored code while Sol orchestrates. A separate readiness
   reviewer can share the brief author's family. Stricter caller requirements
@@ -453,6 +453,15 @@ operator credential. Antigravity voters need `auto-accept-edits` to submit a
 ballot, so from a stricter invoker the Neon seat falls back to the DeepSeek
 substitute. Without any of these, `vote` reports what is missing and stops.
 
+**Ladder votes.** An agent can start a vote without being asked when your
+standing Decisions rule calls for one: to settle a disagreement on a routine
+choice, or to approve a risky step such as deleting data or deploying. A ladder
+vote uses only Opus, Sol and Neon at high effort, takes no DeepSeek substitute,
+and may use those models' paid routes. A risky step goes ahead only when the
+result shows `riskyQualified: true`: three fresh, blind voters, each with a
+host-verified model and a high-effort route, and a 2/3 majority. Otherwise the
+agent asks you.
+
 ### Use backlog-burn on T3 Workflows
 
 `backlog-burn` runs through the `workflows/backlog-burn.ts` T3 workflow. Each
@@ -718,7 +727,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 724aa423732ba10a7189ea165ef38b3773ff60322c8922e6d3920f6772755059 -->
+<!-- skills-review: 7f7247852e83451d31e2b470132e9669a26c89fc115f37d0bff0aeb802a7f529 -->
 
 ### Owner maintenance
 

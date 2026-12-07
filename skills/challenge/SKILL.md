@@ -55,6 +55,19 @@ written-code review still excludes the code authors' lineages.
 Report unresolved decisions after that; do not loop to unanimity. Follow explicit
 user limits and stop task-owned work when complete or cancelled.
 
+## Ladder second opinion
+
+When the owner's Decisions rule calls for a second opinion on a routine
+doubt, use one reviewer from the trusted panel (Opus `claude-opus-5-5`, Sol
+`gpt-6.2-sol` or Neon `gemini-4-neon`) at high effort. Pick a family different
+from the session model. If that route is unavailable, try the same model's
+other routes before another panel model. Never use a model outside the panel.
+Frame the decision as a closed choice with your recommendation as one option,
+without saying which one you prefer. If the reviewer agrees, proceed and list
+the decision under **Decisions made for you**. If it disagrees, run a `routine`
+ladder vote. The report goes to the coordinator only; skip the user-facing
+render below.
+
 Return the recommendation, assumptions, supported findings, simpler alternative,
 discriminating next check, reviewer identity and material gaps. In T3 Code, the coordinator checks user-facing
 substantive reports with `html_preview`, inspects them and shows with `html_render`.

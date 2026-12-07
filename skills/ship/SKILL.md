@@ -174,8 +174,8 @@ Follow T3's continuation instructions rather than waiting or polling. Report a
 merged result with tracking pending as ongoing work, not completed shipping.
 
 Continue authorized work until the endpoint or a concrete blocker. Ask through
-the host's question tool only for a material ambiguity, missing authority or
-proof/gate you cannot obtain yourself. Include the link, blocker, recommendation
+the host's question tool only for what the T3 Decisions rule escalates, or
+elsewhere a material ambiguity, missing authority or proof/gate you cannot obtain yourself. Include the link, blocker, recommendation
 and alternatives. Silence is not approval. If no answer or tool is available,
 leave dependent work incomplete and report the specific next action.
 

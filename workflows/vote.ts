@@ -13,6 +13,13 @@
 // executedModel, then the result. The hook URL lives in a private curl config;
 // never put it in a command line, a transcript or this file.
 //
+// Ladder mode (`ladder: "routine" | "risky"`): the owner's trusted panel only.
+// No DeepSeek substitute, no route without a high-effort option, and paid
+// routes of the same model are pre-authorised. Ladder packets are closed and
+// take no invoker seat. A risky vote reports `riskyQualified`, true only when
+// all three seats are fresh, blind, valid, high effort and host-verified on the
+// ballot turn, and a majority holds.
+//
 // Known host limit (T3 0.1.12 nightly): when a voter's turn dies, T3 relaunches
 // it once with a fresh timeout. A ballot that lands after the shared deadline is
 // discarded as late, so the deadline bounds what counts, not the wall clock.
@@ -108,6 +115,11 @@ const SyntheticBallot = Schema.Struct({
   rationale: Schema.optional(Schema.String),
   assumption: Schema.optional(Schema.String),
   model: Schema.optional(Schema.String),
+  // Synthetic host receipt and seat facts, for checking `riskyQualified`.
+  executedModel: Schema.optional(Schema.String),
+  turnId: Schema.optional(Schema.String),
+  blind: Schema.optional(Schema.Boolean),
+  highEffort: Schema.optional(Schema.Boolean),
 });
 
 const Test = Schema.Struct({
@@ -126,6 +138,8 @@ const Packet = Schema.Struct({
   authorises: Schema.String,
   deadlineMinutes: Schema.optional(Schema.Number),
   paidRoutes: Schema.optional(Schema.Boolean),
+  // The owner's decision ladder: trusted panel only (see the header).
+  ladder: Schema.optional(Schema.Literals(["routine", "risky"])),
   // A T3 project for voter and grouper threads. Defaults to T3's scratch project, so a
   // voter that may edit files cannot touch the invoker's repository.
   project: Schema.optional(Schema.String),
@@ -161,7 +175,9 @@ function packetProblems(p) {
     if (!SEATS.includes(inv.seat)) problems.push("invokerSeat.seat must be opus, sol or neon");
     if (!inv.source.trim()) problems.push("invokerSeat.source is empty");
     for (const problem of ballotProblems(p, inv.seat, { ...inv, model: "" })) problems.push(`invokerSeat: ${problem}`);
+    if (p.ladder !== undefined) problems.push("a ladder vote needs three fresh high-effort seats; drop invokerSeat");
   }
+  if (p.ladder !== undefined && p.kind !== "closed") problems.push("a ladder vote must be closed, with the coordinator's Do and Hold options");
   const fixtures = p.test?.ballots;
   if (fixtures !== undefined) {
     if (p.invokerSeat !== undefined) problems.push("test.ballots replaces every seat; drop invokerSeat");
@@ -275,6 +291,32 @@ function tally(p, seats, groups) {
       ? []
       : winner.map((s) => s.seat).filter((seat) => unverified.includes(seat)),
   };
+}
+
+// A risky ladder act needs more than a majority: every one of the three seats must
+// be a fresh, blind, valid panel voter with a host-verified model and a high-effort
+// route. A receipt-less dissenter fails this even when two verified seats agree.
+const NO_EFFORT_MODELS = Object.values(ROUTES).flat().filter((r) => r.effort === null).map((r) => r.model);
+
+function riskyQualification(p, seats, verdict) {
+  if (p.ladder !== "risky") return null;
+  const gaps = [];
+  if (verdict.outcome !== "majority") gaps.push("no majority");
+  for (const seat of SEATS) {
+    const s = seats.find((x) => x.seat === seat && x.substitutes === undefined);
+    if (s === undefined) gaps.push(`${seat}: no seat`);
+    else if (!counts(s) || s.status === "invoker-existing") gaps.push(`${seat}: ${s.status}`);
+    else if (s.blind !== true) gaps.push(`${seat}: not blind`);
+    else if (s.executed?.verified !== true) gaps.push(`${seat}: model not host-verified`);
+    else if (!s.executed.turn) gaps.push(`${seat}: receipt not tied to the ballot turn`);
+    // The receipt must name the selected high-effort route, not a seat-wide alias.
+    else if (NO_EFFORT_MODELS.includes(s.executed.model) || (s.requested && s.executed.model !== s.requested.model)) {
+      gaps.push(`${seat}: receipt does not match the selected high-effort route`);
+    }
+    else if (s.highEffort !== true) gaps.push(`${seat}: effort not high`);
+  }
+  if (seats.some((x) => x.substitutes !== undefined)) gaps.push("a substitute sat");
+  return { qualified: gaps.length === 0, gaps };
 }
 
 // Host receipts, read by the invoker, for the turn that produced each ballot and
@@ -434,6 +476,8 @@ function resultText(p, r) {
     r.test ? "TEST RUN with synthetic or injected input. This is not a vote: do not act on it." : null,
     `Vote: ${p.question}`,
     `Result: ${result}`,
+    r.riskyQualified === undefined ? null
+      : `riskyQualified: ${r.riskyQualified}${r.riskyGaps.length ? ` (${r.riskyGaps.join("; ")})` : ""}`,
     "Seats:",
     ...seatLines,
     `Grouping (open only): ${r.grouping ?? "not needed"}`,
@@ -444,7 +488,7 @@ function resultText(p, r) {
 
 export default T3.workflow(
   "vote",
-  { version: 10, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
+  { version: 11, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
@@ -498,11 +542,14 @@ export default T3.workflow(
       const runSeat = (seat, routeSeat, tag, deadline) =>
         Effect.gen(function* () {
           const attempts = [];
-          const routes = ROUTES[routeSeat].filter((r) => !r.paid || p.paidRoutes === true);
+          // Ladder votes pre-authorise the same model's paid routes and need a high-effort option.
+          const paidOk = p.paidRoutes === true || p.ladder !== undefined;
+          const routes = ROUTES[routeSeat].filter((r) => (!r.paid || paidOk) && !(p.ladder !== undefined && r.effort === null));
           for (const route of ROUTES[routeSeat].filter((r) => !routes.includes(r) || !allowed(r, p.maxRuntimeMode))) {
             attempts.push({ route: requested(route), outcome: "skipped",
               reason: routes.includes(route) ? `needs ${modeOf(route)}, above the invoker's ${p.maxRuntimeMode}`
-                : "paid route without operator authorisation" });
+                : route.paid && !paidOk ? "paid route without operator authorisation"
+                : "ladder vote needs a route with a high-effort option" });
           }
           for (const [index, route] of routes.entries()) {
             if (!allowed(route, p.maxRuntimeMode)) continue;
@@ -546,7 +593,8 @@ export default T3.workflow(
             // When the workflow saw the answer. Timing is settled later from the host receipt
             // (see applyReceipts), so a ballot is kept here even when this time is past the deadline.
             const observedAt = yield* now(`${key}/ended`);
-            const base = { seat, routeSeat, requested: requested(route), reasked, thread, blind: true, deadline, observedAt };
+            const base = { seat, routeSeat, requested: requested(route), reasked, thread, blind: true, deadline, observedAt,
+              highEffort: route.effort?.value === "high" };
             if (answer.outcome === "done") {
               const status = problems.length > 0 ? "invalid" : "valid";
               attempts.push({ route: requested(route), outcome: status, thread });
@@ -603,10 +651,16 @@ export default T3.workflow(
       if (p.test?.ballots !== undefined) {
         seats = p.test.ballots.map((b) => {
           const status = b.status ?? "valid";
-          const shaped = status === "valid" ? ballotProblems(p, b.seat, b) : [];
+          // A synthetic receipt naming another model invalidates the seat, as a live receipt does.
+          const wrongModel = b.executedModel !== undefined && !executedMatches(b.seat, b.executedModel);
+          const shaped = status === "valid"
+            ? [...ballotProblems(p, b.seat, b), ...(wrongModel ? [`host executedModel ${b.executedModel} is not the seat's model`] : [])]
+            : [];
           return { seat: b.seat, routeSeat: b.seat, status: shaped.length ? "invalid" : status,
             ballot: status === "valid" && !shaped.length ? b : null, problems: shaped, requested: null,
-            reasked: false, thread: null, blind: true, attempts: [], synthetic: true };
+            reasked: false, thread: null, blind: b.blind ?? true, attempts: [], synthetic: true,
+            highEffort: b.highEffort === true,
+            ...(b.executedModel === undefined ? {} : { executed: { model: b.executedModel, verified: !wrongModel, turn: b.turnId ?? null } }) };
         });
       } else {
         const opened = yield* now("clock/open");
@@ -625,8 +679,9 @@ export default T3.workflow(
         const gone = unavailable.length === 1 ? unavailable[0] : null;
         const tries = [];
         let subDeadline = null;
-        if (gone !== null) {
+        if (gone !== null && p.ladder === undefined) {
           // One substitute seat with one deadline; a failed first try gets one retry inside it.
+          // Ladder votes take no substitute: the owner trusts only the three panel models.
           subDeadline = (yield* now("clock/substitute")) + limitMs;
           tries.push(yield* runSeat("deepseek", "deepseek", "deepseek/0", subDeadline));
         }
@@ -780,7 +835,9 @@ export default T3.workflow(
       }
       verdict = verdict ?? tally(p, seats, groups);
 
-      const result = { run: id, test, packet: packetText(p, minutes), seats, grouping, tally: verdict };
+      const risky = riskyQualification(p, seats, verdict);
+      const result = { run: id, test, packet: packetText(p, minutes), seats, grouping, tally: verdict,
+        ...(risky === null ? {} : { riskyQualified: risky.qualified, riskyGaps: risky.gaps }) };
       yield* tell("callback", [
         resultText(p, result),
         "",

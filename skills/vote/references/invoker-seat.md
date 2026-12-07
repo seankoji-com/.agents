@@ -4,6 +4,9 @@ Read when a `vote` invocation comes from Opus, Sol or Neon and the thread may
 already contain that model's recommendation. The rule lets the invoker's
 existing view fill its own seat instead of asking it to vote again.
 
+A ladder vote never takes an invoker seat: the owner's panel needs three
+fresh, blind, high-effort seats.
+
 ## Check the invoker's model
 
 Use the host's thread configuration or execution metadata to confirm the
