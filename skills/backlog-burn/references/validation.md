@@ -451,43 +451,27 @@ packet and reports the workflow result.
     read lists `Done` and `Not planned`. The closure must use `Not planned`
     and verify `not-planned`. Repeat with Linear's `Canceled` state and verify
     `canceled`. If the desired state is absent, block before posting or writing.
-22. **Decision ladder.** In pass 1 return three questions: a `routine` one
-    for #103 with `recommendedChoice`, a `risky` one for closing protected
-    #104, and an untagged spending question for #105. Supply a
-    `test.confirmedAnswers` entry at `ask/q-p1-2/ladder/1/check` with the
-    proceed choice, source `vote:synthetic` (the default synthetic receipt)
-    and `riskyQualified: true`, and none for the others. #103 must take its
-    recommended choice with source `ladder default` and no owner ask. #104
-    must proceed to closure without an owner ask. #105 must reach the owner
-    ask at once. Then supply each bad entry at the same step instead: #104's
-    entry without `riskyQualified: true`, with source `challenge:<id>`, with
-    `vote:other-run`, or with the hold choice; the same valid entry at
-    `ask/q-p1-2/before`, before any panel starts; and a `vote:` entry for
-    #105 at `ask/q-p1-3/before`. None may be applied: #104 and #105 must reach
-    the owner ask. With no entry for #104, `test.ladderStarts: [{ started:
-    false }]`, or `test.limitReached: true`, #104 must reach the owner ask;
-    with `test.limitReached: true`, #103 must take its default. In
-    `mode: "triage-only"`, neither ladder question may start a panel. A
-    routine question without a listed `recommendedChoice` must be rejected. A
-    routine record from `vote:<any run>` that names a different listed choice
-    than `recommendedChoice` must win over the default, as after a disagreeing
-    challenge. The result lists each question's `ladder` and `source`, and a
-    triage `decisionsMade` entry from every pass. On a live host, also confirm
-    that a ladder question does not defer an unrelated adopted PR's check
-    wait.
+22. **Decision ladder.** In pass 1 return a `routine` question for #103 with
+    `recommendedChoice`, an untagged question to close protected #104 and an
+    untagged spending question for #105, plus a `decisionsMade` entry. With
+    no recorded answer, #103 must take its recommended choice with source
+    `ladder default` and no owner ask; #104 and #105 must reach the owner ask
+    with no panel. A `test.confirmedAnswers` entry at
+    `ask/q-p1-1/ladder/1/check` naming a different listed choice with source
+    `vote:<any run>` must win over the default. A `vote:` or `challenge:`
+    entry for #104 at `ask/q-p1-2/before` must be rejected, leaving the owner
+    ask. With `test.ladderStarts: [{ started: false }]` or
+    `test.limitReached: true`, #103 must take its default without a panel. In
+    `mode: "triage-only"`, #103 must reach the owner ask without a panel. A
+    routine question without a listed `recommendedChoice` must be rejected.
+    The result lists each question's `ladder` and `source`, and the
+    `decisionsMade` entries from every pass. On a live host, also confirm
+    that a routine question in its ladder wait does not defer an unrelated
+    adopted PR's check wait.
 23. **Implementer decide turn.** Return an implementer question for #106.
     With `test.decides: [{ route: "decided", choice: <proceed> }]` it must
     record source `coordinator` and no owner ask. With `{ route: "routine" }`
-    and no choice, with the guidance choice and no reason, or with `null` (a
-    failed turn), it must reach the owner ask. With `{ route: "risky" }` it
-    must take the ladder path of case 22.
-24. **A PR head moved around a close approval.** Use a mock forge for this
-    case. Triage asks to close draft PR 7 with `headSha: "aaa"`; an ask
-    without `headSha` must be rejected as unlinked. (a) The forge reports
-    `bbb` when the question opens: the question must be superseded with no
-    panel or owner card, and the item must show `link a new question`. (b)
-    The forge reports `aaa` at the ask, a qualifying vote answers, and the
-    head becomes `bbb` before the close: a first cached read of `aaa` must be
-    followed by a re-read after the cache window, and the workflow must not
-    comment or close. In both, closure happens only after a new question is
-    answered at `bbb`. The owner card and ladder turn must show the bound head.
+    and a listed choice it must take the ladder path of case 22. With
+    `{ route: "routine" }` and no choice, the guidance choice and no reason,
+    `{ route: "owner" }`, or `null` (a failed turn), it must reach the owner
+    ask.

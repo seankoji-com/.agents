@@ -45,9 +45,8 @@ not-planned disposition, not deferred implementation. Defects found or introduce
 during implementation or delivery review still follow ship's deferred-bug
 tracking unchanged, including fixing or filing new SEV3 findings.
 
-Protected issues and material risk decisions take a risky ladder question;
-stricter repository rules that name the owner keep an owner question (see
-[the decision ladder](questions.md#decision-ladder)). Retiring an
+Protected issues, material risk decisions and stricter repository rules keep
+an owner question (see [the decision ladder](questions.md#decision-ladder)). Retiring an
 already-obsolete issue differs from deciding to retire a live component or
 accept a material risk.
 
@@ -99,8 +98,7 @@ recovery path. Similar symptoms or shared labels are not enough.
 - The canonical issue must be open. A closed canonical is not a fold target
   unless the repository's own policy says to reopen it for a proven recurrence.
 - Protected issues (security, hardware, resilience, P0/P1) are never folded
-  without a risky ladder question, or owner review where a repository rule
-  requires it.
+  without explicit owner review.
 - When the tracker exposes a duplicate state, close with the `duplicate`
   reason and a link to the canonical. Linear's workflow route exposes
   `completed` and `canceled`. Keep a Linear duplicate open and report the
@@ -124,8 +122,8 @@ evidence. An unasked question or unexamined issue cannot justify awaiting-owner.
 ## Obsolete or wontfix
 
 Apply closure first. Ordinary obsolete or low-value issues may close with evidence
-and a recorded reason. Protected cases and material risk acceptance take a risky
-ladder question. An owner hold keeps the issue open; retirement closes as not-planned
+and a recorded reason. Protected cases and material risk acceptance require owner
+confirmation. An owner hold keeps the issue open; retirement closes as not-planned
 and never claims an unfixed outcome was delivered.
 
 ## In flight
@@ -146,9 +144,7 @@ work, not a completed issue or an owner hold. Classify the PR itself under
 
 Treat security findings, hardware faults, resilience and recovery gaps, and
 priority P0/P1 incidents as protected. They may be implemented when dev-ready,
-but they are never auto-folded and never closed without a risky ladder vote
-whose Do option wins with `riskyQualified: true`, or the owner's answer (see
-[the decision ladder](questions.md#decision-ladder)). A repository rule that
-names the owner keeps the owner question. A live incident is not "closed" by a source-only merge. Use
+but they are never auto-folded and never closed without explicit owner
+confirmation. A live incident is not "closed" by a source-only merge. Use
 `Refs #N` rather than a closing keyword when acceptance needs live verification,
 so the merge does not close the issue.

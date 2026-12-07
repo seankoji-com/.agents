@@ -13,7 +13,7 @@ Classify it first:
 |---|---|---|
 | Spending | Raising a budget, spend or usage cap. | Owner question: omit `ladder`. |
 | Owner-only | Access, a credential or an outside party only the owner can supply. A repository rule that names the owner, such as careynas.net's protected issues, wiki edits and undocumented topology. `reviewOverlapApproval`. Authority the request did not grant. | Owner question: omit `ladder`. The ladder never widens authority or overrides a repository or host rule. |
-| Risky | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | `ladder: "risky"`. |
+| Risky workflow step | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | Owner question: omit `ladder`. A workflow-run risky vote is a tracked follow-up. |
 | Risky live action | Each manual deployment, live-host, secret or destructive-data action. | Not a workflow item: see [a live-write approval](#a-live-write-approval). |
 | Routine | Behaviour, scope, compatibility or priority choices. Splitting an epic. Migrating now versus ignoring a dependency major. Implementer questions. | Decide yourself when about 80% sure; otherwise `ladder: "routine"`. |
 
@@ -24,11 +24,11 @@ Classify it first:
    Ask no question.
 2. **Routine, in doubt:** return the question with `ladder: "routine"` and
    `recommendedChoice` naming your choice.
-3. **Risky:** return the question with `ladder: "risky"`. An ask to close a
-   PR also carries `headSha`, the head your evidence assessed.
+3. **Spending, risky workflow steps, owner-only blockers and repository
+   rules:** return an owner question without `ladder`.
 4. Start no panel in triage. The workflow sends a ladder turn for each
-   tagged question when it reaches it, including one held back by the
-   ten-question cap. A triage-only run starts no panel: ladder questions go
+   routine question when it reaches it, including one held back by the
+   ten-question cap. A triage-only run starts no panel: routine questions go
    to the owner as proposals.
 
 ### In a ladder turn
@@ -36,57 +36,38 @@ Classify it first:
 The turn names the question ID, choices, answer scope and the exact
 `t3 workflow store set` command.
 
-1. **Routine:** start
+1. Start
    [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion).
    If it agrees, record the recommended choice with source
    `challenge:<thread-id>`. If it disagrees, run a `routine` ladder
-   [vote](../../vote/SKILL.md) on the question's choices. Record the majority,
-   or the recommendation when there is none, with source `vote:<run-id>`.
-   Include `reason` when the choice needs guidance.
-2. **Risky:** start a `risky` ladder vote with the options `Do: <the proceed
-   choice>` and `Hold: do nothing now and ask the owner`. Vote only on an act
-   that serves the run's objective and spends nothing. Record the proceed
-   choice, with source `vote:<run-id>` and `"riskyQualified": true`, only when
-   the **Do** option wins **and** the result shows `riskyQualified: true`.
-   `riskyQualified` checks the panel, not the winner: a qualified Hold, no
-   majority or `riskyQualified: false` means record nothing. Set the vote's
-   `deadlineMinutes` to the value the turn gives.
-3. Begin the vote question or challenge brief with the turn's
+   [vote](../../vote/SKILL.md) on the question's choices, with the
+   `deadlineMinutes` the turn gives. Record the majority, or the
+   recommendation when there is none, with source `vote:<run-id>`. Include
+   `reason` when the choice needs guidance.
+2. Begin the vote question or challenge brief with the turn's
    `[backlog-burn <run> <question> record-only]` tag and put the record
    command in its context. The vote result turn repeats the question, so the
    tag survives several panels in flight.
-4. Return `started: true` with the challenge thread or vote run ID, or
-   `started: false` when the panel cannot start. A risky start without the
-   vote run ID counts as not started. End the turn.
-5. **Record-only.** When a tagged result turn arrives, act on it only by
+3. Return `started: true` with the challenge thread or vote run ID, or
+   `started: false` when the panel cannot start. End the turn.
+4. **Record-only.** When a tagged result turn arrives, act on it only by
    running the record command. Never close, merge, deploy or message from it:
-   the workflow acts after it reads the record, with its own checks. This
-   replaces vote's "Act or return" step for tagged votes.
+   the workflow acts after it reads the record. This replaces vote's "Act or
+   return" step for tagged votes.
 
 The workflow waits up to 12 minutes after a started panel, less near the run
 deadline; with under five minutes left, or at a spend cap, it skips the panel.
-Without a recorded result, a routine question takes `recommendedChoice` and a
-risky question opens the owner card. A late result for an open owner card is
-signalled as in [answers received in chat](#answers-received-in-chat). The
-workflow rejects a record whose class does not match: a panel source
-(`vote:`, `challenge:`, `coordinator`) never answers an owner question, a risky
-question accepts only a proceed choice from the vote the ladder turn reported,
-with `riskyQualified: true`. Routine records are not bound to one panel ID,
-because a disagreeing challenge hands over to a vote. A PR close question
-binds the head triage assessed: if the head has moved when the question opens,
-the question is withdrawn for re-triage, and the workflow re-reads the head
-after T3's detail cache before closing. A push between that read and the close
-write is still possible; T3 has no head-conditional close.
+Without a recorded result, `recommendedChoice` stands. A panel source
+(`vote:`, `challenge:`, `coordinator`) never answers an owner question.
 
 ### In a decide turn
 
 An implementer question arrives as a decide turn. Return `decided` with the
 choice when about 80% sure, `routine` with your recommended choice when in
-doubt, `risky` for a risky step, or `owner` for spending, an owner-only
-blocker or a repository rule. A `routine` verdict needs a listed choice, and
-"Proceed with my guidance" needs the guidance in `reason`. A failed or
-incomplete verdict asks the owner. For `routine` and `risky` a ladder turn
-follows.
+doubt, or `owner` for spending, a risky step, an owner-only blocker or a
+repository rule. A `routine` verdict needs a listed choice, and "Proceed with
+my guidance" needs the guidance in `reason`. A failed or incomplete verdict
+asks the owner. A ladder turn follows a `routine` verdict.
 
 ### In the report
 
@@ -183,9 +164,8 @@ work may not be wanted now.
 
 Ordinary evidence-supported obsolete, already-done and low-value closures need
 no question during burn-down. Apply the classification rubric and report the
-verified closure. A protected issue or a material risk decision takes a risky
-ladder question. A stricter repository rule that names the owner takes an
-owner question.
+verified closure. A protected issue, a material risk decision or a stricter
+repository rule takes an owner question.
 
 > **#456 — retire this protected issue about an already-retired component?**
 > Evidence: current source and #400 confirm retirement; the protected label
@@ -225,7 +205,7 @@ question:
 
 ### A pull request closure or dependency migration
 
-Closing a draft or a PR whose changes exist nowhere else takes a risky ladder
+Closing a draft or a PR whose changes exist nowhere else takes an owner
 question with the evidence and the recommended disposition. A dependency bump
 that needs a real migration is routine: migrate now, or close with an ignore
 rule for that version.
@@ -273,7 +253,7 @@ Silence is not approval, and a status report is not completion.
 
 ## Anti-patterns
 
-- Asking the owner a routine or risky decision the ladder settles.
+- Asking the owner a routine decision the ladder settles.
 - Asking one question per turn when ten independent decisions are ready.
 - Asking the owner to choose something the code already settles.
 - Asking for confirmation of an ordinary closure already authorized by the rubric.

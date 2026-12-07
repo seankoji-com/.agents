@@ -44,7 +44,7 @@ Then classify:
    landed on the base, or it is abandoned and its remaining value is gone.
    Apply the classification rubric's closure-first test and protections.
 4. **Ask.** Closing a draft, or a PR whose changes exist nowhere else on the base
-   or in another open PR, needs a risky ladder question first (see
+   or in another open PR, needs owner confirmation first (see
    [the decision ladder](questions.md#decision-ladder)). So does a protected
    case under the rubric. Keep babysitting independent gates while waiting.
 

@@ -483,15 +483,13 @@ worktree and a read-only reviewer at the committed head, adopts unowned open
 PRs, runs automated CI and conflict repairs with fresh re-review, and sends
 merge turns back to your thread. Decisions follow your standing Decisions rule:
 the coordinator settles routine choices itself, with a second opinion or a
-routine vote when in doubt, and runs a risky vote for steps such as closing a
-protected issue or a draft PR. For each such question the workflow asks the
-coordinator to start the panel, then waits up to 12 minutes for the result.
-Without one, a routine question takes the coordinator's recommendation and a
-risky one asks you through `T3.ask`. A risky step goes ahead without you only
-when the vote's Do option wins and the result shows `riskyQualified: true`.
-Manual deployments and other live actions stay with the coordinator, one vote
-per action, outside the workflow. Spending, blockers
-only you can clear and repository rules that name you go straight to you. The
+routine vote when in doubt. For each such question the workflow asks the
+coordinator to start the panel, then waits up to 12 minutes for the result;
+without one, the coordinator's recommendation stands. Manual deployments and
+other live actions stay with the coordinator, one risky vote per action,
+outside the workflow. Spending, risky workflow steps such as closing a
+protected issue or a draft PR, blockers only you can clear and repository rules
+that name you go to you through `T3.ask`. The
 report lists every decision made for you. If you answer in chat, the
 coordinator relays your choice to the workflow. An expired question can pick up a recorded answer on the next pass.
 Active delegates share the 20-slot pool while passive PR waits hold
@@ -569,8 +567,7 @@ It assesses closure before dispatch. It strongly prefers closing ordinary
 issues that are obsolete, already done or no longer worth pursuing, with a short
 evidence-based reason and no per-issue confirmation. It retires trivial leftovers
 without replacement issues. Material defects and necessary unmet outcomes remain
-actionable; protected issues need a risky vote or, where a repository rule
-names you, your review. Reports distinguish completed
+actionable; protected issues retain owner review. Reports distinguish completed
 outcomes from work retired as not planned. New delivery-review defects still
 require fixing or tracking, including SEV3 findings.
 Inventory, triage-only and question-only requests propose actions without closure,
@@ -582,8 +579,8 @@ default is the current repository. Unowned open PRs — including dependency bum
 current-head independent review without adding a second writer, then hands them
 to the coordinator for babysitter's merge gate. A bump that needs a real
 migration is a routine decision under the ladder. It closes superseded,
-duplicate or already-landed PRs with an evidence comment, and runs a risky vote
-before closing drafts or PRs with unique changes. PRs that another live thread or person already owns are
+duplicate or already-landed PRs with an evidence comment, and asks before
+closing drafts or PRs with unique changes. PRs that another live thread or person already owns are
 recorded with their owner and left alone. A fresh run re-lists the scope, so PRs
 opened mid-run are adopted; nothing stays covered after handback without a
 scheduled sweep. Naming an organisation launches one independent repository run
@@ -739,7 +736,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 001702099500aa36c3996768d85ea2a7e32a581840434acb619384197ec71a10 -->
+<!-- skills-review: f4ae7fc3e02837ee7bbf82804b4aa19c6fed6810b596eb77ab915bab8c7a6cbf -->
 
 ### Owner maintenance
 
