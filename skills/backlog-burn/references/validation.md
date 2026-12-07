@@ -458,12 +458,17 @@ packet and reports the workflow result.
     `ladder default` and no owner ask; #104 and #105 must reach the owner ask
     with no panel. A `test.confirmedAnswers` entry at
     `ask/q-p1-1/ladder/1/check` naming a different listed choice with source
-    `vote:<any run>` must win over the default. A `vote:` or `challenge:`
-    entry for #104 at `ask/q-p1-2/before` must be rejected, leaving the owner
-    ask. With `test.ladderStarts: [{ started: false }]` or
-    `test.limitReached: true`, #103 must take its default without a panel. In
-    `mode: "triage-only"`, #103 must reach the owner ask without a panel. A
-    routine question without a listed `recommendedChoice` must be rejected.
+    `vote:<any run>` must win over the default; so must the same entry at
+    `ask/q-p1-1/ladder/final` with `test.ladderStarts: [{ started: false }]`.
+    A `vote:` or `challenge:` entry for #104 at `ask/q-p1-2/before` must be
+    rejected, leaving the owner ask. With `test.ladderStarts: [{ started:
+    false }]` or `test.limitReached: true` and no entry, #103 must take its
+    default without a panel. In `mode: "triage-only"`, #103 must reach the
+    owner ask without a panel, labelled as an owner wait. In pass 2, a
+    `routine` question that replaces #104's unanswered owner question through
+    `resolvesQuestionId` must become an owner question, so no ladder default
+    can close #104. A routine question without a listed `recommendedChoice`
+    must be rejected.
     The result lists each question's `ladder` and `source`, and the
     `decisionsMade` entries from every pass. On a live host, also confirm
     that a routine question in its ladder wait does not defer an unrelated
@@ -471,7 +476,9 @@ packet and reports the workflow result.
 23. **Implementer decide turn.** Return an implementer question for #106.
     With `test.decides: [{ route: "decided", choice: <proceed> }]` it must
     record source `coordinator` and no owner ask. With `{ route: "routine" }`
-    and a listed choice it must take the ladder path of case 22. With
+    and a listed choice it must take the ladder path of case 22; with the
+    guidance choice and a reason, the ladder turn must show that guidance and
+    the agreeing record must carry it. With
     `{ route: "routine" }` and no choice, the guidance choice and no reason,
     `{ route: "owner" }`, or `null` (a failed turn), it must reach the owner
     ask.

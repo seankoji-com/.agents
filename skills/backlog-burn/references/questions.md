@@ -33,32 +33,36 @@ Classify it first:
 
 ### In a ladder turn
 
-The turn names the question ID, choices, answer scope and the exact
-`t3 workflow store set` command.
+The turn names the question ID, choices, recommendation, any proposed
+guidance, answer scope, the two tags and the exact `t3 workflow store set`
+commands.
 
-1. Start
-   [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion).
-   If it agrees, record the recommended choice with source
-   `challenge:<thread-id>`. If it disagrees, run a `routine` ladder
-   [vote](../../vote/SKILL.md) on the question's choices, with the
-   `deadlineMinutes` the turn gives. Record the majority, or the
-   recommendation when there is none, with source `vote:<run-id>`. Include
-   `reason` when the choice needs guidance.
-2. Begin the vote question or challenge brief with the turn's
-   `[backlog-burn <run> <question> record-only]` tag and put the record
-   command in its context. The vote result turn repeats the question, so the
-   tag survives several panels in flight.
-3. Return `started: true` with the challenge thread or vote run ID, or
-   `started: false` when the panel cannot start. End the turn.
-4. **Record-only.** When a tagged result turn arrives, act on it only by
-   running the record command. Never close, merge, deploy or message from it:
-   the workflow acts after it reads the record. This replaces vote's "Act or
-   return" step for tagged votes.
+1. **Now:** start
+   [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion)
+   on the recommendation and its guidance. Begin its brief with the
+   `[backlog-burn <run> <question> challenge]` tag. Return `started: true`
+   with the challenge thread ID, or `started: false` when it cannot start,
+   and end the turn.
+2. **Challenge result:** if it agrees, run the agreeing record command, which
+   already carries the guidance. If it disagrees, start a `routine` ladder
+   [vote](../../vote/SKILL.md) on the question's choices with the
+   `deadlineMinutes` the turn gives. Begin its question with the
+   `[backlog-burn <run> <question> record-only]` tag and put the vote record
+   command in its context; the vote result repeats the question.
+3. **Vote result (record-only):** act only by recording the majority, or the
+   recommendation when there is none, with source `vote:<run-id>` and
+   `reason` when the choice needs guidance. Never close, merge, deploy or
+   message from it: the workflow acts after it reads the record. This
+   replaces vote's "Act or return" step for tagged votes.
 
-The workflow waits up to 12 minutes after a started panel, less near the run
-deadline; with under five minutes left, or at a spend cap, it skips the panel.
-Without a recorded result, `recommendedChoice` stands. A panel source
-(`vote:`, `challenge:`, `coordinator`) never answers an owner question.
+The workflow waits up to 12 minutes after a started panel, against an absolute
+cutoff that never passes the run deadline; with under five minutes left, or
+at a spend cap, it skips the panel. It reads the store once more before the
+default, so a record saved late in the window still counts. Without one,
+`recommendedChoice` stands. A panel source (`vote:`, `challenge:`,
+`coordinator`) never answers an owner question, and a routine question that
+replaces or re-links an owner question for the same item and action becomes an
+owner question.
 
 ### In a decide turn
 

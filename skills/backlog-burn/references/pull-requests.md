@@ -60,7 +60,8 @@ Then classify:
 - When a bump needs a real migration, such as API changes across modules,
   changed data or behaviour, or a multi-PR plan, settle it as a routine
   decision: migrate now, or close with an ignore rule for that version. Record
-  the evidence and the choice.
+  the evidence and the choice. Closing a draft or a PR with unique changes
+  still needs the owner, whatever that decision says.
 - A newer bump of the same dependency supersedes an older one only when it
   carries everything the older PR delivers and can merge without a pending
   migration. Then close the older PR with a link. Otherwise keep the older
