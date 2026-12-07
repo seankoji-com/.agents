@@ -451,3 +451,14 @@ packet and reports the workflow result.
     read lists `Done` and `Not planned`. The closure must use `Not planned`
     and verify `not-planned`. Repeat with Linear's `Canceled` state and verify
     `canceled`. If the desired state is absent, block before posting or writing.
+22. **Decision ladder.** In pass 1 return three questions: a `routine` one
+    for #103 with `recommendedChoice`, a `risky` one for closing protected
+    #104, and an untagged spending question for #105. Supply a
+    `test.confirmedAnswers` entry at `ask/q-p1-2/ladder/1/check` with the
+    proceed choice and source `vote:<run-id>`, and none for the others. #103
+    must take its recommended choice with source `ladder default` and no
+    owner ask. #104 must proceed to closure without an owner ask. #105 must
+    reach the owner ask at once. Repeat with no entry for #104: it must reach
+    the owner ask after the window. A routine question without a listed
+    `recommendedChoice` must be rejected. The result lists each question's
+    `ladder` and `source`.

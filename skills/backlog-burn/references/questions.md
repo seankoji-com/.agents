@@ -3,6 +3,54 @@
 The point of asking is to remove the decision that blocks the next action. A
 question that does not change what happens next is noise.
 
+## Decision ladder
+
+Read this before writing a triage question or answering an implementer
+decide turn. In T3 Code the owner's standing Decisions rule says who settles
+each decision. Classify it first:
+
+| Class | Backlog examples | Who settles it |
+|---|---|---|
+| Spending | Raising a budget, spend or usage cap. | Owner question: omit `ladder`. |
+| Owner-only | Access, a credential or an outside party only the owner can supply. A repository rule that names the owner, such as careynas.net's protected issues, wiki edits and undocumented topology. `reviewOverlapApproval`. Authority the request did not grant. | Owner question: omit `ladder`. The ladder never widens authority or overrides a repository or host rule. |
+| Risky | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. Each manual deployment, live-host, secret or destructive-data action. | `ladder: "risky"`. One question per action. |
+| Routine | Behaviour, scope, compatibility or priority choices. Splitting an epic. Migrating now versus ignoring a dependency major. Implementer questions. | Decide yourself when about 80% sure; otherwise `ladder: "routine"`. |
+
+Steps:
+
+1. **Routine, about 80% sure:** classify the item directly (`dispatch`,
+   `close` or `adopt`). Add a line to triage `notes` under **Decisions made
+   for you**: item, choice, one-line reason. Ask no question.
+2. **Routine, in doubt:** return the question with `ladder: "routine"` and
+   `recommendedChoice` naming your choice. In the same turn, start
+   [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion).
+   If it agrees, record your choice. If it disagrees, run a `routine` ladder
+   [vote](../../vote/SKILL.md) on the question's choices and record the
+   majority, or your own choice when there is none.
+3. **Risky:** return the question with `ladder: "risky"`. In the same turn,
+   start a `risky` ladder vote with the options `Do <the act>` and `Hold: do
+   nothing now and ask the owner`. Vote only on an act that serves the run's
+   objective and spends nothing. Record the proceed choice only when the
+   result shows `riskyQualified: true`. Otherwise record nothing.
+4. **Record** each result with `t3 workflow store set`, as in
+   [answers received in chat](#answers-received-in-chat), with `source` naming
+   the evidence: `vote:<run-id>`, `challenge:<thread-id>` or `coordinator`.
+   Triage question IDs are `q-p<pass>-<n>`, numbered in the order you
+   returned them; a decide turn names its own. If the owner card is already
+   open, signal it instead.
+5. If `challenge` or `vote` is unavailable, decide a routine case and record
+   it. Leave a risky one unrecorded.
+
+The workflow waits 20 minutes for a recorded result from the moment it would
+ask. Without one, a routine question takes `recommendedChoice` and a risky
+question opens the owner card. A decide turn for an implementer question
+returns `decided` (with the choice), `routine`, `risky` or `owner`; follow
+steps 2–4 for the ladder routes. A failed decide turn asks the owner.
+
+In the final report, list every decision whose `source` is not an owner
+message under **Decisions made for you**: the item, the choice, and the
+coordinator, panel or default that made it.
+
 ## Batch protocol
 
 - Ask up to 10 independent decisions per round through the host's question tool.
@@ -82,27 +130,30 @@ Report the handoff if the host rejects it.
 
 ### A decision that makes an issue dev-ready
 
-Name the missing choice, the two or three viable answers, the evidence, and what
-each answer unblocks. Offer "defer" when the owner may not want the work now.
+This is routine: settle it under the [decision ladder](#decision-ladder). When
+it needs a ladder question, name the missing choice, the two or three viable
+answers, the evidence, and what each answer unblocks. Offer "defer" when the
+work may not be wanted now.
 
 ### Protected closure or material risk decision
 
 Ordinary evidence-supported obsolete, already-done and low-value closures need
 no question during burn-down. Apply the classification rubric and report the
-verified closure. Ask when a protected issue, stricter repository rule or material
-risk decision requires owner review.
+verified closure. A protected issue or a material risk decision takes a risky
+ladder question. A stricter repository rule that names the owner takes an
+owner question.
 
 > **#456 — retire this protected issue about an already-retired component?**
 > Evidence: current source and #400 confirm retirement; the protected label
 > requires your review. Recommended: close as not-planned with this evidence.
 > Alternative: keep open if a related live risk remains.
 
-For these cases, wait for the answer before closure. Never present a proposed
-closure as already done.
+For these cases, wait for the recorded answer before closure. Never present a
+proposed closure as already done.
 
 ### A live-write approval
 
-Ask one action at a time. Include:
+Use one risky ladder question per action. Include:
 
 - exact host and command or API call;
 - what will change and the blast radius;
@@ -111,19 +162,23 @@ Ask one action at a time. Include:
 - the window and whether a restart is involved.
 
 A merge that already triggers an automatic deployment is covered by the standing
-merge authority, not by this question. If the host's approval path is unavailable,
-stop at the proposal and record the blocker.
+merge authority, not by this question. If no qualifying vote is recorded and the
+owner card cannot be answered, stop at the proposal and record the blocker.
 
 ### A scope split
+
+Routine. Split it yourself when about 80% sure; otherwise use a routine ladder
+question:
 
 > **#789 is three independent outcomes. Split into #789a/b/c and implement a first?**
 > Recommended: split, because each has a separate acceptance test and owner.
 
 ### A pull request closure or dependency migration
 
-Ask before closing a draft or a PR whose changes exist nowhere else, giving the
-evidence and the recommended disposition. For a dependency bump that needs a
-real migration, offer: migrate now, or close with an ignore rule for that version.
+Closing a draft or a PR whose changes exist nowhere else takes a risky ladder
+question with the evidence and the recommended disposition. A dependency bump
+that needs a real migration is routine: migrate now, or close with an ignore
+rule for that version.
 
 > **#46 — the hono 4.13 → 5.0 bump breaks routing across three modules.**
 > Recommended: close with an ignore rule for 5.x until the router migration is
@@ -168,6 +223,7 @@ Silence is not approval, and a status report is not completion.
 
 ## Anti-patterns
 
+- Asking the owner a routine or risky decision the ladder settles.
 - Asking one question per turn when ten independent decisions are ready.
 - Asking the owner to choose something the code already settles.
 - Asking for confirmation of an ordinary closure already authorized by the rubric.

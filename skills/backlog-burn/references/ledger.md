@@ -27,7 +27,8 @@ Implementation model and effort: <main thread's exact settings; explicit owner o
 Eligible reviewer route: <provider/model and lineage eligibility>
 Board read: yes | no (<reason>)
 Authority: standing merge on gates; ordinary evidence-based closures;
-protected closures and material risk acceptance need owner review; live writes per action.
+decision ladder: routine decided, risky steps voted per action, owner asked
+about spending, owner-only blockers and repository rules.
 Ship plan and execution manifest: <parent plan and task/thread evidence>
 Retrospective: pending | complete | incomplete; <history boundary, coverage,
 remaining read/time budget, proposal URLs or drafts>
@@ -202,6 +203,8 @@ The final report states:
 - before and after issue and PR counts at a stated time, and items opened during the run;
 - merged PRs with commit SHAs, and PRs closed unmerged with their reasons;
 - completed versus retired issues and why, and follow-ups filed;
+- **Decisions made for you**: every decision the coordinator, a panel or the
+  routine default made, with the item, choice and source;
 - still-open items by class, owner and next trigger, including in-flight-elsewhere owner links;
 - the ledger path, discovery coverage and task/watch receipts;
 - models and effort, retrospective coverage and proposals. Preserve the ledger while any issue, PR, follow-up

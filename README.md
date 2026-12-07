@@ -480,10 +480,16 @@ limits, the ordered implement and review routes, the confirmed available routes
 and your thread's runtime mode. The workflow lists open issues and pull requests
 through T3's forge, dispatches one implementer per ready issue into its own
 worktree and a read-only reviewer at the committed head, adopts unowned open
-PRs, runs automated CI and conflict repairs with fresh re-review, asks the
-owner's questions concurrently through `T3.ask`, and sends merge turns back to
-your thread. If you answer in chat, the coordinator relays your choice to the
-workflow. An expired question can pick up a recorded answer on the next pass.
+PRs, runs automated CI and conflict repairs with fresh re-review, and sends
+merge turns back to your thread. Decisions follow your standing Decisions rule:
+the coordinator settles routine choices itself, with a second opinion or a
+routine vote when in doubt, and runs a risky vote for steps such as closing a
+protected issue or a manual deployment. The workflow gives each such question
+20 minutes for that result. Then a routine question takes the coordinator's
+recommendation and a risky one asks you through `T3.ask`. Spending, blockers
+only you can clear and repository rules that name you go straight to you. The
+report lists every decision made for you. If you answer in chat, the
+coordinator relays your choice to the workflow. An expired question can pick up a recorded answer on the next pass.
 Active delegates share the 20-slot pool while passive PR waits hold
 no slot. It closes an item only after your triage classifies it `close` and the
 packet carries that authority, reads every closure back, continues across passes
@@ -727,7 +733,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 7f7247852e83451d31e2b470132e9669a26c89fc115f37d0bff0aeb802a7f529 -->
+<!-- skills-review: 32e4453a9ca3819f29884789e36093dbc799a9bb1fed0f9ba82957a50c281d7a -->
 
 ### Owner maintenance
 

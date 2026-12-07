@@ -44,7 +44,8 @@ Then classify:
    landed on the base, or it is abandoned and its remaining value is gone.
    Apply the classification rubric's closure-first test and protections.
 4. **Ask.** Closing a draft, or a PR whose changes exist nowhere else on the base
-   or in another open PR, needs owner confirmation first. So does a protected
+   or in another open PR, needs a risky ladder question first (see
+   [the decision ladder](questions.md#decision-ladder)). So does a protected
    case under the rubric. Keep babysitting independent gates while waiting.
 
 ## Dependency bots
@@ -57,9 +58,9 @@ Then classify:
 - Repair what the bump directly breaks inside the PR: lockfiles, types,
   configuration, tests and small call-site changes.
 - When a bump needs a real migration, such as API changes across modules,
-  changed data or behaviour, or a multi-PR plan, ask the owner: migrate now,
-  or close with an ignore rule for that version. Give the evidence and a
-  recommendation.
+  changed data or behaviour, or a multi-PR plan, settle it as a routine
+  decision: migrate now, or close with an ignore rule for that version. Record
+  the evidence and the choice.
 - A newer bump of the same dependency supersedes an older one only when it
   carries everything the older PR delivers and can merge without a pending
   migration. Then close the older PR with a link. Otherwise keep the older

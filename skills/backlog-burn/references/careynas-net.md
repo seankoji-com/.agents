@@ -17,7 +17,9 @@ guessing a column.
 
 ## Protected issues
 
-Never auto-fold or close without explicit owner confirmation: anything labelled
+The repository's issue-routing runbook stops these for human disposition review,
+so they stay owner questions, not ladder votes. Never auto-fold or close
+without explicit owner confirmation: anything labelled
 `type:security`, `area:hardware`, `area:resilience`, `priority:P0` or
 `priority:P1`, or carrying `wontfix`. The `blocked` and `blocked-external` labels
 exist but do not close an issue; they are status, not a terminal state. Duplicate folding fails closed on any
@@ -72,7 +74,7 @@ writes; use an explicit `HEAD:refs/heads/...` refspec and verify the remote SHA.
   mapped. Other config directories warn "not deployed". A merge that does
   auto-deploy is covered by standing merge; name the affected stacks and the
   revert path. Excluded targets do not share one fallback; use the target's
-  documented path and ask before a manual action: `nas-ai` is a
+  documented path and run a risky ladder vote before each manual action: `nas-ai` is a
   maintenance-window stack redeploy; `nas-public-mcp` uses its named manual
   dispatch after the image digest and secret are ready; `nas-hermes` is retired
   and must not be redeployed; `pc-*` use Portainer or the Mint management-machine
