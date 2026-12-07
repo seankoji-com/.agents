@@ -1049,7 +1049,9 @@ export default T3.workflow(
         const key = `backlog-burn/${id}/answers/${q.id}`;
         const challengeTag = `[backlog-burn ${id} ${q.id} challenge]`;
         const voteTag = `[backlog-burn ${id} ${q.id} record-only]`;
-        const command = (json) => `t3 workflow store set '${key}' '${json}'`;
+        // Single-quote each shell argument; guidance text may contain apostrophes.
+        const shellQuote = (s) => `'${String(s).replaceAll("'", "'\\''")}'`;
+        const command = (json) => `t3 workflow store set ${shellQuote(key)} ${shellQuote(json)}`;
         const guidance = nonEmpty(q.recommendedReason);
         const agreeJson = JSON.stringify({ choice: q.recommendedChoice, items: questionItems(q), source: "challenge:<thread-id>", ...(guidance === null ? {} : { reason: guidance }) });
         const voteMinutes = Math.max(1, Math.min(5, minutes - 4));
@@ -1101,9 +1103,16 @@ export default T3.workflow(
           const startedAt = yield* nowMs(`${stepName}/ladder/started`);
           cutoff = Math.min(deadline, startedAt + minutes * 60000);
         }
-        for (let i = 1; started && i <= minutes; i += 1) {
-          if (!synthetic && (yield* nowMs(`${stepName}/ladder/${i}/now`)) + 60000 > cutoff) break;
-          yield* pause(`${stepName}/ladder/${i}`, "1 minute");
+        // Each poll sleeps one minute, or only what is left before the cutoff.
+        for (let i = 1; started && i <= minutes + 1; i += 1) {
+          if (synthetic) {
+            if (i > minutes) break;
+            yield* pause(`${stepName}/ladder/${i}`, "1 minute");
+          } else {
+            const left = cutoff - (yield* nowMs(`${stepName}/ladder/${i}/now`));
+            if (left <= 0) break;
+            yield* pause(`${stepName}/ladder/${i}`, `${Math.ceil(Math.min(60000, left) / 1000)} seconds`);
+          }
           if (yield* reconcileAnswer(`${stepName}/ladder/${i}/check`, q)) return;
         }
         // A record saved during the start turn or the last minute still wins over the default.
