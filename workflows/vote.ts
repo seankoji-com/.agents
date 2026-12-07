@@ -46,7 +46,8 @@ const ROUTES = {
     { instanceId: "pi", model: "litellm-credit/api-gpt-6.2-sol", effort: { id: "thinking", value: "high" }, billing: "api-credit", paid: true },
   ],
   neon: [
-    { instanceId: "antigravity", model: "gemini-4-neon", effort: { id: "thought_level", value: "high" }, billing: "subscription", mode: ANTIGRAVITY_MODE },
+    // Antigravity records this route's turns as "gemini-4-neon-high" (seen live on 7 December 2026).
+    { instanceId: "antigravity", model: "gemini-4-neon", recordedAs: ["gemini-4-neon-high"], effort: { id: "thought_level", value: "high" }, billing: "subscription", mode: ANTIGRAVITY_MODE },
     { instanceId: "antigravity_burner", model: "agy-gemini-4-neon", effort: null, billing: "subscription", mode: ANTIGRAVITY_MODE },
     { instanceId: "pi", model: "litellm-credit/gemini-4-neon", effort: { id: "thinking", value: "high" }, billing: "api-credit", paid: true },
   ],
@@ -59,7 +60,7 @@ const ROUTES = {
 const EXECUTED = {
   opus: ["claude-opus-5-5"],
   sol: ["gpt-6.2-sol", "litellm-credit/api-gpt-6.2-sol"],
-  neon: ["gemini-4-neon", "agy-gemini-4-neon", "litellm-credit/gemini-4-neon"],
+  neon: ["gemini-4-neon", "gemini-4-neon-high", "agy-gemini-4-neon", "litellm-credit/gemini-4-neon"],
   deepseek: ["litellm/deepseek-v4.1-flash", "deepseek-v4.1-flash"],
 };
 // A voter's own claim: naming the seat's family alone is unverified, not a conflict.
@@ -201,7 +202,9 @@ function modelConflict(seat, claim) {
   const text = (claim ?? "").trim();
   if (!text || !SEAT_NAMES.includes(seat)) return false;
   // Every mention of the seat's model, by name or by any recorded ID, is removed first.
-  const forms = [EXACT_CLAIM[seat].source, ...EXECUTED[seat].map(escapeRegExp)];
+  // Recorded IDs go first, longest first, so "gemini-4-neon-high" is not read as a glued suffix.
+  const ids = [...EXECUTED[seat]].sort((a, b) => b.length - a.length).map(escapeRegExp);
+  const forms = [...ids, EXACT_CLAIM[seat].source];
   const mention = new RegExp(`(?:${forms.join("|")})`, "gi");
   let exact = false;
   let glued = false;
@@ -224,6 +227,15 @@ function modelConflict(seat, claim) {
 
 function executedMatches(seat, model) {
   return EXECUTED[seat].includes(String(model).trim().toLowerCase());
+}
+
+// IDs a host records for one route only, such as Antigravity's "gemini-4-neon-high".
+// A dispatched seat may report one only when its selected route lists it.
+const ROUTE_ONLY_IDS = Object.values(ROUTES).flat().flatMap((r) => r.recordedAs ?? []);
+
+function receiptFitsRoute(requestedRoute, model) {
+  const id = String(model).trim().toLowerCase();
+  return !ROUTE_ONLY_IDS.includes(id) || (requestedRoute.recordedAs ?? []).includes(id);
 }
 
 function ballotProblems(p, seat, b) {
@@ -310,7 +322,7 @@ function riskyQualification(p, seats, verdict) {
     else if (s.executed?.verified !== true) gaps.push(`${seat}: model not host-verified`);
     else if (!s.executed.turn) gaps.push(`${seat}: receipt not tied to the ballot turn`);
     // The receipt must name the selected high-effort route, not a seat-wide alias.
-    else if (NO_EFFORT_MODELS.includes(s.executed.model) || (s.requested && s.executed.model !== s.requested.model)) {
+    else if (NO_EFFORT_MODELS.includes(s.executed.model) || (s.requested && !(s.requested.recordedAs ?? [s.requested.model]).includes(s.executed.model))) {
       gaps.push(`${seat}: receipt does not match the selected high-effort route`);
     }
     else if (s.highEffort !== true) gaps.push(`${seat}: effort not high`);
@@ -349,7 +361,8 @@ function applyReceipts(seats, receipts, invokerModel) {
       timing: hostTime ? "host" : "workflow observation",
       corrections,
     };
-    const wrongModel = Boolean(r.executedModel) && !executedMatches(s.routeSeat, r.executedModel);
+    const wrongModel = Boolean(r.executedModel)
+      && (!executedMatches(s.routeSeat, r.executedModel) || !receiptFitsRoute(s.requested, r.executedModel));
     // Timing: the host's completion time when it has one; otherwise the ballot must have been
     // seen by the deadline. No grace either way.
     const late = s.deadline !== undefined && (hostTime ? finished > s.deadline : (s.observedAt ?? 0) > s.deadline);
@@ -432,6 +445,7 @@ function requested(route) {
   return {
     provider: route.instanceId,
     model: route.model,
+    recordedAs: [route.model, ...(route.recordedAs ?? [])],
     effort: route.effort === null ? "not applicable (route exposes no effort option)" : `${route.effort.id}=${route.effort.value}, unverified`,
     billing: route.billing,
     runtimeMode: route.mode ?? RUNTIME_MODE,
@@ -488,7 +502,7 @@ function resultText(p, r) {
 
 export default T3.workflow(
   "vote",
-  { version: 11, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
+  { version: 12, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
