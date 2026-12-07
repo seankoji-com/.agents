@@ -455,34 +455,39 @@ packet and reports the workflow result.
     for #103 with `recommendedChoice`, a `risky` one for closing protected
     #104, and an untagged spending question for #105. Supply a
     `test.confirmedAnswers` entry at `ask/q-p1-2/ladder/1/check` with the
-    proceed choice, source `vote:<run-id>` and `riskyQualified: true`, and
-    none for the others. #103 must take its recommended choice with source
-    `ladder default` and no owner ask. #104 must proceed to closure without an
-    owner ask. #105 must reach the owner ask at once. Then supply each bad
-    entry at the same step instead: #104's entry without
-    `riskyQualified: true`, with source `challenge:<id>`, or with the hold
-    choice; and a `vote:` entry for #105 at `ask/q-p1-3/before`. None may be
-    applied: #104 and #105 must reach the owner ask, and the run's pending
-    list must show the correction until a later read clears it. With no entry
-    for #104, or `test.ladderStarts: [{ started: false }]`, #104 must reach
-    the owner ask. With `test.limitReached: true`, #103 must take its default
-    and #104 must reach the owner ask without a panel. A routine question
-    without a listed `recommendedChoice` must be rejected. A routine vote
-    record that names a different listed choice than `recommendedChoice` must
-    win over the default. The result lists each question's `ladder` and
-    `source`, and a triage `decisionsMade` entry from every pass. On a live
-    host, also confirm that a ladder question does not defer an unrelated
-    adopted PR's check wait.
+    proceed choice, source `vote:synthetic` (the default synthetic receipt)
+    and `riskyQualified: true`, and none for the others. #103 must take its
+    recommended choice with source `ladder default` and no owner ask. #104
+    must proceed to closure without an owner ask. #105 must reach the owner
+    ask at once. Then supply each bad entry at the same step instead: #104's
+    entry without `riskyQualified: true`, with source `challenge:<id>`, with
+    `vote:other-run`, or with the hold choice; the same valid entry at
+    `ask/q-p1-2/before`, before any panel starts; and a `vote:` entry for
+    #105 at `ask/q-p1-3/before`. None may be applied: #104 and #105 must reach
+    the owner ask. With no entry for #104, `test.ladderStarts: [{ started:
+    false }]`, or `test.limitReached: true`, #104 must reach the owner ask;
+    with `test.limitReached: true`, #103 must take its default. In
+    `mode: "triage-only"`, neither ladder question may start a panel. A
+    routine question without a listed `recommendedChoice` must be rejected. A
+    routine record from `vote:<any run>` that names a different listed choice
+    than `recommendedChoice` must win over the default, as after a disagreeing
+    challenge. The result lists each question's `ladder` and `source`, and a
+    triage `decisionsMade` entry from every pass. On a live host, also confirm
+    that a ladder question does not defer an unrelated adopted PR's check
+    wait.
 23. **Implementer decide turn.** Return an implementer question for #106.
     With `test.decides: [{ route: "decided", choice: <proceed> }]` it must
     record source `coordinator` and no owner ask. With `{ route: "routine" }`
     and no choice, with the guidance choice and no reason, or with `null` (a
     failed turn), it must reach the owner ask. With `{ route: "risky" }` it
     must take the ladder path of case 22.
-24. **A PR head moved after its close was approved.** Use a mock forge for
-    this case. Answer a risky close of draft PR 7 with a qualifying vote while
-    the PR head is `aaa`. Before the close write, the forge reports head
-    `bbb`. The workflow must not comment or close, must record
-    `link a new question`, and must close only after a new question is
-    answered at `bbb`. A head that could not be read when the question opened
-    must also block the close.
+24. **A PR head moved around a close approval.** Use a mock forge for this
+    case. Triage asks to close draft PR 7 with `headSha: "aaa"`; an ask
+    without `headSha` must be rejected as unlinked. (a) The forge reports
+    `bbb` when the question opens: the question must be superseded with no
+    panel or owner card, and the item must show `link a new question`. (b)
+    The forge reports `aaa` at the ask, a qualifying vote answers, and the
+    head becomes `bbb` before the close: a first cached read of `aaa` must be
+    followed by a re-read after the cache window, and the workflow must not
+    comment or close. In both, closure happens only after a new question is
+    answered at `bbb`. The owner card and ladder turn must show the bound head.

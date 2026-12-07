@@ -147,7 +147,8 @@ work, not a completed issue or an owner hold. Classify the PR itself under
 Treat security findings, hardware faults, resilience and recovery gaps, and
 priority P0/P1 incidents as protected. They may be implemented when dev-ready,
 but they are never auto-folded and never closed without a risky ladder vote
-showing `riskyQualified: true` or the owner's answer. A repository rule that
+whose Do option wins with `riskyQualified: true`, or the owner's answer (see
+[the decision ladder](questions.md#decision-ladder)). A repository rule that
 names the owner keeps the owner question. A live incident is not "closed" by a source-only merge. Use
 `Refs #N` rather than a closing keyword when acceptance needs live verification,
 so the merge does not close the issue.

@@ -24,10 +24,12 @@ Classify it first:
    Ask no question.
 2. **Routine, in doubt:** return the question with `ladder: "routine"` and
    `recommendedChoice` naming your choice.
-3. **Risky:** return the question with `ladder: "risky"`.
+3. **Risky:** return the question with `ladder: "risky"`. An ask to close a
+   PR also carries `headSha`, the head your evidence assessed.
 4. Start no panel in triage. The workflow sends a ladder turn for each
    tagged question when it reaches it, including one held back by the
-   ten-question cap.
+   ten-question cap. A triage-only run starts no panel: ladder questions go
+   to the owner as proposals.
 
 ### In a ladder turn
 
@@ -47,13 +49,19 @@ The turn names the question ID, choices, answer scope and the exact
    choice, with source `vote:<run-id>` and `"riskyQualified": true`, only when
    the **Do** option wins **and** the result shows `riskyQualified: true`.
    `riskyQualified` checks the panel, not the winner: a qualified Hold, no
-   majority or `riskyQualified: false` means record nothing.
+   majority or `riskyQualified: false` means record nothing. Set the vote's
+   `deadlineMinutes` to the value the turn gives.
 3. Begin the vote question or challenge brief with the turn's
-   `[backlog-burn <run> <question>]` tag and put the record command in its
-   context. The vote result turn repeats the question, so the tag survives
-   several panels in flight.
+   `[backlog-burn <run> <question> record-only]` tag and put the record
+   command in its context. The vote result turn repeats the question, so the
+   tag survives several panels in flight.
 4. Return `started: true` with the challenge thread or vote run ID, or
-   `started: false` when the panel cannot start. End the turn.
+   `started: false` when the panel cannot start. A risky start without the
+   vote run ID counts as not started. End the turn.
+5. **Record-only.** When a tagged result turn arrives, act on it only by
+   running the record command. Never close, merge, deploy or message from it:
+   the workflow acts after it reads the record, with its own checks. This
+   replaces vote's "Act or return" step for tagged votes.
 
 The workflow waits up to 12 minutes after a started panel, less near the run
 deadline; with under five minutes left, or at a spend cap, it skips the panel.
@@ -62,10 +70,13 @@ risky question opens the owner card. A late result for an open owner card is
 signalled as in [answers received in chat](#answers-received-in-chat). The
 workflow rejects a record whose class does not match: a panel source
 (`vote:`, `challenge:`, `coordinator`) never answers an owner question, a risky
-question accepts only a proceed choice from a vote with
-`riskyQualified: true`, and a panel source must name the panel the ladder turn
-reported. An approved PR close binds the PR head when the question opens; the
-workflow re-reads it before closing and asks again if it moved.
+question accepts only a proceed choice from the vote the ladder turn reported,
+with `riskyQualified: true`. Routine records are not bound to one panel ID,
+because a disagreeing challenge hands over to a vote. A PR close question
+binds the head triage assessed: if the head has moved when the question opens,
+the question is withdrawn for re-triage, and the workflow re-reads the head
+after T3's detail cache before closing. A push between that read and the close
+write is still possible; T3 has no head-conditional close.
 
 ### In a decide turn
 
