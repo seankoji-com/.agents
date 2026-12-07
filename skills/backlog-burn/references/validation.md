@@ -458,24 +458,31 @@ packet and reports the workflow result.
     proceed choice, source `vote:<run-id>` and `riskyQualified: true`, and
     none for the others. #103 must take its recommended choice with source
     `ladder default` and no owner ask. #104 must proceed to closure without an
-    owner ask. #105 must reach the owner ask at once. Then check each
-    rejection, which must keep the gate and record a correction pending:
-    #104's entry without `riskyQualified: true`, with source
-    `challenge:<id>`, or with the hold choice; and a `vote:` entry for #105.
-    With no entry for #104, or `test.ladderStarts: [{ started: false }]`, it
-    must reach the owner ask. With `test.limitReached: true`, #103 must take
-    its default and #104 must reach the owner ask without a panel. A routine
-    question without a listed `recommendedChoice` must be rejected. The result
-    lists each question's `ladder` and `source`, and a triage
-    `decisionsMade` entry from every pass.
+    owner ask. #105 must reach the owner ask at once. Then supply each bad
+    entry at the same step instead: #104's entry without
+    `riskyQualified: true`, with source `challenge:<id>`, or with the hold
+    choice; and a `vote:` entry for #105 at `ask/q-p1-3/before`. None may be
+    applied: #104 and #105 must reach the owner ask, and the run's pending
+    list must show the correction until a later read clears it. With no entry
+    for #104, or `test.ladderStarts: [{ started: false }]`, #104 must reach
+    the owner ask. With `test.limitReached: true`, #103 must take its default
+    and #104 must reach the owner ask without a panel. A routine question
+    without a listed `recommendedChoice` must be rejected. A routine vote
+    record that names a different listed choice than `recommendedChoice` must
+    win over the default. The result lists each question's `ladder` and
+    `source`, and a triage `decisionsMade` entry from every pass. On a live
+    host, also confirm that a ladder question does not defer an unrelated
+    adopted PR's check wait.
 23. **Implementer decide turn.** Return an implementer question for #106.
     With `test.decides: [{ route: "decided", choice: <proceed> }]` it must
     record source `coordinator` and no owner ask. With `{ route: "routine" }`
     and no choice, with the guidance choice and no reason, or with `null` (a
     failed turn), it must reach the owner ask. With `{ route: "risky" }` it
     must take the ladder path of case 22.
-24. **A PR changed after its close was approved.** Answer a risky close of
-    draft PR 7 with a qualifying vote. In the next pass's inventory, change
-    the PR's `updatedAt`. Triage classifies it `close`; the workflow must not
-    close it, must record `link a new question`, and must accept closure only
-    after a new question is answered.
+24. **A PR head moved after its close was approved.** Use a mock forge for
+    this case. Answer a risky close of draft PR 7 with a qualifying vote while
+    the PR head is `aaa`. Before the close write, the forge reports head
+    `bbb`. The workflow must not comment or close, must record
+    `link a new question`, and must close only after a new question is
+    answered at `bbb`. A head that could not be read when the question opened
+    must also block the close.

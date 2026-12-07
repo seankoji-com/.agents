@@ -40,25 +40,32 @@ The turn names the question ID, choices, answer scope and the exact
    `challenge:<thread-id>`. If it disagrees, run a `routine` ladder
    [vote](../../vote/SKILL.md) on the question's choices. Record the majority,
    or the recommendation when there is none, with source `vote:<run-id>`.
+   Include `reason` when the choice needs guidance.
 2. **Risky:** start a `risky` ladder vote with the options `Do: <the proceed
    choice>` and `Hold: do nothing now and ask the owner`. Vote only on an act
-   that serves the run's objective and spends nothing. When the result shows
-   `riskyQualified: true`, record the proceed choice with source
-   `vote:<run-id>` and `"riskyQualified": true`. Otherwise record nothing.
-3. Put the backlog run ID, question ID, answer scope and record command in
-   the challenge brief or the vote packet's `context`. The result turn then
-   carries them, even with several panels in flight.
+   that serves the run's objective and spends nothing. Record the proceed
+   choice, with source `vote:<run-id>` and `"riskyQualified": true`, only when
+   the **Do** option wins **and** the result shows `riskyQualified: true`.
+   `riskyQualified` checks the panel, not the winner: a qualified Hold, no
+   majority or `riskyQualified: false` means record nothing.
+3. Begin the vote question or challenge brief with the turn's
+   `[backlog-burn <run> <question>]` tag and put the record command in its
+   context. The vote result turn repeats the question, so the tag survives
+   several panels in flight.
 4. Return `started: true` with the challenge thread or vote run ID, or
    `started: false` when the panel cannot start. End the turn.
 
-The workflow waits 12 minutes after a started panel. Without a recorded
-result, a routine question takes `recommendedChoice` and a risky question
-opens the owner card. A late result for an open owner card is signalled as in
-[answers received in chat](#answers-received-in-chat). A spend cap or deadline
-skips the panel. The workflow rejects a record whose class does not match: a
-panel source (`vote:`, `challenge:`, `coordinator`) never answers an owner
-question, and a risky question accepts only a proceed choice from a vote with
-`riskyQualified: true`.
+The workflow waits up to 12 minutes after a started panel, less near the run
+deadline; with under five minutes left, or at a spend cap, it skips the panel.
+Without a recorded result, a routine question takes `recommendedChoice` and a
+risky question opens the owner card. A late result for an open owner card is
+signalled as in [answers received in chat](#answers-received-in-chat). The
+workflow rejects a record whose class does not match: a panel source
+(`vote:`, `challenge:`, `coordinator`) never answers an owner question, a risky
+question accepts only a proceed choice from a vote with
+`riskyQualified: true`, and a panel source must name the panel the ladder turn
+reported. An approved PR close binds the PR head when the question opens; the
+workflow re-reads it before closing and asks again if it moved.
 
 ### In a decide turn
 
@@ -182,8 +189,8 @@ proposed closure as already done.
 A live action is not a workflow item: the workflow can only close, dispatch
 or adopt. The coordinator settles it in its own turn, one action at a time,
 after the repo-side work merges or in a merge turn. Run a `risky` ladder vote
-on the action and carry it out only when the result shows
-`riskyQualified: true`. Otherwise ask the owner through the host's question
+on the action and carry it out only when the **Do** option wins and the result
+shows `riskyQualified: true`. Otherwise ask the owner through the host's question
 tool. Put these in the vote's `context` and in any owner question:
 
 - exact host and command or API call;
