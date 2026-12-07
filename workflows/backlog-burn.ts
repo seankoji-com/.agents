@@ -90,6 +90,7 @@ const ROUTES = {
   hydrogen: { label: "Hydrogen 4 high", instanceId: "antigravity", model: "gemini-4-hydrogen", effort: { id: "thought_level", value: "high" }, lineage: "google", version: "4", minMode: "auto-accept-edits" },
   "deepseek-flash": { label: "DeepSeek Flash 4.1 high", instanceId: "opencode", model: "litellm/deepseek-v4.1-flash", effort: { id: "variant", value: "high" }, lineage: "deepseek", version: "4.1", minMode: "full-access" },
   "deepseek-flash-medium": { label: "DeepSeek Flash 4.1 medium", instanceId: "opencode", model: "litellm/deepseek-v4.1-flash", effort: { id: "variant", value: "medium" }, lineage: "deepseek", version: "4.1", minMode: "full-access" },
+  qwen4: { label: "Qwen4 35B-A3B high", instanceId: "pi", model: "litellm-credit/qwen4-35b-a3b", effort: { id: "thinking", value: "high" }, lineage: "qwen", version: "4", minMode: "full-access" },
 };
 const ROUTE_KEYS = Object.keys(ROUTES);
 
@@ -706,7 +707,7 @@ function previewRefs(label, items, refOf) {
 
 export default T3.workflow(
   "backlog-burn",
-  { version: 12, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
+  { version: 13, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
