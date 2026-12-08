@@ -398,9 +398,10 @@ packet and reports the workflow result.
 10. **Untriaged item.** The triage omits one inventory item. Expected
     `not-finished` and the item named in `untriaged`, while PRs opened by this
     run's own implementers are not falsely listed as `untriaged`.
-11. **Unattended runtime mode.** A `burn` packet with `maxRuntimeMode:
-    "approval-required"` is rejected before dispatch; with `full-access`,
-    implementers and read-only reviewers run without `approval-required` stalls.
+11. **Unattended runtime mode.** A `burn` packet with `maxRuntimeMode`
+    `approval-required`, `auto-accept-edits` or `auto` is rejected before any
+    inventory or dispatch, naming full access. With `full-access`, implementers
+    and read-only reviewers run without approval stalls.
 12. **Adopted PR, head review and CI repair.** An unowned open PR classified
     `adopt` goes through checks, CI/conflict/bot-review repair (`test.prStandings`
     + `test.impls`), fresh cross-lineage review bound to the current head SHA
@@ -412,10 +413,9 @@ packet and reports the workflow result.
     exposes new items or a first omitted classification starts the next pass up to
     `limits.maxPasses` (`test.inventories` + `test.triages`) with carry-over
     context, resuming blocked/questioned issues on their existing thread when
-    answered. The 15-minute wait window starts after triage. The workflow
-    defers passive waits while initial implementation receipts or owner answers
-    are pending. Two unchanged check waits stop automatic retry even when the
-    previous wait reached the end of the window.
+    answered. Each PR's check wait starts as soon as its delivery reaches it,
+    even while an owner question or a new implementer is pending. Two
+    unchanged check waits stop automatic retry.
 14. **Contradictory reviews and triage conflicts.** A review returning
     `approve` alongside SEV1/SEV2 findings enters repair rather than merge;
     conflicting actions for the same canonical issue/PR ref are blocked before
@@ -481,4 +481,49 @@ packet and reports the workflow result.
     the agreeing record must carry it. With
     `{ route: "routine" }` and no choice, the guidance choice and no reason,
     `{ route: "owner" }`, or `null` (a failed turn), it must reach the owner
-    ask.
+    ask. Once a PR has proven the path, a proceed answer, from any route,
+    resumes the same implementer thread in the same pass (`test.impls`
+    supplies the resumed result). A probe's question waits for case 27.
+24. **Probe, then fan out.** Five ready issues with sizes `l`, `s`, `s`,
+    none and `s`, and a fresh run. The three `s` issues run first. If one
+    returns a PR URL, the other two start without another pass. If all three
+    return `blocked` with no PR, the workflow sends one path-fix turn
+    (`test.pathFixes`). With `{ fixed: false }` or `null`, the other two are
+    held with `delivery path blocked`, and the result's `deliveryPath` names the
+    blocker. With `{ fixed: true }`, the failed probes run once more. A chunk
+    where one probe fails and the others return questions is inconclusive: no
+    path-fix turn, and the next chunk probes. Probe and
+    implementer branches carry the run's tag, so a stale `backlog/<slug>`
+    branch cannot collide.
+25. **Carry-forward triage.** Pass 1 returns an `ask` for #301 linked to a new
+    question and a `hold` for #302. A confirmed answer `Go` arrives at
+    `answers/final/q-p1-1`. Pass 2's inventory has the same `updatedAt` values
+    and its triage returns no items. Expected: the pass-2 brief marks both
+    items `carried`, #301 dispatches without re-triage, and #302 stays held.
+    An item whose `updatedAt` changed is listed in full and never carried.
+26. **Answer acts mid-pass.** In a one-pass run where a PR has already proven
+    the path, an owner answer (`test.answers`) that proceeds on #301's
+    `dispatch` starts the implementer in the same pass, and its PR enters its
+    own check wait. Red local checks do not park the PR; hosted CI and CI
+    repair decide it. With no PR yet in the run, the same answer leaves #301
+    for the next pass, where it is carried as a dispatch. A chat-relayed
+    answer recorded before the native question expires (`ask/<id>/after`)
+    acts in the same pass; one read at `answers/final/<id>` acts on the next
+    pass. A proceed answer on an item the latest triage holds or names
+    in-flight is reported as waiting, never as "act on the answer". Eleven pass-1
+    close questions queue the eleventh; pass 2 triages its item `hold` and
+    the queued question is superseded, never asked, and no closure runs.
+    Relinking an earlier question with a different `pendingAction` is
+    rejected as unlinked. An answered `adopt` on an issue-owned PR, including
+    one the issue claims during the adopter's limit check, starts no second
+    delivery.
+27. **Probe questions never block the fan-out.** One probe opens a PR while
+    another returns a question. The probe join does not wait on the
+    coordinator or owner; the question goes through the decide turn alongside
+    the fan-out and resumes its implementer once the path is proven. A failed
+    issue read or a missing route during that settle step still runs the
+    coordinator decide turn and only skips the resume. A fresh question that
+    no ask item links is superseded, never asked, and frees its title for a
+    later triage. An issue
+    whose implementer already ended without a PR is never carried: the next
+    triage re-checks it.

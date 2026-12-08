@@ -477,7 +477,7 @@ host where you run it needs:
 
 The packet names the T3 project, repository, base, mode, authority, capacity,
 limits, the ordered implement and review routes, the confirmed available routes
-and your thread's runtime mode. The workflow lists open issues and pull requests
+and your thread's runtime mode (full access for a burn). The workflow lists open issues and pull requests
 through T3's forge, dispatches one implementer per ready issue into its own
 worktree and a read-only reviewer at the committed head, adopts unowned open
 PRs, runs automated CI and conflict repairs with fresh re-review, and sends
@@ -556,12 +556,17 @@ permission workarounds. Each skill's own file holds the exact rules.
 
 `backlog-burn` runs as the `workflows/backlog-burn.ts` T3 workflow. Code owns
 the item ledger, the 20-slot pool, implement and review dispatch, forge reads
-and closures, PR waits, question waits and the five end-of-pass checks. From
-the end of triage, all CI and merge waits in one pass share a 15-minute window.
-New waits defer while initial implementer receipts or owner answers are
-pending; a question still with the panel does not defer them. Unsettled PRs can
-resume on the next pass. The main thread owns triage, the decision ladder,
-merges and the report.
+and closures, PR waits, question waits and the five end-of-pass checks. Until
+one implementer opens a PR, the three smallest ready issues probe the push-to-PR
+path; the rest start once it works, and a broken path gets one coordinator fix
+turn instead of 20 stalled delegates. Each PR waits on its own checks for up to
+30 minutes, and no wait defers for unrelated questions. Once the path is
+proven, an answer to a native question starts its action in the same pass, and
+so does a chat answer relayed before that question expires; a later relayed
+answer acts on the next pass. From pass 2, triage re-reads only items that
+changed. Burn mode needs a full-access thread, because a delegate's approval
+card reaches nobody. The main thread owns triage, the decision ladder, merges
+and the report.
 
 It assesses closure before dispatch. It strongly prefers closing ordinary
 issues that are obsolete, already done or no longer worth pursuing, with a short
@@ -736,7 +741,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 71f502779034b240fc1064d7cf9145a2fb3c3aa1fc127801f0b5c9bd525a123b -->
+<!-- skills-review: 5008f30a578d19dd004d48bb977f773b67ff280b77b384a9b9607bd4e0f27c94 -->
 
 ### Owner maintenance
 
