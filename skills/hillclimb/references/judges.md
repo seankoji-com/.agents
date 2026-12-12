@@ -33,10 +33,7 @@
 Use the [reviewer selection rules](../../review/references/model-selection.md)
 to verify every direct judge's route and effort, including DeepSeek Flash.
 Check execution metadata before accepting each score. Report a route blocker
-when the required setting or access cannot be verified. For delivery, apply
-the [formal review companion rules](../../review/references/parallel-review.md).
-Hydrogen high is used only if required by separate formal delivery review.
-Formal code review retains its code-author lineage constraints when the
+when the required setting or access cannot be verified. Formal code review retains its code-author lineage constraints when the
 operator approves an overlap for scoring.
 
 ## Prepare access

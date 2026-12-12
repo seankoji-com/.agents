@@ -70,8 +70,7 @@ Select and freeze the final candidate under the round rules. For repository
 changes, follow [raise-pr](../raise-pr/SKILL.md) for independent review of the
 actual diff, templates, screenshots where applicable, attribution and verified
 PR creation. A scoring judge may take a separate formal review assignment when
-eligible. Use the normal review budget and apply required companions there,
-including Hydrogen high when the formal scope calls for it. If formal review
+eligible. Use the normal review budget there. If formal review
 cannot complete, follow `raise-pr` and preserve the prepared handoff.
 An adopted `review_rounds: 1` can affect formal rechecks. Hillclimb still
 requires its own scores and checks on the delivery candidate for success.

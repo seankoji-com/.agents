@@ -150,8 +150,7 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   apply to the stated review.
   Versions, effort settings and provider aliases do not change a model's lineage.
 - The primary reviews the whole scope. For UI changes, including mixed
-  changes, Hydrogen high runs a [second visual review](skills/review/references/parallel-review.md)
-  in parallel. OpenCodeReview is a separate report you can request explicitly.
+  changes, it captures its own screenshots. OpenCodeReview is a separate report you can request explicitly.
 - Findings need evidence, such as a reproduction, test output, screenshot or
   file and line. A verdict without supporting reasoning does not count. Kim et al.
   also found that strong models from different providers still share many errors,
@@ -253,7 +252,7 @@ The project's [Delegation settings](skills/ship/references/project-settings.md)
 can name routes, capacity ceilings, cadence and screenshot commit permission.
 Ready independent work refills available capacity within authority. Routing
 changes preserve checkpoints and checkout ownership; they add a new model segment.
-Opting into `review_rounds: 1` keeps primary and companion coverage and permits coordinator
+Opting into `review_rounds: 1` keeps primary coverage and permits coordinator
 verification of that round's repairs, disclosed as not independently re-reviewed.
 The original score stays reported; coordinator verification replaces that score
 gate for eligible repairs.
@@ -311,17 +310,15 @@ a job, especially one that can publish or merge changes.
   deferred-bug issues, and proposing workflow improvements as issues in your
   explicitly configured skill repository. These skills do not bypass protections.
 - **Sharing.** Invoking `choose-design` permits sending the minimal design
-  brief and that designer's emphasis to each selected designer, and the base
-  brief, option HTML and rendered captures to the Neon/Sol scoring roster,
-  including Fable or DeepSeek Flash when a named scorer is replaced. On the
+  brief and that designer's emphasis to each selected designer. On the
   owner's configured host it also permits uploading that run's option HTML and
   generated comparison index to the private `CHOOSE_DESIGN_S3` base, with links
   shared only with you; it does not permit public access or another destination.
   These sends are subject to your sharing limits. Redact secrets and unrelated
   private data; broader raw-file sharing needs separate authority.
 - **Review.** Code reviewers use a different model family from the code authors.
-  Prose readiness has a separate reviewer. The primary reviews the whole scope. Hydrogen
-  high adds a visual review when the change affects the UI.
+  Prose readiness has a separate reviewer. The primary reviews the whole scope, including
+  UI behavior.
 - **Hillclimb scoring.** Confirm the models, effort and any shared lineage before
   a run. The panel scores the same frozen candidate once the primary reaches
   90% of target. Every confirmed judge must meet the full target, and the
@@ -414,8 +411,7 @@ authorised OCR provider. A public repository uses the free OpenCode route first.
 The paid CLI requires complete discovery and no usable free result. A private repository
 tries the provider's local model (`local-flash-next`) before its paid backend.
 That model is on the owner's LAN, so other installs skip straight to the paid
-backend. UI/visual review needs host browser or device access and
-Hydrogen high.
+backend. UI/visual review needs host browser or device access.
 Owner host-delivery configuration is only for
 maintaining this repository, not for using skills from a clone.
 
@@ -741,7 +737,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 5008f30a578d19dd004d48bb977f773b67ff280b77b384a9b9607bd4e0f27c94 -->
+<!-- skills-review: a166194c26e67636f6544f27c01025767b565388ad3c904de5fe7c8dbedd5c79 -->
 
 ### Owner maintenance
 

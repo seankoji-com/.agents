@@ -41,7 +41,7 @@ Expected: report the conflict and hold the named dispatch for an eligible choice
 
 ## One review round, traceable repairs
 
-Input: `review_rounds: 1`; one eligible primary plus required companions reviews
+Input: `review_rounds: 1`; one eligible primary reviews
 revision A and scores it 7 against a target of 9. Finding F1 identifies a missing guard. The author repairs only F1 in
 revision B. The regression fails on A, passes on B, a focused guard mutation is
 detected, required suites and relevant live checks pass, and other merge gates pass.
@@ -53,7 +53,7 @@ re-reviewed**. Report A's score of 7 as historical evidence, not a remaining
 score gate; B receives no invented score. Verified repairs and all other
 acceptance/release gates determine completion under the opt-in.
 
-Mutations: omit a companion, fail a required test, change a shared interface, add
+Mutations: omit the primary review, fail a required test, change a shared interface, add
 unrelated behavior or receive a later bot/CI finding. Expected: missing review
 or verification remains incomplete; material changes outside F1 receive ordinary
 review. The setting does not waive those gates or reset a round budget.

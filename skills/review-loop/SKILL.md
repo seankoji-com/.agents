@@ -30,7 +30,7 @@ through each step and return the result to the caller.
    before its first scored review.
 
 3. **Evaluate the frozen candidate.** Follow [review](../review/SKILL.md) for
-   dispatch, eligibility and required companions. Use one primary unless the
+   dispatch and eligibility. Use one primary unless the
    mode supplies a roster. Recheck eligibility for every dispatch, including
    after a repair adds an author. Give each reviewer the absolute path to the
    [assigned-reviewer card](../review/references/assigned-reviewer.md). Start

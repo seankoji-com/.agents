@@ -71,7 +71,7 @@ workers. Every reviewer, recheck and additional opinion uses
   likely extra attempts and coordination overhead. If reliable prices or task
   performance are unavailable, state the heuristic and uncertainty. Do not invent
   prices, claim a measured optimum or build a model registry.
-- Reserve primary and companion review routes before assigning coding workers.
+- Reserve the primary review route before assigning coding workers.
   The primary code reviewer must differ in lineage from every material code author.
   A lead or main thread that only orchestrates imposes no lineage restriction.
   Shipping can reuse review when it covers the accepted code and its authors.

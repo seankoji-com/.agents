@@ -50,7 +50,7 @@ discard a finding because of its reviewer or rarity.
 
 Default to one pass. Add one fresh, targeted second opinion only for a concrete
 unresolved consequential risk or disagreement. Apply review's model-selection
-and companion rules. A fresh proposal opinion need not use another model family;
+rules. A fresh proposal opinion need not use another model family;
 written-code review still excludes the code authors' lineages.
 Report unresolved decisions after that; do not loop to unanimity. Follow explicit
 user limits and stop task-owned work when complete or cancelled.

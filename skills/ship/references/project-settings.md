@@ -29,7 +29,7 @@ setting grants neither delegation nor publication authority.
 2. Apply the [model-selection rules](../../review/references/model-selection.md)
    for reviewers, alongside subscription headroom and host effort, permission
    and provider limits.
-   Gate reviewers supplement required primary/companion coverage unless the
+   Gate reviewers supplement required primary coverage unless the
    owner explicitly changes an overridable requirement.
 3. On a conflict, name the setting, constraint, affected task and eligible
    alternative. Hold that dispatch for the owner's choice. Continue independent

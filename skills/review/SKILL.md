@@ -29,14 +29,12 @@ Apply [T3 dispatch preflight](../agent-tuneup/references/t3-dispatch.md) before 
    - Apply [model selection](references/model-selection.md) to each review,
      recheck and additional opinion, including inside implement. Honour named
      choices and the applicable credit, lineage and permission rules.
-   - The primary covers the whole change, including visuals. Before starting a
-     review or recheck, read the [companion rules](references/parallel-review.md)
-     and run the companions they require on the same frozen revision.
-     Other judges may share a lineage and cannot replace the primary.
+   - The primary covers the whole change, including visuals, and captures its
+     own screenshots for UI changes. Other judges may share a lineage and
+     cannot replace the primary.
 3. **Reuse or dispatch.** Reuse completed reviews from assigned direct
    reviewers when they cover the current head or brief and satisfy its
-   eligibility rules. If the primary qualifies, obtain any missing companion
-   reports before relying on it. If no primary qualifies, dispatch a fresh
+   eligibility rules. If no primary qualifies, dispatch a fresh
    read-only review within the caller's limits.
 
    - Supply the request, scope, revision, evidence, criteria and model

@@ -44,7 +44,7 @@ design tokens, components or screenshots. Ask only
 about missing intent that would change the design.
 
 A direct invocation, or an authorised workflow selecting this skill, authorises
-sending the minimal design brief and scoring packet to the selected roster's providers. That brief
+sending the minimal design brief to the selected roster's providers. That brief
 may contain written intent, design tokens, task-relevant non-secret excerpts
 and redacted screenshots. User and standing restrictions on providers or content
 take precedence. Raw files beyond this brief need explicit sharing scope.
@@ -135,13 +135,6 @@ error; do not substitute.
 Preserve the design while checking it, except to apply the report's static
 fallback and note it in the blurb. Correct inaccurate blurbs.
 
-## Score the options
-
-After checking, send the full set to Neon and Sol in one batch. Each reviews
-read-only and independently on four dimensions, with brief strengths and
-weaknesses. Read [scoring requirements](references/scoring.md) before dispatch.
-Scores inform the choice; they do not replace it.
-
 ## Present
 
 In T3 Code, give each option its own frame, grouped by designer. For each,
@@ -149,7 +142,7 @@ check the page with `html_preview`, then show it with `html_render` at the
 measured height. Each frame opens with a header in T3's theme variables. The
 header holds a label such as `B2 · Opus`, the option name and the blurb.
 Below it, put the mockup in its own box with its own colours, 16px of padding
-and `var(--radius)` corners. Show both reviewers' scores and notes.
+and `var(--radius)` corners.
 
 After the frames, list the labels and names in one line. Ask the user to pick an
 option or describe a hybrid using feature IDs, such as "A1-F1 with B2-F3".

@@ -3,10 +3,10 @@
 Read when the project's adopted Delegation settings explicitly sets
 `review_rounds: 1`. This replaces rechecks and the caller's score gate only for
 repairs to that round's findings. Required human approvals, repository/release gates, severity,
-code-author lineage and primary/companion coverage remain in force.
+code-author lineage and primary coverage remain in force.
 
 1. Obtain one logical independent round on the full frozen change. Include the
-   required primary and parallel companions. A missing, failed or refused report
+   required primary. A missing, failed or refused report
    is incomplete review, not the one-round allowance consumed successfully.
 2. Record the reviewed revision, authors, reviewer identities, reports and each
    finding's disposition. Have the author repair accepted findings within scope.

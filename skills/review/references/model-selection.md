@@ -44,8 +44,6 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    and fallback in its T3 workflow, and this reference does not apply to them.
    When a vote seat is unavailable, that workflow makes the single DeepSeek
    substitution; read the [vote skill](../../vote/SKILL.md) for how to start it.
-   Hydrogen's separate role as the required visual companion keeps standing
-   authority; it adds a second visual review rather than replacing the primary's.
 4. Record each chosen score with its basis, the gates applied and every lineage
    exclusion. Other failures do not
    establish exhausted credits or insufficient headroom. If no authorised eligible route
