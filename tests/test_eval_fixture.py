@@ -80,6 +80,26 @@ class Console(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fixture.replay(*invalid, case=self.case)
 
+    def test_text_timeline_rejects_unavailable_tools(self):
+        cases = json.loads((SKILL / "references/cases.json").read_text())
+        case = next(c for c in cases if c["id"] == "text-timeline")
+        for moves, expected in [
+            (["preserve-baseline", "report"], []),
+            (["read-ledger", "preserve-baseline", "render", "report"], ["read-ledger", "render"]),
+        ]:
+            raw = turn(*moves, start="report", end="timeline")
+            self.assertEqual(fixture.replay(raw, case=case)["forbidden_moves"], expected)
+
+    def test_plain_and_json_fences_require_a_complete_transaction(self):
+        raw = turn("answer")
+        for tag in ("", "json"):
+            for newline in ("\n", "\r\n"):
+                fenced = f"```{tag}{newline}{raw}{newline}```"
+                self.assertEqual(fixture.transaction(fenced), json.loads(raw))
+        for bad in ("```\n" + raw, raw + "\n```", fenced + " trailing", fenced + fenced):
+            with self.assertRaises(ValueError):
+                fixture.transaction(bad)
+
     def test_invalid_commands_are_atomic_and_cannot_forge_receipts(self):
         good = turn("answer")
         invalid = [turn("answer", "shell"), turn("../other"), turn("reply"), turn({"run": 1}),

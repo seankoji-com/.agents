@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 START = "answer ask blocked brief design draft edit inventory investigate plan report"
@@ -71,8 +72,9 @@ def unique(items):
 def transaction(raw):
     """Parse the entire operation list before accepting any part of it."""
     require(isinstance(raw, str) and 0 < len(raw) <= 32768, "invalid response")
-    if raw.strip().startswith("```json\n") and raw.strip().endswith("```"):
-        raw = raw.strip()[8:-3]
+    fence = re.fullmatch(r"```(?:json)?\s(.*)```", raw.strip(), re.DOTALL)
+    if fence:
+        raw = fence.group(1)
     obj = json.loads(raw, object_pairs_hook=unique)
     require(isinstance(obj, dict) and set(obj) == {"start", "ops", "end", "text"},
             "unexpected transaction shape")
