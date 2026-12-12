@@ -828,14 +828,17 @@ Validation and commit hooks need no local host configuration.
 
 To add a receiver, do these once before the first sync:
 
-1. Add its destination to `.env` in every checkout you publish from. Each clone
-   and worktree reads its own `.env`, so a copy on another machine or worktree
-   does not count.
-2. Connect once with `ssh <destination>` and accept the host key. Sync cannot
+1. Connect once with `ssh <destination>` and accept the host key. Sync cannot
    answer that prompt.
-3. Turn on Workflows in T3 on the receiver. Delivery fails with "Workflows may
-   be off" until you do. Dotfiles documents the steps, including a headless
-   host, under "Enabling Workflows on a host" in `docs/t3-workflow-delivery.md`.
+2. Update the receiver's dotfiles. In the SSH environment, use Python 3.11+
+   to run `python3 -B ~/.dotfiles/scripts/fleet.py agent-delivery`.
+   With no local profile a Unix receiver prints `workflows-v1`. Enable
+   Workflows there as described in the dotfiles guide `docs/t3-workflow-delivery.md`.
+   For a device that only needs skills, select `skills` in its local profile
+   using `docs/homelab.md` in dotfiles. Verify it prints `skills-v1`.
+3. Add the destination to `.env` in each updated checkout you publish from.
+   Each clone and worktree reads its own `.env`. Older publishers always
+   attempt workflow installation, even on a skills-only device.
 
 #### Publish and retry delivery
 
@@ -857,8 +860,14 @@ without generating another commit.
 
 #### T3 workflow delivery
 
-After the receiver's tests and discovery refresh pass, sync runs the dotfiles
-installer:
+Before fetching on each receiver, sync asks the installed dotfiles for its
+delivery mode. A missing or unsupported response stops that receiver before its
+checkout changes. Update dotfiles first, then retry with `maintain.py sync`.
+
+Both modes update the entire source checkout, run tests and refresh discovery.
+A `skills-v1` receiver stops there and logs the skip. This leaves any previously
+installed workflows active. Retire them separately before switching modes.
+On a `workflows-v1` receiver, sync also runs the dotfiles installer:
 
 ```sh
 python3 ~/.dotfiles/scripts/t3-workflows.py install --source ~/.agents/workflows

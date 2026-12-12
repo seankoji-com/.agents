@@ -49,6 +49,8 @@ class Maintenance(unittest.TestCase):
             self.call(self.base, 'git', 'clone', '-q', str(self.remote), str(home / '.agents'))
             registrar = home / '.dotfiles/scripts/t3-workflow-skills.py'
             registrar.parent.mkdir(parents=True)
+            (registrar.parent / 'fleet.py').write_text(
+                'import sys\nassert sys.argv[1:] == ["agent-delivery"]\nprint("workflows-v1")\n')
             registrar.write_text('from pathlib import Path\nimport sys\n'
                                  'with (Path.home()/"actions").open("a") as out: out.write(sys.argv[1]+"\\n")\n')
             installer = home / '.dotfiles/scripts/t3-workflows.py'
@@ -102,6 +104,40 @@ class Maintenance(unittest.TestCase):
             self.assertEqual(self.call(self.base / host / '.agents', 'git', 'rev-parse', 'HEAD'), head)
             self.assertEqual((self.base / host / 'actions').read_text(),
                              'install\ncheck\nworkflows install\n')
+
+    def test_skills_only_refreshes_discovery_without_a_workflow_installer(self):
+        home = self.base / 'receiver-a'
+        (home / '.dotfiles/scripts/fleet.py').write_text('print("skills-v1")\n')
+        (home / '.dotfiles/scripts/t3-workflows.py').unlink()
+        skill = self.root / 'skills/sample/SKILL.md'
+        skill.parent.mkdir(parents=True)
+        skill.write_text('---\nname: sample\ndescription: Test skill.\n---\n')
+        workflow = self.root / 'workflows/sample.ts'
+        workflow.parent.mkdir()
+        workflow.write_text('// @start manual\n')
+        output = self.publish()
+        self.assertIn('workflows intentionally skipped', self.log(output))
+        self.assertEqual((home / 'actions').read_text(), 'install\ncheck\n')
+        self.assertEqual((home / '.agents/skills/sample/SKILL.md').read_bytes(), skill.read_bytes())
+        self.assertEqual((self.base / 'receiver-b/actions').read_text(), 'install\ncheck\nworkflows install\n')
+
+    def test_old_and_unknown_contracts_stop_before_fetch_then_retry_same_commit(self):
+        home = self.base / 'receiver-a'
+        probe = home / '.dotfiles/scripts/fleet.py'
+        probe.unlink()
+        (self.root / 'new.txt').touch()
+        self.assertIn('dotfiles delivery preflight', self.publish(expected=1))
+        args = (sys.executable, '-B', str(self.root / 'scripts/maintain.py'), 'sync')
+        probe.write_text('print("skills-v9")\n')
+        self.assertIn('Unsupported dotfiles delivery version', self.call(self.base, *args, expected=1))
+        for ref in ('HEAD', 'origin/main'):
+            self.assertEqual(self.call(home / '.agents', 'git', 'rev-parse', ref), self.initial)
+        self.assertFalse((home / 'actions').exists())
+        probe.write_text('print("workflows-v1")\n')
+        self.call(self.base, *args)
+        self.assertEqual(self.call(home / '.agents', 'git', 'rev-parse', 'HEAD'),
+                         self.call(self.root, 'git', 'rev-parse', 'HEAD'))
+        self.assertEqual((self.base / 'messages').read_text(), 'message\n')
 
     def test_workflow_delivery_failure_is_labelled_and_other_host_still_updates(self):
         installer = self.base / 'receiver-a/.dotfiles/scripts/t3-workflows.py'

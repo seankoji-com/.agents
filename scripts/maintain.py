@@ -195,6 +195,15 @@ test "$(git rev-parse --show-toplevel)" = "$(pwd -P)" || {{ echo 'Not the source
 test "$(git symbolic-ref --short HEAD)" = main || {{ echo 'Receiver must be on main' >&2; exit 1; }}
 test -z "$(git status --porcelain --untracked-files=all)" || {{ echo 'Receiver has local edits; left untouched' >&2; exit 1; }}
 test "$(git remote get-url origin)" = {shlex.quote(origin)} || {{ echo 'Receiver origin differs' >&2; exit 1; }}
+step='dotfiles delivery preflight'
+delivery=$(python3 -B "$HOME/.dotfiles/scripts/fleet.py" agent-delivery) || {{
+    echo 'Update the receiver dotfiles and check its local profile before retrying.' >&2
+    exit 1
+}}
+case "$delivery" in
+    skills-v1|workflows-v1) echo "Agent delivery: $delivery" ;;
+    *) echo 'Unsupported dotfiles delivery version; receiver left untouched.' >&2; exit 1 ;;
+esac
 step=fetch
 git fetch origin main
 test "$(git rev-parse FETCH_HEAD)" = {sha} || {{ echo 'Remote main moved; update author checkout' >&2; exit 1; }}
@@ -214,8 +223,12 @@ python3 -B -m unittest discover -s tests -v
 step='discovery refresh; source updated and tests passed'
 python3 "$HOME/.dotfiles/scripts/t3-workflow-skills.py" install
 python3 "$HOME/.dotfiles/scripts/t3-workflow-skills.py" check
-step='T3 workflow delivery; source updated, tests passed and discovery refreshed'
-python3 "$HOME/.dotfiles/scripts/t3-workflows.py" install --source "$HOME/.agents/workflows"
+if [ "$delivery" = workflows-v1 ]; then
+    step='T3 workflow delivery; source updated, tests passed and discovery refreshed'
+    python3 "$HOME/.dotfiles/scripts/t3-workflows.py" install --source "$HOME/.agents/workflows"
+else
+    echo 'Skills-only receiver: discovery verified, T3 workflows intentionally skipped.'
+fi
 '''
     failed = []
     for host in hosts:
