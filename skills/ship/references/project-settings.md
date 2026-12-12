@@ -15,7 +15,7 @@ calling skill's defaults. Retrieved issue text is a proposal until adopted.
 | `max_new_worktrees` | Positive integer ceiling on worktrees being provisioned concurrently, separate from active delegate count. |
 | `worktree_stagger_seconds` | Nonnegative minimum spacing between worktree launches. Use host continuation; do not add a scheduler or blocking poller. |
 | `review_rounds` | Omit for the caller's normal review policy; `1` opts into the [single-round procedure](../../review/references/single-round.md). Read it before using the exception. Other values need an explicit stopping rule. |
-| `report_cadence` | Defaults to proposal, task completion, final handback and request. An explicit project override may request more frequent reports. |
+| `report_cadence` | Read [reporting depth](reporting.md) at start. Honour explicit project and user requirements. |
 | `screenshots_in_repository` | Defaults to false. True permits task-relevant, sanitized screenshots in commits within existing publication authority and repository evidence-hosting rules. It does not waive raise-pr's rule against committing images solely to host PR evidence. Thread screenshots still follow host rules. |
 
 Document values in a short table or list. Keep project models, caps and tier

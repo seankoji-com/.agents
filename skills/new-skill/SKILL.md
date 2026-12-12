@@ -66,6 +66,10 @@ it and stop.
    library or `none`.
 8. **Register.**
    - Add the name to `SKILLS` in `scripts/check_library.py`.
+   - Add synthetic target, control and holdout cases to the
+     [behaviour bank](../eval/references/cases.json) when registering.
+     Use the [evidence contract](../eval/references/evidence.md) for fields.
+     Include observable endpoints and forbidden actions. Keep live trials opt-in.
    - Add a row to `site/index.html` with its Source link, install command and
      one host-support tier chip.
    - Change `site/workflows.html` only if the skill joins a documented workflow.
@@ -88,4 +92,5 @@ Neighbours checked: <names>
 Files: <paths>
 Checks: check_library <pass|fail>, unittest <pass|fail>, entry <words> words
 Trigger evals: <not run | n of 10 matched; misses listed>
+Behaviour cases: <target, control and holdout IDs>
 ```

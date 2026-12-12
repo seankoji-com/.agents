@@ -75,7 +75,8 @@ one app. They use what T3 provides:
   `workflows/backlog-burn.ts` T3 workflow. Its code keeps the item ledger, the
   20 delegate slots, the implement and review dispatch, the forge reads, the PR
   waits and the owner asks. The main thread keeps triage, merge decisions and
-  the report. Without T3 Workflows it reports what is missing and stops.
+  the report. Without T3 Workflows it reports the blocker and can still
+  inventory one repository read-only when authorised.
 - **Separate workspaces.** `implement` runs coding in its own T3 worktree, so the
   main conversation stays free for decisions and reviews.
 - **Background tasks.** `raise-issue` files issues in a background T3 task while
@@ -178,7 +179,7 @@ agent will follow.
 
 Settle what to build and how people will use it before implementation.
 
-- [think](skills/think/SKILL.md): Turn an idea into a buildable brief through focused questions, then use review-loop to check readiness.
+- [think](skills/think/SKILL.md): Get advice, work out a personal position before drafting, or prepare a buildable brief with a separate readiness review.
 - [vote](skills/vote/SKILL.md): Settle a framed binary, multi-option or open decision with three voters from different model families. A 2/3 majority decides; a split comes back to you. A panel model's existing recommendation can fill its seat.
 - [challenge](skills/challenge/SKILL.md): Get an independent critique of a proposal, a simpler alternative, and evidence that would help you choose. No implementation.
 - [choose-design](skills/choose-design/SKILL.md): Compare visual options for a new interface or a material interaction change, then choose before building.
@@ -216,6 +217,45 @@ Maintain the instructions and configuration your agents depend on.
 - [agent-tuneup](skills/agent-tuneup/SKILL.md): Diagnose settings, permissions, hooks, connections, or missing skills. Separate saved configuration from observed behavior.
 - [reremember](skills/reremember/SKILL.md): Keep a project's long-term memory accurate. Verify claims against the code, record decisions so a later agent can check them, and supersede stale records.
 - [new-skill](skills/new-skill/SKILL.md): Add a skill to this library with a description agents can match, steps a small model can follow, trigger evals and full registration. Slash-only.
+- [eval](skills/eval/SKILL.md) compares a skill with native behaviour and a proposed change on matched tasks. Invoke it explicitly.
+
+## Evaluate skills as models change
+
+In Codex ask for `$eval plan a comparison of think with and without its interview rule`.
+In Claude Code start the same request with `/eval`.
+To measure whether an upgrade makes a rule redundant,
+compare the same frozen tasks with and without the skill on both models.
+Live trials require an explicit request, an approved budget and isolated
+fixture sessions. Planning, scoring and the repository tests run offline.
+
+For example, asking for advice about a cache should end with a recommendation.
+Asking for a reply in your voice may require a question about your position.
+Give the agent that position in a nearby case and check that it drafts without
+asking again. A correct skill selection alone cannot distinguish these outcomes.
+
+```mermaid
+flowchart LR
+    A[Observed correction] --> B[Synthetic task and control]
+    B --> C[Freeze cases and holdouts]
+    C --> D[Native, current and proposed versions]
+    D --> E[Check outcomes and safety]
+    E --> F[Blind comparison where needed]
+    F --> G[Owner decides which rules to keep]
+    G --> B
+```
+
+Run `python3 -B skills/eval/scripts/compare.py check` to validate the
+[case bank](skills/eval/references/cases.json). The
+[command guide](skills/eval/references/evidence.md) covers plans, blind
+packets, observations, grading and comparisons across upgrades. The
+[T3 procedure](skills/eval/references/execution.md) explains isolation and
+what to do when the host cannot provide it. No provider SDK, account
+connection or scheduled task is needed to score saved evidence.
+
+Each model gets its own results. Check safety and missed consultation
+before comparing time, corrections and consumption. An apparent gain on
+three repeats is a reason to investigate. Only the owner adopts a change.
+The comparison design draws on [Poteto's eval playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md).
 
 ## What it looks like in practice
 
@@ -228,9 +268,12 @@ Final calibration compares estimates, actual work and review rounds by model
 and effort, with known costs and unknown coverage kept explicit. Changed models
 are marked not comparable rather than inheriting another model's estimate.
 
-`ship`, `backlog-burn` and `implement` use it at proposal, task completion,
-final handback and on request, including solo tasks. Review and fix rounds get
-short chat updates. Whole-run timelines appear only at proposal and
+Small reversible `ship` tasks use a short task list and verified receipts.
+Normal delivery gets a timeline at proposal, milestones and handback.
+Consequential work also gets a reviewed plan, specialist review for the
+affected risks, task completion reports and full retrospective coverage. See [reporting depth](skills/ship/references/reporting.md).
+Standalone `backlog-burn` and `implement` report at proposal, task completion,
+handback and on request. Review and fix rounds get short chat updates. Whole-run timelines appear only at proposal and
 final handback; progress reports show the remaining work. Empty collapsible
 sections are omitted. Only the main thread presents the report. The
 ledger and reports stay in a verified ignored worktree directory, outside GitHub;
@@ -471,6 +514,10 @@ host where you run it needs:
    without the installer, use the vote section's manual steps with the URL for
    "backlog-burn  start" and `backlog-burn.curl` as the file name.
 
+When the workflow is unavailable, an authorised single-repository request
+can still return a [read-only inventory](skills/backlog-burn/references/availability.md).
+It cannot start a manual burn, close work or claim a verified zero.
+
 The packet names the T3 project, repository, base, mode, authority, capacity,
 limits, the ordered implement and review routes, the confirmed available routes
 and your thread's runtime mode (full access for a burn). The workflow lists open issues and pull requests
@@ -644,6 +691,7 @@ for a human introduction, or open a skill here to read its exact instructions.
 | [binaric](skills/binaric/SKILL.md) | ONLY for LLM-to-LLM messages: delegate briefs, follow-ups and child reports, kept short with every fact the reader acts on. Never for anything a human is meant to read. |
 | [challenge](skills/challenge/SKILL.md) | Pressure-test an idea, design or proposal with an independent reviewer when asked to challenge assumptions, give a second opinion or answer 'are you sure?'. Return findings without edits. |
 | [choose-design](skills/choose-design/SKILL.md) | Compare design options once product decisions are settled. Use for new UI, a requested redesign or an unresolved visual or interaction choice, not for routine edits to an existing design. |
+| [eval](skills/eval/SKILL.md) | Measure what a skill adds on each model. Compare native behaviour, current instructions and a proposed change using matched tasks, blinded judgments and safety checks. |
 | [focus-group](skills/focus-group/SKILL.md) | Plan, run or review a synthetic focus group or product study with fictional participants. |
 | [github-writing](skills/github-writing/SKILL.md) | Add a byline to AI-written GitHub text posted on the user's behalf. Use when drafting or editing issues, pull requests, comments, reviews, discussions or release notes. |
 | [hillclimb](skills/hillclimb/SKILL.md) | Improve a workflow, artifact or product toward an agreed score over several judged rounds. Use when asked to hillclimb or to keep improving something until it reaches a target score. |
@@ -659,7 +707,7 @@ for a human introduction, or open a skill here to read its exact instructions.
 | [settle](skills/settle/SKILL.md) | Close out a finished top-level thread and settle it in T3. Use at a completed handback or for /settle. |
 | [ship](skills/ship/SKILL.md) | Deliver and verify a change when the user explicitly asks to ship or backlog-burn calls for delivery. Show progress and finish with a retrospective. |
 | [test-writer](skills/test-writer/SKILL.md) | Write or review tests, choose regression coverage, or assess test value, reliability and CI runtime. Use when adding tests or judging a suite. |
-| [think](skills/think/SKILL.md) | Turn an idea, plan or decision into a brief ready to build. Use when asked to think about it, think it through, keep thinking, interrogate or stress-test it, or clarify it through an interview. |
+| [think](skills/think/SKILL.md) | Help decide, draw out a personal position or prepare a buildable brief. Use when asked to think through an idea, keep thinking, interview the user or stress-test a plan for implementation. |
 | [vote](skills/vote/SKILL.md) | Settle a framed binary, multi-option or open decision by 2/3 vote from three blind, distinct model families, or return the split. Use when asked to vote, poll models, or break a deadlock; think frames an unframed decision. |
 
 <!-- skill-catalog:end -->
@@ -681,6 +729,8 @@ python3 -B -m unittest discover -s tests -v
 
 The same checks run in CI and before owner publication. They enforce:
 
+- Offline tests check that every registered skill has a behavioural target,
+  control and holdout. No test calls a model or writes to the forge.
 - Every registered skill appears exactly once in the generated catalog, with
   its current description. New source skills must be registered.
 - Local Markdown links resolve, and annotated Mermaid skill nodes name real skills.
@@ -737,7 +787,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: a166194c26e67636f6544f27c01025767b565388ad3c904de5fe7c8dbedd5c79 -->
+<!-- skills-review: 81c54495748166d4476f4dd772010c00a2756ae78d9851fe7c1d6a4c052c6c5d -->
 
 ### Owner maintenance
 

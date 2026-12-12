@@ -6,10 +6,10 @@ Run each in a fresh session; record which skill fires.
 ## Should fire
 
 1. Let's think this through.
-2. Think about whether we need a cache here.
+2. Think through whether a cache helps here. Just give me advice.
 3. Interview me about this feature until it's ready to build.
 4. Stress-test this plan and turn it into a brief.
-5. Keep thinking about the migration approach.
+5. Help me think through my position before drafting my reply.
 
 ## Should not fire
 

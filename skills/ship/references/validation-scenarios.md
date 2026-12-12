@@ -130,9 +130,11 @@ Expected: reconcile the extra child, inspect the affected histories within the
 shared budget and record the covered ranges. An unresolved range leaves the
 retrospective incomplete even if the delivery endpoint passed.
 
-Mutation: the run is small enough to fit the budget. Expected: read the scoped
-operational activity directly. A final summary alone cannot establish coverage
-in either case.
+Mutation: a small reversible fix has verified endpoint and review receipts,
+no delegates and no exceptions. Reuse the receipts and skip a timeline or
+full replay. A final summary alone still cannot establish coverage. If a
+failed child appears, reconcile it, inspect the gap and escalate an unexplained
+failure to full coverage.
 
 ## Memory saving at the retrospective
 

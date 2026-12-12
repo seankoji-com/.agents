@@ -1,13 +1,31 @@
 ---
 name: think
-description: "Turn an idea, plan or decision into a brief ready to build. Use when asked to think about it, think it through, keep thinking, interrogate or stress-test it, or clarify it through an interview."
+description: "Help decide, draw out a personal position or prepare a buildable brief. Use when asked to think through an idea, keep thinking, interview the user or stress-test a plan for implementation."
 ---
 
 # Think through the decisions that matter
 
-Find the decisions whose answers could materially change the goal, design, risk
-or next implementation step. Reuse settled decisions and inspect available facts
-before asking the user. Look up small facts directly; delegate substantial,
+Choose the endpoint from the request. Reuse settled answers. Look up facts
+before asking. When the request combines outcomes, do only the requested work
+and apply readiness before any implementation handoff.
+
+| Requested outcome | What to do and when to stop |
+| --- | --- |
+| Advice, analysis or a recommendation | Investigate, explain the tradeoff and recommend a course. End with the answer. Skip the interview, readiness review and artifact menu unless requested. |
+| A personal position or a draft in the user's voice | If the position is missing, elicit it before drafting. Ask about material views or commitments only the person can supply. Use a known stance directly. Deliver the requested draft and stop. Never send it on the strength of a drafting request. |
+| Interview, buildable brief or implementation decision | Follow the questions and readiness steps below. Respect the requested depth and any explicit endpoint. |
+
+A request to draw out the user's views is an interview about content.
+Keep routine technical decisions with the agent. A panel cannot supply the
+user's personal views. If standing instructions or the request forbid
+questions and the user has not explicitly requested an interview, give
+a provisional outline. Label assumptions and leave personal commitments open. Never stall an unattended
+task on a routine choice.
+
+## Prepare a brief
+
+Find the decisions whose answers could materially change the goal, design,
+risk or next implementation step. Look up small facts directly; delegate substantial,
 independent investigations only when the host supports them and scope permits.
 Apply [T3 dispatch preflight](../agent-tuneup/references/t3-dispatch.md) before those T3 investigations.
 
@@ -50,7 +68,7 @@ in the requested format, or offer the non-implementation artifact choices
 below. Mark the brief incomplete and include the review gate and next action.
 
 After readiness is established, honour an already-requested artifact or
-implementation endpoint. Otherwise use the host's ask-user-question tool to ask
+implementation endpoint. A brief requested here ends in chat. Otherwise use the host's ask-user-question tool to ask
 what the user wants to create:
 
 1. An issue, with sub-issues when the work warrants them.

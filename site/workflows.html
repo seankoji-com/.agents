@@ -59,7 +59,7 @@ gtag('config', 'G-MRNZHQQ75X');
       <div class="facts">
         <div>
           <h3>Settle the choices that change the build</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">think</a> asks questions whose answers would change the next step. Review-loop asks a separate reviewer to check the brief for gaps that could change implementation. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">vote</a> takes a framed choice with the options already on the table, sends one packet to its T3 workflow, which puts it to Opus, Sol and Neon, and returns the 2/3 result or the split. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">choose-design</a> shows mockups from two or three Opus designers, each with a different emphasis, and you pick before UI work starts. An existing design that already answers the question needs no chooser.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">think</a> answers advice requests directly and asks for missing personal views before drafting. For a buildable brief it asks about decisions that change the next step. Review-loop asks a separate reviewer to check the brief for gaps that could change implementation. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">vote</a> takes a framed choice with the options already on the table, sends one packet to its T3 workflow, which puts it to Opus, Sol and Neon, and returns the 2/3 result or the split. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">choose-design</a> shows mockups from two or three Opus designers, each with a different emphasis, and you pick before UI work starts. An existing design that already answers the question needs no chooser.</p>
         </div>
         <div>
           <h3>Bring evidence to the review</h3>
@@ -86,7 +86,7 @@ gtag('config', 'G-MRNZHQQ75X');
     <section id="backlog" aria-labelledby="backlog-title">
       <h2 id="backlog-title">Drive open issues and pull requests to zero</h2>
       <p class="section-intro"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">backlog-burn</a> handles open issues and pull requests together through the <code>workflows/backlog-burn.ts</code> T3 workflow. Code keeps the item ledger, the 20 slots, the implement and review dispatch, the forge reads and the PR waits. Your thread triages, decides merges and writes the report.</p>
-      <p>For an organisation, it starts one run per repository with open work, skips active runs and returns links to the threads.</p>
+      <p>Without the workflow, an authorised single-repository request can still get a read-only inventory. For an organisation, it starts one run per repository with open work, skips active runs and returns links to the threads.</p>
       <figure class="workflow-map">
         <figcaption>How a backlog run moves work</figcaption>
         <ol class="workflow-steps" role="list">
@@ -162,14 +162,14 @@ gtag('config', 'G-MRNZHQQ75X');
         <div>
           <h3>Task list and timeline</h3>
           <p><code>ship</code>, <code>implement</code> and <code>review-loop</code> show phases in T3's Tasks row when it is available. The main thread records unfinished work, blockers and owner decisions in the handoff.</p>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">plan-report</a> makes a timeline from a private ledger. <code>ship</code>, <code>backlog-burn</code> and <code>implement</code> use it at proposal, task completion, final handoff and on request. The final report compares actual build and review work with the original estimates.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">plan-report</a> makes a timeline from a private ledger. For <code>ship</code>, small fixes use the task list. Normal deliveries get a timeline at proposal, milestones and handoff. High-consequence changes also get plan and specialist reviews, task completion reports and full audits. The final report compares actual build and review work with the original estimates.</p>
         </div>
         <div>
           <h3>Evidence at delivery</h3>
           <p>Visible changes get a captioned screenshot. The coordinator reports any owner-only steps still open and checks the allowed merge method before each merge. The optional one-round review policy lets the coordinator verify eligible repairs from that review. Later findings and new behaviour still follow the normal review rules. See <a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/references/project-settings.md">project settings</a> and the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/single-round.md">one-round review rules</a>.</p>
         </div>
         <div>
-          <h3>A retrospective from the logs</h3>
+          <h3>A retrospective from delivery evidence</h3>
           <p>The coordinator compares the results with the plan and checks the logs for consequential events or missing evidence. Durable decisions the run settled go to the project's memory. Any proposed workflow changes go to the configured repository as issues when the operator has authorised posting.</p>
         </div>
         <div>
@@ -177,6 +177,20 @@ gtag('config', 'G-MRNZHQQ75X');
           <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/github-writing/SKILL.md">github-writing</a> adds a byline to AI-written GitHub posts and replies. It names the model that wrote the prose and the operator when verified.</p>
         </div>
       </div>
+    </section>
+
+    <section id="eval" aria-labelledby="eval-title">
+      <h2 id="eval-title">Does the skill still help?</h2>
+      <p class="section-intro">Ask for <a href="./#skill-eval">eval</a> when an agent needs repeated corrections or a new model might handle the task on its own. Planning and scoring work offline. Only an explicit request starts live trials in isolated sessions.</p>
+      <figure class="workflow-map">
+        <figcaption>Compare the same task on each model</figcaption>
+        <ol class="workflow-steps" role="list">
+          <li><strong>Recreate the problem</strong><p>Write a fictional example, a similar request that should behave differently and a case to reserve for validation.</p></li>
+          <li><strong>Run matched tasks</strong><p>Keep the tools and inputs fixed. Compare native behaviour, current instructions and one proposed change.</p></li>
+          <li><strong>Check the evidence</strong><p>Inspect actions, safety and the result. For subjective choices, hide the authors and swap the order of the answers.</p></li>
+          <li><strong>Decide what to keep</strong><p>Compare corrections, time and cost. Missing evidence stays visible. You decide whether to change the skill.</p></li>
+        </ol>
+      </figure>
     </section>
 
     <section id="t3-permissions" aria-labelledby="t3-permissions-title">

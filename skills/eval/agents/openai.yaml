@@ -1,0 +1,6 @@
+interface:
+  display_name: "Evaluate skills"
+  short_description: "Compare skill versions against native behaviour"
+  default_prompt: "Use $eval to compare the current think skill with native behaviour."
+policy:
+  allow_implicit_invocation: false

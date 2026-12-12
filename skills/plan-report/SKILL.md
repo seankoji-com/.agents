@@ -11,11 +11,12 @@ helper. Use the host's task list for live execution status.
 
 ## Cadence and ownership
 
-1. Render at proposal, task completion, final handback and on request, including
-   solo tasks. Task completion means the agreed endpoint, such as merge or close,
-   not each review or fix round; those get short chat updates. Apply an adopted
-   project's `report_cadence` override when present. Whole-run timelines appear
-   only at proposal and final handback; progress reports show the remaining work.
+1. For ship, use its [reporting depth](../ship/references/reporting.md)
+   and any explicit cadence. Other callers default to proposal, task completion,
+   final handback and request. Review rounds get short updates. If no timeline
+   is due for a small change, use existing task evidence and stop here. When
+   requested mid-run, leave unobserved earlier estimates unknown. Show the
+   whole run at proposal and handback and remaining work at milestones.
 2. The main-thread coordinator is the sole ledger writer and presenter. Delegates
    return segment start/completion timestamps, actual model/provider/effort,
    review round/result and exposed usage with sources. They never present the

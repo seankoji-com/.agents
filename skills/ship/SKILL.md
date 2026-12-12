@@ -45,12 +45,11 @@ review limits and ready-work capacity refill. Ship owns the
 [up-front blocker batch](references/start-and-blockers.md) before dispatch;
 read it for manual follow-ups and other runs' processes.
 
-Apply [plan-report](../plan-report/SKILL.md) when proposing, completing a task,
-handing back and on request. Review/fix rounds get short chat updates. When completed
-work changes something visible, show a captioned screenshot through the host's
-image tool alongside the completion report. The main thread feeds final
-estimate/actual, model, effort, segment and review-round calibration into the
-retrospective, preserving unknown cost coverage.
+Choose [reporting depth](references/reporting.md)
+before proposing. Use [plan-report](../plan-report/SKILL.md) for timelines
+when due. Reuse the plan, receipts and available calibration in the retrospective.
+Show a captioned screenshot for completed visible changes. Keep unknown usage
+unknown.
 
 Apply [issue status](references/issue-status.md) when work starts, a PR closes
 the issue, or production is verified.
@@ -185,8 +184,8 @@ Return the delivery link and revision, [cited proof](../review/references/proof-
 for material verification claims, review status, decisions and any unmet
 endpoint. Delegates return complete plain-text reports with descendant
 task/thread IDs and operational evidence to their coordinator.
-The parent includes task-list status, history coverage, the memory result and
-amendment issue URLs or the no-change rationale. In T3 Code, only the main-thread coordinator uses
+Lead with goal, verified state, next action and owner. Include task status,
+coverage level and gaps, memory result and amendment URLs or rationale. In T3 Code, only the main-thread coordinator uses
 `html_preview` then `html_render` for a substantive report; use readable text when
 native HTML is unavailable or the result is brief. Do not claim deployment or
 live acceptance from a merge.

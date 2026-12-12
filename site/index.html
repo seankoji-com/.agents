@@ -49,7 +49,7 @@ gtag('config', 'G-MRNZHQQ75X');
             <div class="skill-heading" id="install-think" tabindex="-1">
               <h3>think</h3>
             </div>
-            <p class="skill-description">Turn an idea into a brief. Answer key questions and get a second opinion before you build.</p>
+            <p class="skill-description">Get advice, work out your position before drafting a reply, or prepare a brief and check it before building.</p>
             <div class="skill-actions">
               <a class="install-action" href="#install-think" aria-label="Install instructions for think">Install</a>
               <a class="demo-action" data-kind="flow" href="workflows.html#outcome" data-lightbox="lb-think" aria-label="Workflow diagram for think" aria-haspopup="dialog">Diagram</a>
@@ -461,6 +461,24 @@ gtag('config', 'G-MRNZHQQ75X');
               <a href="#skill-reremember">Close install instructions</a>
             </div>
           </li>
+          <li class="skill" id="skill-eval" tabindex="-1">
+            <div class="skill-heading" id="install-eval" tabindex="-1">
+              <h3>eval</h3>
+            </div>
+            <p class="skill-description">Find out whether a skill still helps. Compare the same tasks on each model, with and without the instructions, before deciding what to keep.</p>
+            <div class="skill-actions">
+              <a class="install-action" href="#install-eval" aria-label="Install instructions for eval">Install</a>
+              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/eval/SKILL.md" aria-label="Source for eval on GitHub (SKILL.md)">Source</a>
+            </div>
+            <div class="skill-install">
+              <div class="term"><pre class="cmd" id="cmd-eval">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">eval</span></pre></div>
+              <p>Choose your agents when prompted.</p>
+              <p>Try asking <q>Use eval to plan a comparison of two versions of think.</q></p>
+              <p><a href="workflows.html#eval">How comparisons work</a>. Planning and grading are offline. Live runs require isolated sessions.</p>
+              <p>Invoke this skill explicitly, for example with <code>/eval</code> in Claude Code or <code>$eval</code> in Codex. Agents do not pick it up on their own.</p>
+              <a href="#skill-eval">Close install instructions</a>
+            </div>
+          </li>
           <li class="skill" id="skill-new-skill" tabindex="-1">
             <div class="skill-heading" id="install-new-skill" tabindex="-1">
               <h3>new-skill</h3>
@@ -551,8 +569,9 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div class="tier tier-better">
           <p class="tier-label">Better in T3 Code</p>
-          <p class="chips"><a href="#skill-review">review</a> <a href="#skill-think">think</a> <a href="#skill-challenge">challenge</a> <a href="#skill-choose-design">choose-design</a> <a href="#skill-focus-group">focus-group</a> <a href="#skill-ship">ship</a> <a href="#skill-babysitter">babysitter</a> <a href="#skill-settle">settle</a></p>
+          <p class="chips"><a href="#skill-review">review</a> <a href="#skill-think">think</a> <a href="#skill-challenge">challenge</a> <a href="#skill-choose-design">choose-design</a> <a href="#skill-focus-group">focus-group</a> <a href="#skill-ship">ship</a> <a href="#skill-babysitter">babysitter</a> <a href="#skill-settle">settle</a> <a href="#skill-eval">eval</a></p>
           <ul>
+            <li><code>eval</code> plans and grades comparisons offline. Live trials use isolated T3 sessions.</li>
             <li>Reviewers and judges start on another provider from the same conversation; <code>choose-design</code> runs its designers on Opus. Code review needs a second model family; without one, the agent reports the review as unavailable.</li>
             <li><code>babysitter</code> uses T3's pull request watch to wake when checks or reviews change. Elsewhere it waits with its bundled <code>pr-wait</code> helper.</li>
             <li><code>settle</code> calls T3's thread tool to close a finished thread. Without it, it reports the gap instead of claiming the thread is settled.</li>
@@ -685,7 +704,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <li><span class="who">babysitter</span><strong>Merge</strong><p>Fixes CI and review threads, then merges when eligible.</p></li>
         <li><span class="who">ship · raise-issue</span><strong>Verify and look back</strong><p>Confirms the endpoint, files deferred bugs, writes a retrospective and saves durable decisions.</p></li>
       </ol>
-      <p class="flow-band"><span class="who">plan-report</span> A timeline at the proposal, as each task finishes and at handoff.</p>
+      <p class="flow-band"><span class="who">plan-report</span> Small fixes use a task list. Larger deliveries get a timeline and milestone updates.</p>
     </figure>
     <p class="lb-links"><a href="workflows.html#outcome">Read the full workflow</a> · <a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">Read ship's SKILL.md</a></p>
   </div>
@@ -745,7 +764,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <li><strong>Ask together</strong><p>One decision per question, with a recommendation first. Facts get looked up, not asked.</p></li>
         <li><strong>Write the brief</strong><p>Goal, scope, choices, acceptance criteria and open gates.</p></li>
         <li><strong>Readiness review</strong><p>Review-loop asks a separate reviewer to check the brief for gaps that could change implementation.</p></li>
-        <li><strong>Choose the output</strong><p>An issue, a brief file, or build it now.</p></li>
+        <li><strong>Deliver the brief</strong><p>Use the requested format. If the next step is open, choose an issue, a file or implementation.</p></li>
       </ol>
       <div class="flow-loop" style="--from:2;--to:4"><span>A gap sends back only the affected questions, with up to three readiness reviews</span></div>
     </figure>
@@ -808,7 +827,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <li><strong>Merge and verify zero</strong><p>The thread merges through babysitter or watches a pending review; the workflow waits for merged, then checks zero.</p></li>
       </ol>
       <div class="flow-loop" style="--from:2;--to:3"><span>The workflow refills slots as each issue finishes</span></div>
-      <p class="flow-band">Name an organisation and it starts one run per repository with open work.</p>
+      <p class="flow-band">An organisation gets one run per repository with open work. Without the workflow, an authorised single-repository request can still get a read-only inventory.</p>
     </figure>
     <p class="lb-links"><a href="workflows.html#backlog">Read the full workflow</a> · <a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">Read backlog-burn's SKILL.md</a></p>
   </div>

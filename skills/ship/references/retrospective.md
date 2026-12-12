@@ -19,6 +19,13 @@ completed tracking.
 
 ## Establish coverage
 
+Use the [reporting depth](reporting.md) chosen at
+start. Record the verified endpoint time separately from final handback.
+Use the same evidence for progress and the retrospective. Capture the
+goal, outcome, next action and owner once. Record corrections, avoidable
+questions and missed consultation as they happen. No new timeline is needed
+for a small task. Backlog runs use at least normal coverage.
+
 1. At ship start, record the parent thread/run and the request's starting item
    or position. Keep a manifest of every owned delegate, descendant and resumed
    run, including failed or cancelled attempts, reviews and issue writers.
@@ -27,17 +34,18 @@ completed tracking.
    consequential results. Reuse the run ledger and verified tool receipts.
    Include the parent's own checks and delivery transitions. A status flag or
    final summary without supporting evidence establishes no operational coverage.
-3. After delivery and tracking, freeze the history cutoff and reconcile the
-   manifest against host task/run records, including descendants and failed or
-   cancelled attempts. For a small run, read the scoped operational activity
-   directly. If the history will not fit the inspection budget, use the evidence
-   recorded as work happened to account for routine outcomes. Read underlying
-   activity for uncovered ranges, failures, disputed results, handoffs and any
-   evidence cited for a proposed amendment. Record the ranges covered by each
-   method. Coverage is complete when direct reads or recorded evidence support
-   the outcome of every scoped operational event in the reconciled manifest and
-   parent history. A missing, inaccessible or unclassified range leaves the
-   retrospective incomplete, even if delivery succeeded.
+3. Freeze the cutoff after delivery and tracking. Compare the manifest
+   with host task records including failed, cancelled and resumed children.
+   Verify receipts against the applicable revision and scope. At small depth
+   check the endpoint, exceptions and corrections. At normal depth also account
+   for each task and handoff. At full depth account for every scoped operational
+   event across the parent and descendants. Use existing evidence first.
+4. Read only uncovered ranges, failures, disputed outcomes, handoffs without
+   proof and evidence needed to support proposals. Escalate unexplained
+   failures, disputes or uncertain scope to full. Record the coverage level,
+   evidence used, ranges read and remaining gaps. A missing required record
+   leaves the retrospective incomplete even if delivery succeeded. Never
+   describe targeted coverage as a full audit.
 
 In T3, read activity with `t3_thread_read` using `view: 'activity'`, initially
 `limit: 25` and `maxCharsPerItem: 1500`. Use `afterPosition`/`nextPosition` and
@@ -56,6 +64,19 @@ when the recorded evidence supports their outcome, and label any unclassified
 events as gaps. Before task/worktree cleanup, preserve required evidence in a
 verified host-approved parent location or inspect it first. Keep evidence
 addresses usable through this phase.
+
+## Turn corrections into cases
+
+For each actionable correction, isolate the failure and name its likely
+owner. Check for an existing case. For a plausible skill defect include a
+synthetic target and near-miss control in the proposal using the
+[case format](../../eval/references/evidence.md#cases) when available.
+Give each a natural prompt, first useful response, expected endpoint, ordered
+actions and forbidden actions. Describe what would falsify the hypothesis
+and which existing instruction might be removed. Distinguish reproduced
+failures from untested ideas. An isolated outage or unsupported inference
+belongs in the handoff, not a new skill rule. A ship request never launches
+live comparisons, changes the bank or adopts a recommendation.
 
 ## Propose reusable changes
 
@@ -83,7 +104,9 @@ For each supported proposal, prepare:
 - Minimal redacted evidence with stable run/item or evidence references.
 - A broadly applicable rule amendment (noting any prose it tightens or retires),
   its scope and exceptions.
-- Expected benefit, tradeoffs and a discriminating validation case.
+- Expected benefit, tradeoffs, synthetic cases above and known results.
+  Before adoption, compare the proposed change with the current and native
+  behaviour on the affected models. Leave adoption to the owner.
 
 Preserve cross-lineage review, permissions, budgets, human approvals and evidence
 requirements. Do not propose removing a safeguard merely because it blocked an

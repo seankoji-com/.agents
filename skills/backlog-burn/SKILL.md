@@ -17,19 +17,10 @@ handing back and on request; the main thread presents the report.
 
 ## Requires T3 Workflows
 
-Before anything else, confirm all three:
-
-- The host is T3 Code with Workflows turned on.
-- `~/.t3/workflows/backlog-burn.ts` exists.
-- `~/.config/t3-workflows/backlog-burn.curl` exists. Host delivery writes it.
-  If only this file is missing, run
-  `python3 ~/.dotfiles/scripts/t3-workflows.py hooks --source ~/.agents/workflows`
-  once, outside any sandbox, and check again. It writes the file without
-  printing the hook URL.
-
-If any is still missing, report `backlog-burn needs T3 Workflows: <what is
-missing>` and stop. Never run the loop by hand or read hook tokens. Use the
-[scoped read](references/ledger.md#read-a-workflow-payload) when the workflow sends a payload pointer.
+Check [workflow availability](references/availability.md) before launch or
+resume. If unavailable, leave existing runs alone and follow the read-only
+fallback. Never run the loop by hand or read hook tokens. For payload
+pointers use the [scoped read](references/ledger.md#read-a-workflow-payload).
 
 ## Scope and authority
 
@@ -98,7 +89,8 @@ and follow it instead of this file; it starts one run per repository.
 
    HTTP 202 with a `runId` means it started. Use a fresh key for each start
    (including follow-ups); reuse only to retry the same start.
-   `404 hook_not_found` means the workflow or hook is missing: report and stop.
+   On `404 hook_not_found`, report the missing hook or workflow and use the
+   availability fallback above. Never infer failure from an ambiguous timeout.
    Do not poll.
 
 ## 2. Answer the triage turn

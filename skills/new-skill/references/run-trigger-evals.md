@@ -3,9 +3,9 @@
 A manual check that a description selects its skill and loses near cases to the
 right neighbour. Tests never call live models, so the owner runs this by hand.
 
-1. **Choose the model.** Use the cheapest model the owner expects to run these
-   skills, at its default effort. A description that works there works on
-   stronger models.
+1. **Choose the models.** Check the actual coordinator and worker models
+   separately at the adopted effort. Record exact settings and the host version.
+   Never infer transfer from a cheaper model.
 2. **Isolate the run.** Some prompts ask for real actions, such as merging a
    pull request. Work in a scratch Git repository with no remote, start each
    session in the host's plan or read-only mode, and deny every tool call that
@@ -29,10 +29,11 @@ right neighbour. Tests never call live models, so the owner runs this by hand.
    passes; note its name.
 
    Done when all 10 prompts have a recorded result.
-6. **Act on misses.** For a should-fire miss, add the missing case to the
-   description in the owner's words. For a should-not miss, add the boundary to
-   whichever of the two descriptions owns the case. Rerun only the prompts the
-   change could affect.
+6. **Investigate misses.** Check discovery, neighbouring descriptions and
+   runtime evidence. Reproduce before changing wording. Retest affected
+   prompts and nearby controls. For outcome comparisons use the separate
+   [behaviour procedure](../../eval/SKILL.md) only on request. A correct first
+   load establishes selection alone.
 7. **Report.** Put the results in the change notes:
 
    ```text
