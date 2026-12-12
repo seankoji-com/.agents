@@ -35,8 +35,10 @@ including authorised release notes and delegated drafts.
 Task-related browser, app, simulator, device and visual testing need no additional
 user permission under this request, even if a project ordinarily asks first.
 Follow the host's tool and approval rules and the repository's test methods.
-Production changes, data deletion, unrelated changes, closing PRs and force-pushing
-other branches remain outside this grant without separate authority.
+“Ship” alone excludes production, deletion, unrelated edits, closing PRs and
+force-pushing other branches. Reuse explicit deployment authority for its
+stated scope. Preserve required approvals. Once they pass, proceed without
+asking again unless scope or authority changed.
 
 ## Make the work visible
 
@@ -134,7 +136,7 @@ evidence. These are options, not a required sequence:
 
 Where repository policy requires direct publication instead of PRs, use its
 prescribed delivery path through the same proof and review gates. Do not create
-a PR contrary to that policy or broaden this grant to production deployment.
+a PR contrary to that policy.
 The pushed commit is the delivery revision. Report publication, propagation to
 each configured target and hosted CI on that commit as separate stages. A push
 whose propagation failed is published with propagation incomplete; keep the

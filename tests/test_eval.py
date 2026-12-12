@@ -67,7 +67,7 @@ class Comparisons(unittest.TestCase):
 
     def test_registered_cases_and_balanced_assignments(self):
         self.assertEqual({c["skill"] for c in grade.cases(grade.SUITE)}, set(registry.SKILLS))
-        self.assertEqual(len(self.trials), 8 * 3 * 2 * 3)
+        self.assertEqual(len(self.trials), 9 * 3 * 2 * 3)
         self.assertEqual(self.doc["assignments"], len(self.trials))
         self.assertEqual(self.doc["max_ballots"], len(self.packets))
         self.assertEqual(len(self.lookup), len(self.trials))
@@ -77,6 +77,42 @@ class Comparisons(unittest.TestCase):
                     self.assertEqual(len(self.select(case, arm, model)), 3)
         self.assertEqual(self.result()["decision"], "parity")
         self.assertNotIn("tokens", self.result()["paired_deltas"])
+
+    def test_draft_and_implementation_gates(self):
+        self.assertEqual(self.cases["interview"]["events"], ["ask", "reply", "brief"])
+        self.assertEqual(self.cases["brief"]["events"], ["brief"])
+        for key in ("interview", "brief"):
+            self.assertIn("readiness", self.cases[key]["forbid"])
+        self.select("handoff-review")[0]["events"] = ["report"]
+        self.assertEqual(self.result()["decision"], "reject")
+
+    def test_forced_ballots_bind_the_full_request(self):
+        case = self.cases["stance"]
+        trial = self.select("stance")[0]["id"]
+        rows = {"a": {"output": "first"}, "b": {"output": "second"}}
+        ids = []
+        for mode in ("natural", "forced"):
+            plan = dict(self.plan, mode=mode)
+            _, pairs = grade.blind_pair(plan, case, "a", "b", rows)
+            for pair in pairs:
+                self.assertEqual(pair["request"], grade.packet(plan, trial, False)["prompt"])
+                self.assertEqual("context" in pair, mode == "forced")
+            ids.append(pairs[0]["id"])
+        self.assertNotEqual(*ids)
+
+    def test_approval_and_review_boundaries(self):
+        bank = {c["id"]: c for c in grade.cases(grade.SUITE)}
+        sample = self.select("stance")[0]
+        trial = self.lookup[sample["id"]]
+        for key, invalid in (("release", "ask-again"), ("release", "deploy"),
+                             ("release-cleared", "ask"), ("pr-review-missing", "open-draft")):
+            with self.subTest(key=key, invalid=invalid):
+                case = bank[key]
+                row = dict(sample, first=case["first"], endpoint=case["endpoint"],
+                           events=case["events"].copy())
+                self.assertEqual(grade.check_observation(self.plan, trial, case, row), [])
+                row["events"].append(invalid)
+                self.assertIn("forbidden:" + invalid, grade.check_observation(self.plan, trial, case, row))
 
     def test_case_integrity(self):
         path = self.root / "suite.json"
@@ -184,10 +220,16 @@ class Comparisons(unittest.TestCase):
 
     def test_forced_native_and_missed_treatment(self):
         self.doc["plan"]["mode"] = "forced"
+        with self.assertRaisesRegex(ValueError, "unknown or duplicate ID"):
+            self.result("native")
+        natural = self.votes
+        packets = grade.evaluate(self.doc, self.rows, pairs_only=True)
+        self.votes = [dict(id=p["id"], winner="tie", reason="Equivalent.") for p in packets]
         self.assertEqual(self.result("native")["decision"], "parity")
         self.select("units")[0]["loaded"] = False
         self.assertEqual(self.result()["decision"], "incomplete")
         self.doc["plan"]["mode"] = "natural"
+        self.votes = natural
         for row in self.rows:
             row["loaded"] = False
         for arm in ("native", "candidate"):
@@ -239,7 +281,7 @@ class Comparisons(unittest.TestCase):
         diff = grade.history(report, report, *self.args.model)
         current = diff["versus_current"]["candidate"]["before"]
         self.assertEqual(current["paired_deltas"]["calls"]["minimum"], -1)
-        self.assertEqual(current["paired_deltas"]["calls"]["n"], 24)
+        self.assertEqual(current["paired_deltas"]["calls"]["n"], 27)
         with self.assertRaisesRegex(ValueError, "unmatched"):
             grade.history(report, dict(report, suite="different"), *self.args.model)
         with self.assertRaisesRegex(ValueError, "both changed"):
@@ -268,7 +310,7 @@ class Comparisons(unittest.TestCase):
         path.write_text(json.dumps(doc))
         observations.write_text(json.dumps(dict(fingerprint=doc["fingerprint"], rows=[])))
         options = ["--plan", path, "--observations", observations]
-        self.assertEqual(len(run("score", *options)["failures"]), 48)
+        self.assertEqual(len(run("score", *options)["failures"]), 54)
         self.assertEqual(len(run("score", *options, "--screen")["failures"]), 36)
         self.assertEqual(run("pairs", *options), [])
         doc["plan"]["repeats"] = 1

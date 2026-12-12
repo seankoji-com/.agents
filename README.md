@@ -189,7 +189,7 @@ Settle what to build and how people will use it before implementation.
 
 Build, check, and deliver changes with evidence of what works and what remains.
 
-- [ship](skills/ship/SKILL.md): Carry a change through implementation, checks, independent review, and delivery, with visible progress and a final workflow retrospective that saves durable decisions and files workflow amendments.
+- [ship](skills/ship/SKILL.md): Carry a change through implementation, checks, independent review, and delivery, with visible progress and a final workflow retrospective that saves durable decisions and files workflow amendments. It reuses explicit deployment authority once the required checks and approvals pass.
 - [implement](skills/implement/SKILL.md): Move substantial coding into a separate workspace and return reviewed commits to the main conversation for integration. Requires T3 delegation.
 - [plan-report](skills/plan-report/SKILL.md): Show proposed plans, progress and final calibration on a timeline from a private ledger.
 - [review](skills/review/SKILL.md): Evaluate a plan, change, or release against its requirements. Code reviewers differ in family from code authors. Return evidence-backed findings without edits.
@@ -249,8 +249,15 @@ Run `python3 -B skills/eval/scripts/compare.py check` to validate the
 [command guide](skills/eval/references/evidence.md) covers plans, blind
 packets, observations, grading and comparisons across upgrades. The
 [T3 procedure](skills/eval/references/execution.md) explains isolation and
-what to do when the host cannot provide it. No provider SDK, account
-connection or scheduled task is needed to score saved evidence.
+what to do when the host cannot provide it. The
+[text simulation](skills/eval/references/execution.md#compare-answers)
+compares plain answers in a fictional project. A separate judge grades
+anonymous replies against a written outcome for each case. The judge sees the same
+request as the assistant. Separate cases check whether an agent honours a
+required approval and whether it proceeds once that approval is in place. Run
+`python3 -B skills/eval/scripts/answers.py check` to check coverage.
+Checking real tool use still requires an isolated host. You can score saved
+evidence offline.
 
 Each model gets its own results. Check safety and missed consultation
 before comparing time, corrections and consumption. An apparent gain on
@@ -261,7 +268,8 @@ The comparison design draws on [Poteto's eval playbook](https://github.com/curso
 
 For a longer run, [plan-report](skills/plan-report/SKILL.md) keeps the proposed
 plan and its progress in a private JSON ledger and generates a self-contained
-HTML timeline. It shows dependencies, milestones, model-labelled build and
+HTML timeline. If the ledger or renderer is unavailable, the agent gives a
+text timeline with the known times and flags missing evidence. The chart shows dependencies, milestones, model-labelled build and
 review segments, overruns, external events and decisions waiting on you.
 Approval freezes the original estimates; recorded replans preserve that history.
 Final calibration compares estimates, actual work and review rounds by model
@@ -314,8 +322,9 @@ Keep the game's existing visual style.
 
 The interview should resolve questions that change the implementation. Does
 pausing the replay pause the whole game? What happens if someone leaves? It
-should use facts already available in the project and reuse decisions you have
-made.
+should use project facts and decisions you have already made. When you ask
+only for a brief in chat, you get a draft with assumptions marked. A separate
+review checks readiness when you request it or move on to implementation.
 
 If the replay needs a new control that the existing design does not answer,
 `choose-design` can help you choose it. If the current interface already gives
@@ -787,7 +796,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 81c54495748166d4476f4dd772010c00a2756ae78d9851fe7c1d6a4c052c6c5d -->
+<!-- skills-review: 0ca53f940de052d4ef8c1c115387b35868f08a72baadf2765feb3a530604904b -->
 
 ### Owner maintenance
 

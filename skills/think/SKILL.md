@@ -12,8 +12,9 @@ and apply readiness before any implementation handoff.
 | Requested outcome | What to do and when to stop |
 | --- | --- |
 | Advice, analysis or a recommendation | Investigate, explain the tradeoff and recommend a course. End with the answer. Skip the interview, readiness review and artifact menu unless requested. |
-| A personal position or a draft in the user's voice | If the position is missing, elicit it before drafting. Ask about material views or commitments only the person can supply. Use a known stance directly. Deliver the requested draft and stop. Never send it on the strength of a drafting request. |
-| Interview, buildable brief or implementation decision | Follow the questions and readiness steps below. Respect the requested depth and any explicit endpoint. |
+| A personal position or a draft in the user's voice | Ask one short question for the missing position. Once known, draft immediately. Leave unconfirmed commitments open. Never send a draft without authority. |
+| A brief in chat, including a build-ready brief | Give the brief now with labelled assumptions, acceptance criteria and checks. If asked to interview first, ask only about open choices, then deliver the brief. Stop there. |
+| Readiness decision or implementation handoff | Resolve material decisions and obtain independent readiness review below. |
 
 A request to draw out the user's views is an interview about content.
 Keep routine technical decisions with the agent. A panel cannot supply the
@@ -22,7 +23,19 @@ questions and the user has not explicitly requested an interview, give
 a provisional outline. Label assumptions and leave personal commitments open. Never stall an unattended
 task on a routine choice.
 
-## Prepare a brief
+## Draft the brief
+
+Use the supplied facts. For reversible details, state a reasonable default
+and what would change it. For example, an export brief can assume all filtered
+rows in the current sort order and visible columns. Flag permissions or data
+exposure for verification before building. Never assume authority.
+
+A request for the brief alone ends with the requested artifact. Skip the
+readiness loop and artifact menu. If the user also wants a readiness verdict
+or implementation, give the draft first and continue below. An explicit
+request for an exhaustive interview still controls the depth.
+
+## Check readiness for implementation
 
 Find the decisions whose answers could materially change the goal, design,
 risk or next implementation step. Look up small facts directly; delegate substantial,
@@ -55,7 +68,7 @@ issue, saved brief or PR) rather than maintaining a duplicate diagram in
 `raise-pr`.
 If the user requests an exhaustive interview, continue to that endpoint instead.
 
-Before concluding the interview or handing off implementation, call
+Before certifying readiness or handing off implementation, call
 [review-loop](../review-loop/SKILL.md) in readiness mode with the brief, original
 request, settled decisions, evidence and intended next implementation step.
 Use a separate reviewer for prose readiness and carry any stricter reviewer

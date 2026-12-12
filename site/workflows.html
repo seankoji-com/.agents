@@ -59,7 +59,7 @@ gtag('config', 'G-MRNZHQQ75X');
       <div class="facts">
         <div>
           <h3>Settle the choices that change the build</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">think</a> answers advice requests directly and asks for missing personal views before drafting. For a buildable brief it asks about decisions that change the next step. Review-loop asks a separate reviewer to check the brief for gaps that could change implementation. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">vote</a> takes a framed choice with the options already on the table, sends one packet to its T3 workflow, which puts it to Opus, Sol and Neon, and returns the 2/3 result or the split. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">choose-design</a> shows mockups from two or three Opus designers, each with a different emphasis, and you pick before UI work starts. An existing design that already answers the question needs no chooser.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">think</a> answers advice requests directly and asks for missing personal views before drafting. For a brief in chat, it drafts with assumptions marked. It gets a separate readiness review when you ask for one or move on to implementation. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">vote</a> takes a framed choice with the options already on the table, sends one packet to its T3 workflow, which puts it to Opus, Sol and Neon, and returns the 2/3 result or the split. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">choose-design</a> shows mockups from two or three Opus designers, each with a different emphasis, and you pick before UI work starts. An existing design that already answers the question needs no chooser.</p>
         </div>
         <div>
           <h3>Bring evidence to the review</h3>
@@ -70,7 +70,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div>
           <h3>Verify delivery</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">ship</a> hands the pull request to <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md">babysitter</a>, which handles CI, review threads and merge verification. It works through actionable failures before registering a T3 pull request watch. Check deployment and live behaviour separately when the task requires them.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">ship</a> hands the pull request to <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md">babysitter</a>, which handles CI, review threads and merge verification. It works through actionable failures before registering a T3 pull request watch. A request to deploy stands once the required approvals pass. Check deployment and live behaviour separately when the task requires them.</p>
         </div>
         <div>
           <h3>Decide how to handle findings</h3>
@@ -162,7 +162,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <div>
           <h3>Task list and timeline</h3>
           <p><code>ship</code>, <code>implement</code> and <code>review-loop</code> show phases in T3's Tasks row when it is available. The main thread records unfinished work, blockers and owner decisions in the handoff.</p>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">plan-report</a> makes a timeline from a private ledger. For <code>ship</code>, small fixes use the task list. Normal deliveries get a timeline at proposal, milestones and handoff. High-consequence changes also get plan and specialist reviews, task completion reports and full audits. The final report compares actual build and review work with the original estimates.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">plan-report</a> makes a timeline from a private ledger. If the ledger or renderer is unavailable, it gives the known times in text and flags missing evidence. For <code>ship</code>, small fixes use the task list. Normal deliveries get a timeline at proposal, milestones and handoff. High-consequence changes also get plan and specialist reviews, task completion reports and full audits. The final report compares actual build and review work with the original estimates.</p>
         </div>
         <div>
           <h3>Evidence at delivery</h3>
@@ -182,6 +182,7 @@ gtag('config', 'G-MRNZHQQ75X');
     <section id="eval" aria-labelledby="eval-title">
       <h2 id="eval-title">Does the skill still help?</h2>
       <p class="section-intro">Ask for <a href="./#skill-eval">eval</a> when an agent needs repeated corrections or a new model might handle the task on its own. Planning and scoring work offline. Only an explicit request starts live trials in isolated sessions.</p>
+      <p>In a text simulation, a separate judge checks anonymous answers against the same request. Separate cases check whether the agent stops at a missing approval and proceeds when it clears. To verify that a model performs the actions it describes, run the task in an isolated host with test tools.</p>
       <figure class="workflow-map">
         <figcaption>Compare the same task on each model</figcaption>
         <ol class="workflow-steps" role="list">

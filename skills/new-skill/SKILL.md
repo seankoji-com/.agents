@@ -69,6 +69,8 @@ it and stop.
    - Add synthetic target, control and holdout cases to the
      [behaviour bank](../eval/references/cases.json) when registering.
      Use the [evidence contract](../eval/references/evidence.md) for fields.
+     Give each case a matching [answer criterion](../eval/references/outcomes.json)
+     and enough facts in the prompt to satisfy it.
      Include observable endpoints and forbidden actions. Keep live trials opt-in.
    - Add a row to `site/index.html` with its Source link, install command and
      one host-support tier chip.

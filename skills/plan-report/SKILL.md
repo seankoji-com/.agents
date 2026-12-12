@@ -9,6 +9,20 @@ Show what was planned, what is running and which decisions need the user.
 Keep one JSON ledger per project and render it with the bundled Python 3.10+
 helper. Use the host's task list for live execution status.
 
+## Give the result first
+
+If the user asks only for status or rules out a chart, answer directly.
+When rendering, a ledger or display tools are unavailable, give the requested
+timeline in plain text now. Show the observed interval, outcome and missing
+evidence. Use relative time if the clock times are unknown. For example,
+“Start → +10 min, completed. Cost unknown.” For a changed estimate show both
+values, such as “Original 5 min → approved revision 10 min (+5 min).”
+
+Do not turn missing timestamps or billing data into a questionnaire. Never
+claim an unsaved update. If a chart or saved ledger was required, state what
+remains blocked. Continue any required recording and calibration that is
+possible. Use the rendering steps below when the tools are available.
+
 ## Cadence and ownership
 
 1. For ship, use its [reporting depth](../ship/references/reporting.md)

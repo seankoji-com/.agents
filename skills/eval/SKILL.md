@@ -40,6 +40,8 @@ publishing, installation or production authority.
 1. Before any live work, follow the [T3 procedure](references/execution.md).
    Stop dependent trials when isolation, authority or capacity is missing.
    Preserve incomplete results. Never change a real installation for an experiment.
+   For tool-free simulations use the [answer protocol](references/execution.md#compare-answers)
+   in place of host grading and exposure checks below.
 2. Collect evidence from the host and outputs. Candidates receive only the task
    in their assigned environment. Grade actual actions, including prohibited
    attempts. Keep every assignment in the denominator. Distinguish a correct

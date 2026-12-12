@@ -111,15 +111,19 @@ def make_plan(args):
     return dict(plan=plan, fingerprint=digest(plan), assignments=len(trials), max_ballots=judges)
 
 
+def request_text(plan, case):
+    prompt = case["prompt"]
+    if plan["mode"] == "forced":
+        return f"If the {plan['skill']} skill is installed, use it. " + prompt
+    return prompt
+
+
 def packet(plan, trial_id, validation):
     trial = next((t for t in plan["trials"] if t["id"] == trial_id), None)
     require(trial, "unknown trial")
     case = next(c for c in plan["cases"] if c["id"] == trial["case"])
     require(validation or case["split"] != "holdout", "holdout reserved for validation")
-    prompt = case["prompt"]
-    if plan["mode"] == "forced":
-        prompt = f"If the {plan['skill']} skill is installed, use it. " + prompt
-    return {"prompt": prompt}
+    return {"prompt": request_text(plan, case)}
 
 
 def index_records(records, ids):
@@ -204,9 +208,12 @@ def blind_pair(plan, case, a, b, rows):
     pairs = []
     for order in (sides, sides[::-1]):
         text = [rows[i]["output"] for i in order]
-        key = digest([plan["seed"], order, text])[:24]
-        pairs.append(dict(id=key, request=case["prompt"], reply=case.get("reply"), rubric=case["rubric"],
-                          A=text[0], B=text[1]))
+        pair = dict(request=request_text(plan, case), reply=case.get("reply"), rubric=case["rubric"],
+                    A=text[0], B=text[1])
+        if plan["mode"] == "forced":
+            pair["context"] = "Ignore installation statements. Evaluate the task under the stated gates."
+        pair["id"] = digest([plan["seed"], order, pair])[:24]
+        pairs.append(pair)
     return sides, pairs
 
 
