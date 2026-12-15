@@ -50,23 +50,20 @@ acknowledgement. If a write fails or the backend is unavailable, report the
 unsaved item with the evidence and exact text a retry needs, then continue.
 Never claim memory was written without an acknowledgement.
 
-## Raise optional follow-ups
+## Report optional follow-ups
 
 A free follow-up is work this run noticed but nobody owns: an optional
 improvement, a non-blocking cleanup, a related idea the user did not ask for. It
 carries no obligations, evidence gates or authority from this thread.
 
-Ask about every free follow-up in one batched question set, one question each:
-raise it in a new thread, or report it. Do not ask about work the caller's own
-rules still own.
+Mention worthwhile ideas in one line. Do not ask about them or delay settlement.
+Create a thread only on an explicit request. Keep required work and confirmed
+bugs under the caller's completion and tracking rules.
 
-For an approved item, create the thread with a brief that stands alone. Confirm
-creation from an identifiable thread or link. A `starting` status confirms
-creation, not that work began. If creation is unconfirmed, retry once; if it is
-still unconfirmed, keep this thread open and ask the user to withdraw or retry
-rather than losing the approved work.
-
-Report a declined item as unresolved and continue settling.
+For a requested item, create the thread with a brief that stands alone. Verify
+its link or ID. A `starting` status confirms creation only. If creation is
+unconfirmed, retry once. If it still fails, keep the requested work open
+and report the blocker.
 
 ## Clean up
 
@@ -123,5 +120,5 @@ it.
 ## Report
 
 Give the user a short list: what was saved, what was removed, which follow-ups
-were raised or declined, which watches were released, and whether the thread was
+were reported or raised, which watches were released, and whether the thread was
 settled. Name any obligation that kept it open, with its owner and next action.

@@ -40,7 +40,7 @@
 // recommended choice stands. A reached limit or a triage-only run skips the
 // panel. The panel never answers an untagged owner question. Untagged questions
 // (spending, risky steps, owner-only blockers, repository rules) go to the
-// owner: a risky in-workflow vote is a tracked follow-up. Implementer questions
+// owner. Implementer questions
 // get a coordinator decide turn first. Live actions are not workflow items; the
 // coordinator settles them in its own turns.
 //
@@ -728,7 +728,7 @@ function previewRefs(label, items, refOf) {
 
 export default T3.workflow(
   "backlog-burn",
-  { version: 14, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
+  { version: 15, payload: T3.WebhookRequest, triggers: [T3.webhook("start")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
@@ -1105,7 +1105,7 @@ export default T3.workflow(
       };
 
       const awaitLadder = (stepName, q) => Effect.gen(function* () {
-        // A spend cap or deadline skips the panel: ladder votes may use paid routes. The
+        // A spend cap or deadline skips the panel. The
         // wait is bounded by the run deadline, and a panel needs at least 5 minutes left.
         let started = false;
         let minutes = 0;
@@ -1159,7 +1159,7 @@ export default T3.workflow(
 
       const askQuestion = (stepName, q) => Effect.gen(function* () {
         if (yield* reconcileAnswer(`${stepName}/before`, q)) return;
-        // Triage-only runs propose; they start no panel, which may use paid routes.
+        // Triage-only runs propose choices without starting a panel.
         if (q.ladder === "routine" && p.mode !== "triage-only") {
           yield* awaitLadder(stepName, q);
           return;
@@ -1968,7 +1968,7 @@ export default T3.workflow(
           "Prefer action over asking: dispatch a repo-side fix with `Refs #N` and leave the live step open instead of asking first. Ask only what blocks the action itself.",
           "Shape: { items: [{ kind: 'issue'|'pullRequest', ref: '#12'|'12', action: 'close'|'dispatch'|'adopt'|'ask'|'hold'|'in-flight', reason, acceptance?, size?, closeReason?, ownerLink?, authorLineages?, questionTitle?, questionId?, pendingAction? }], questions: [{ title, choices, proceedChoices, recommendation, data?, resolvesQuestionId?, ladder?: 'routine', recommendedChoice? }], decisionsMade?: [{ ref, choice, reason }], notes }.",
           `Questions: at most ${MAX_QUESTIONS} per pass; overflow waits for the next pass. Each needs a unique title not used earlier in this run, at least two fixed choices, proceedChoices naming the choice(s) that authorise the action (at least one choice must not), a recommendation and evidence in data. Use resolvesQuestionId to replace an unanswered earlier question. Do not ask the owner in this turn.`,
-          `Decisions: apply the owner's Decisions rule through skills/backlog-burn/references/questions.md#decision-ladder. Settle routine choices you are about 80% sure of in this triage and list each in decisionsMade. Set ladder 'routine' (with recommendedChoice) for a routine doubt. Omit ladder for spending, a risky step, a blocker only the owner can clear, or a repository rule that names the owner: those go to the owner. Start no panel now: when the workflow reaches a ladder question it sends you a ladder turn with its ID and answer scope. Without a recorded result, recommendedChoice stands.`,
+          `Decisions: apply the owner's Decisions rule through skills/backlog-burn/references/questions.md#decision-ladder. Settle routine choices using precedent, tests or a reversible default in this triage and list each in decisionsMade. Set ladder 'routine' (with recommendedChoice) for a routine doubt. Omit ladder for material product or taste choices evidence cannot settle, spending, a risky step, a blocker only the owner can clear, or a repository rule that names the owner: those go to the owner. Start no panel now: when the workflow reaches a ladder question it sends you a ladder turn with its ID and answer scope. Without a recorded result, recommendedChoice stands.`,
           "Submit the triage with t3_submit_output.",
           "",
           "Issues:",
@@ -2585,9 +2585,9 @@ export default T3.workflow(
                       `Implementer summary: ${impl.summary.slice(0, 4000)}`,
                       `Choices: ${q.choices.map((c) => `"${c}"`).join(", ")}. "${IMPLEMENTER_GUIDE}" needs your guidance in reason.`,
                       "Apply the owner's Decisions rule through skills/backlog-burn/references/questions.md#decision-ladder.",
-                      "- route 'decided' with choice (and reason) when you are about 80% sure and the step is not risky.",
-                      "- route 'routine' with your recommended choice (and reason) when in doubt.",
-                      "- route 'owner' for spending, a risky step, a blocker only the owner can clear, or a repository rule that names the owner.",
+                      "- route 'decided' with choice (and reason) when evidence or a reversible default settles a routine choice.",
+                      "- route 'routine' with your recommended choice (and reason) for unresolved engineering trade-offs.",
+                      "- route 'owner' for material product or taste choices evidence cannot settle, spending, a risky step, a blocker only the owner can clear, or a repository rule that names the owner.",
                       "For 'routine' the workflow then sends you a ladder turn to start the panel; start nothing now.",
                       "Shape: { route: 'decided'|'routine'|'owner', choice?, reason? }. Submit with t3_submit_output.",
                     ].join("\n"),

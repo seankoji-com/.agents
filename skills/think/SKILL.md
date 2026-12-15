@@ -49,9 +49,9 @@ Before asking whether to adopt a proposal, describe the concrete problem in
 plain language. Give one observed example when available. If the problem is
 still a hypothesis, say what evidence would resolve it.
 Write each question for someone reading it cold: say what the thread is for,
-use plain words and avoid jargon. In T3 Code, settle sub-choices you are
-about 80% sure of, or can settle with the shared Decisions rule's panel, and
-list them as decisions made for the user instead of asking.
+use plain words and avoid jargon. Resolve technical choices with precedent,
+tests or a reversible experiment. Show concrete alternatives for material
+product or taste choices that only the owner can settle.
 Defer questions that depend on an unanswered decision. Do not turn routine,
 reversible choices into owner decisions.
 

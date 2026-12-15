@@ -14,13 +14,13 @@
 // never put it in a command line, a transcript or this file.
 //
 // Ladder mode (`ladder: "routine" | "risky"`): the owner's trusted panel only.
-// No DeepSeek substitute, no route without an effort option, and paid
-// routes of the same model are pre-authorised. Ladder packets are closed and
+// No DeepSeek substitute, no route without an effort option. Paid routes
+// require explicit authority. Ladder packets are closed and
 // take no invoker seat. A risky vote reports `riskyQualified`, true only when
 // all three seats are fresh, blind, valid, at panel effort (Astra low, Opus medium, Neon high) and host-verified on the
 // ballot turn, and a majority holds.
 //
-// Approval hold: unless ladder or test, the invoker is told to ask the operator, then
+// Approval hold: except for routine ladder votes and tests, notify the operator, then
 // the run sleeps HOLD_MINUTES and starts the voters. The operator stops it through the
 // invoker (t3_workflow_stop); silence starts the vote.
 //
@@ -33,7 +33,7 @@ const SEATS = ["astra", "opus", "neon"];
 const PANEL_EFFORT = { astra: "low", opus: "medium", neon: "high" };
 const LETTERS = ["A", "B", "C"];
 const DEADLINE_MS = 5 * 60 * 1000;
-// How long the operator has to stop a non-ladder vote before voters start.
+// Time to stop a queued vote before voters start.
 const HOLD_MINUTES = 2;
 // Voters run in the narrowest mode in which their provider can submit a ballot
 // without a person approving it. Claude, Codex and OpenCode submit under
@@ -312,7 +312,7 @@ function tally(p, seats, groups) {
   };
 }
 
-// A risky ladder act needs more than a majority: every one of the three seats must
+// Risky advice qualifies only when there is a majority and each seat can
 // be a fresh, blind, valid panel voter with a host-verified model and a panel-effort
 // route. A receipt-less dissenter fails this even when two verified seats agree.
 const NO_EFFORT_MODELS = Object.values(ROUTES).flat().filter((r) => r.effort === null).map((r) => r.model);
@@ -405,7 +405,7 @@ function packetText(p, deadlineMinutes) {
     "Constraints, evidence, definitions and authority:",
     p.context,
     "",
-    `A 2/3 majority authorises: ${p.authorises}`,
+    p.ladder === "risky" ? `Advisory proposal only: ${p.authorises}` : `A 2/3 majority authorises: ${p.authorises}`,
     `Your deadline: ${deadlineMinutes} minute(s) from dispatch.`,
   );
   return lines.join("\n");
@@ -498,7 +498,7 @@ function resultText(p, r) {
     `Vote: ${p.question}`,
     `Result: ${result}`,
     r.riskyQualified === undefined ? null
-      : `riskyQualified: ${r.riskyQualified}${r.riskyGaps.length ? ` (${r.riskyGaps.join("; ")})` : ""}`,
+      : `Advisory only, never permission to act. riskyQualified: ${r.riskyQualified}${r.riskyGaps.length ? ` (${r.riskyGaps.join("; ")})` : ""}`,
     "Seats:",
     ...seatLines,
     `Grouping (open only): ${r.grouping ?? "not needed"}`,
@@ -509,7 +509,7 @@ function resultText(p, r) {
 
 export default T3.workflow(
   "vote",
-  { version: 14, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
+  { version: 15, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
@@ -552,8 +552,8 @@ export default T3.workflow(
       }
 
       // Approval hold: the operator hears of the vote and has two minutes to stop it. Silence
-      // starts the vote. Ladder votes run on the owner's standing rule and test runs are not votes.
-      if (p.ladder === undefined && !test) {
+      // starts the vote. Ladder votes require prior authority. Test runs are not votes.
+      if (p.ladder !== "routine" && !test) {
         yield* tell("hold", [
           `Vote queued: ${p.question.slice(0, 200)}`,
           `It starts in ${HOLD_MINUTES} minutes unless the operator says no. Tell the operator now, in one short`,
@@ -576,8 +576,7 @@ export default T3.workflow(
       const runSeat = (seat, routeSeat, tag, deadline) =>
         Effect.gen(function* () {
           const attempts = [];
-          // Ladder votes pre-authorise the same model's paid routes and need an effort option.
-          const paidOk = p.paidRoutes === true || p.ladder !== undefined;
+          const paidOk = p.paidRoutes === true;
           const routes = ROUTES[routeSeat].filter((r) => (!r.paid || paidOk) && !(p.ladder !== undefined && r.effort === null));
           for (const route of ROUTES[routeSeat].filter((r) => !routes.includes(r) || !allowed(r, p.maxRuntimeMode))) {
             attempts.push({ route: requested(route), outcome: "skipped",

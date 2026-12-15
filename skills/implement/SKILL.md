@@ -169,5 +169,8 @@ in their T3 worktrees, and filing of confirmed deferred bugs arranged by the
 main thread in the task's repository. Explicit no-post limits apply. It does not authorise committing
 prerequisites in the parent checkout, parent integration, pushing, PR creation,
 merging or deployment.
+The lead stops at handoff. The main thread continues under any separate
+delivery authority, including the owner's verified PR opt-in. It owns
+integration, CI and review repairs through that endpoint.
 Explicit narrower limits still apply; if they prevent the requested commit
 handoff, report that conflict.

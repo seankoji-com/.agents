@@ -38,8 +38,8 @@ and follow it instead of this file; it starts one run per repository.
 - "Inventory", "triage only" or "ask me" requests use `mode: "triage-only"`:
   no closures, dispatch or merges.
 - When a decision arises, read [the decision ladder](references/questions.md#decision-ladder):
-  decide routine choices; vote before each manual deployment, live-host, secret
-  or destructive-data action; and ask the owner about spending, protected
+  decide routine choices. Check authority for each manual deployment, live-host,
+  secret or destructive action. Ask about uncovered spending, protected
   issues, material risk, closing a draft or unique PR, owner-only blockers and
   repository rules.
 - Explicit read-only, no-merge, no-close or release holds override all of the

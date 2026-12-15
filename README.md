@@ -201,7 +201,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [babysitter](skills/babysitter/SKILL.md): Repair an existing PR, handle checks and review gates, and verify its merge when permitted. Explicit limits such as no-merge still apply.
 - [raise-issue](skills/raise-issue/SKILL.md): Prepare and file a bug, feature, or task asynchronously, preserving the evidence and returning a verified issue URL. Requires T3 delegation.
 - [backlog-burn](skills/backlog-burn/SKILL.md): Drive a repository's open issues and PRs to zero. Its T3 workflow keeps the ledger, the 20 delegate slots, implement and review dispatch, forge reads, PR waits and owner asks; the main thread keeps triage, merges and the report. Naming an organisation launches one run per repository. Requires T3 with Workflows.
-- [settle](skills/settle/SKILL.md): Close out a finished thread. Save durable decisions, remove only what the session created, raise optional follow-ups, release closed PRs, then settle the thread in T3.
+- [settle](skills/settle/SKILL.md): Close out a finished thread. Save durable decisions, remove only what the session created, report optional ideas without a question, release closed PRs, then settle the thread in T3.
 
 ### Writing and conversation
 
@@ -501,19 +501,15 @@ operator credential. Antigravity voters need `auto-accept-edits` to submit a
 ballot, so from a stricter invoker the Neon seat falls back to the DeepSeek
 substitute. Without any of these, `vote` reports what is missing and stops.
 
-**Ladder votes.** An agent can start a vote without being asked when your
-standing Decisions rule calls for one: to settle a disagreement on a routine
-choice, or to approve a risky step such as deleting data or deploying. A ladder
-vote uses only Astra 6.3 (low effort), Opus 5.5 (medium) and Neon 4 (high),
-takes no DeepSeek substitute, and may use those models' paid routes. A risky step
-goes ahead only when the result shows `riskyQualified: true`: three fresh, blind
-voters, each with a host-verified model at its panel effort, and a 2/3 majority.
-Otherwise the agent asks you.
+**Ladder votes.** An authorised workflow can use a panel to resolve an
+engineering disagreement. A risky vote gives advice only. Its
+`riskyQualified` field describes the panel and result. It cannot grant
+permission to act. Paid routes need explicit spending authority.
 
-**Approval hold.** Any other vote waits 2 minutes before the voters start. The
+**Approval hold.** Except for routine ladder votes, voters wait 2 minutes. The
 workflow asks the invoking thread to tell you and ask for approval. Say no in
 that window and the thread stops the run; say nothing and the vote starts.
-Ladder votes skip the hold.
+The vote cannot extend your instructions.
 
 ### Use backlog-burn on T3 Workflows
 
@@ -542,9 +538,9 @@ merge turns back to your thread. Decisions follow your standing Decisions rule:
 the coordinator settles routine choices itself, with a second opinion or a
 routine vote when in doubt. For each such question the workflow asks the
 coordinator to start the panel, then waits up to 12 minutes for the result;
-without one, the coordinator's recommendation stands. Manual deployments and
-other live actions stay with the coordinator, one risky vote per action,
-outside the workflow. Spending, risky workflow steps such as closing a
+without one, the coordinator's recommendation stands. The coordinator checks
+authority for each live action outside the workflow. Material preferences,
+unapproved spending, risky workflow steps such as closing a
 protected issue or a draft PR, blockers only you can clear and repository rules
 that name you go to you through `T3.ask`. The
 report lists every decision made for you. If you answer in chat, the
@@ -801,7 +797,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 29ae480af1c67e1a10b20b9a275af9f9063d36d8c7e5b75ff8c71781334c42ef -->
+<!-- skills-review: 83437c67cd004df1759b047fe28dd258fc638acf6c694f5aa576d5d6566a477d -->
 
 ### Owner maintenance
 

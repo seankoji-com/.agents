@@ -74,7 +74,7 @@ writes; use an explicit `HEAD:refs/heads/...` refspec and verify the remote SHA.
   mapped. Other config directories warn "not deployed". A merge that does
   auto-deploy is covered by standing merge; name the affected stacks and the
   revert path. Excluded targets do not share one fallback; use the target's
-  documented path and run a risky ladder vote before each manual action: `nas-ai` is a
+  documented path and verify authority before each manual action. `nas-ai` is a
   maintenance-window stack redeploy; `nas-public-mcp` uses its named manual
   dispatch after the image digest and secret are ready; `nas-hermes` is retired
   and must not be redeployed; `pc-*` use Portainer or the Mint management-machine

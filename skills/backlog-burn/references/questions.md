@@ -13,18 +13,19 @@ Classify it first:
 |---|---|---|
 | Spending | Raising a budget, spend or usage cap. | Owner question: omit `ladder`. |
 | Owner-only | Access, a credential or an outside party only the owner can supply. A repository rule that names the owner, such as careynas.net's protected issues, wiki edits and undocumented topology. `reviewOverlapApproval`. Authority the request did not grant. | Owner question: omit `ladder`. The ladder never widens authority or overrides a repository or host rule. |
-| Risky workflow step | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | Owner question: omit `ladder`. A workflow-run risky vote is a tracked follow-up. |
+| Risky workflow step | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | Owner question: omit `ladder`. |
 | Risky live action | Each manual deployment, live-host, secret or destructive-data action. | Not a workflow item: see [a live-write approval](#a-live-write-approval). |
-| Routine | Behaviour, scope, compatibility or priority choices. Splitting an epic. Migrating now versus ignoring a dependency major. Implementer questions. | Decide yourself when about 80% sure; otherwise `ladder: "routine"`. |
+| Product or taste | A material priority or preference that evidence cannot settle, or a proposed change to support commitments. | Owner question unless already decided. Omit `ladder`. |
+| Routine | Reversible behaviour changes within the brief, compatibility decisions and dependency upgrades that preserve support commitments, or an epic split preserving scope. | Use precedent, tests or a reversible default. Reserve `ladder: "routine"` for unresolved engineering trade-offs. |
 
 ### In triage
 
-1. **Routine, about 80% sure:** classify the item directly (`dispatch`,
+1. **Routine with a sound default:** classify the item directly (`dispatch`,
    `close` or `adopt`) and add `{ ref, choice, reason }` to `decisionsMade`.
    Ask no question.
 2. **Routine, in doubt:** return the question with `ladder: "routine"` and
    `recommendedChoice` naming your choice.
-3. **Spending, risky workflow steps, owner-only blockers and repository
+3. **Material preferences, spending, risky workflow steps, owner-only blockers and repository
    rules:** return an owner question without `ladder`.
 4. Start no panel in triage. The workflow sends a ladder turn for each
    routine question when it reaches it, including one held back by the
@@ -67,8 +68,8 @@ owner question.
 ### In a decide turn
 
 An implementer question arrives as a decide turn. Return `decided` with the
-choice when about 80% sure, `routine` with your recommended choice when in
-doubt, or `owner` for spending, a risky step, an owner-only blocker or a
+choice when evidence or a reversible default suffices, `routine` for an unresolved
+engineering trade-off, or `owner` for material preferences, spending, risk, an owner-only blocker or a
 repository rule. A `routine` verdict needs a listed choice, and "Proceed with
 my guidance" needs the guidance in `reason`. A failed or incomplete verdict
 asks the owner. A ladder turn follows a `routine` verdict.
@@ -183,10 +184,9 @@ proposed closure as already done.
 
 A live action is not a workflow item: the workflow can only close, dispatch
 or adopt. The coordinator settles it in its own turn, one action at a time,
-after the repo-side work merges or in a merge turn. Run a `risky` ladder vote
-on the action and carry it out only when the **Do** option wins and the result
-shows `riskyQualified: true`. Otherwise ask the owner through the host's question
-tool. Put these in the vote's `context` and in any owner question:
+after the repo-side work merges or in a merge turn. Check the request and
+standing instructions for the exact action. Proceed if covered. Otherwise ask
+only when necessary for the requested outcome. Include in the proposal:
 
 - exact host and command or API call;
 - what will change and the blast radius;
@@ -194,15 +194,14 @@ tool. Put these in the vote's `context` and in any owner question:
 - the verification after the action;
 - the window and whether a restart is involved.
 
-A merge that already triggers an automatic deployment is covered by the standing
-merge authority, not by this vote. A repository rule that names the owner for
-the action keeps the owner question. If no vote qualifies and the owner cannot
-answer, stop at the proposal and record the blocker.
+Check automatic deployment against the repository's merge authority. Honour
+owner-only rules. If required authority is missing, stop at the proposal
+and record the blocker. Votes cannot authorise live changes.
 
 ### A scope split
 
-Routine. Split it yourself when about 80% sure; otherwise use a routine ladder
-question:
+Split it yourself if scope and priorities stay intact. Use a routine ladder
+question for an unresolved engineering trade-off.
 
 > **#789 is three independent outcomes. Split into #789a/b/c and implement a first?**
 > Recommended: split, because each has a separate acceptance test and owner.

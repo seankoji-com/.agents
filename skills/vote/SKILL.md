@@ -18,9 +18,8 @@ packet, the invoker seat and what to do with the result.
 The panel is Astra 6.3 (low effort), Opus 5.5 (medium) and Neon 4 (high),
 fixed in the workflow.
 
-A **ladder vote** comes from the owner's standing Decisions rule in T3 Code,
-which is the owner's request to run it. Ladder votes use only that panel, take no
-DeepSeek substitute, and may use those models' paid routes.
+Use a **ladder vote** only under an authorised T3 decision workflow.
+Use the fixed panel without a substitute. Paid routes need explicit authority.
 
 ## Requires T3 Workflows
 
@@ -37,8 +36,8 @@ Before anything else, confirm all three:
   Workflows" section has the manual steps.
 
 If any is still missing, report `vote needs T3 Workflows: <what is missing>` and
-stop. For a ladder vote, decide a routine case and log it, or ask the owner
-about a risky one. Never dispatch voters yourself, simulate a vote, read hook
+stop. Decide routine cases and log them. For risky actions, check existing
+authority and proceed if covered. Never dispatch voters yourself, simulate a vote, read hook
 tokens or run the `t3 workflow` CLI.
 
 ## Inputs
@@ -63,8 +62,7 @@ question and a closed option set itself: `Do <one concrete act>` and
    agent may not ballot a decision reserved for the operator, or an
    outward-facing, spending or destructive action it is not already authorised
    to take. A user invocation may ballot those only when the request authorises
-   the action. A `risky` ladder vote may ballot such an act when it serves the
-   thread's stated objective and involves no spending; it never widens scope.
+   the action. A risky vote assesses an already authorised proposal.
    Done when the packet has a question, options or an open scope, and an
    authorised action.
 
@@ -87,7 +85,7 @@ question and a closed option set itself: `Do <one concrete act>` and
    - `options`: verbatim, in order, closed votes only. Add none, including a
      status quo, unless the operator asks for one or it is a ladder vote.
    - `ladder`: `routine` or `risky` for a ladder vote; otherwise leave it out.
-     Ladder votes are closed and need no `paidRoutes`.
+     Ladder votes are closed. The same spending limits apply.
    - `context`: constraints, evidence, definitions and the authority boundary.
    - `authorises`: what a 2/3 majority authorises.
    - Optional `deadlineMinutes` (at most 5) for the request's shorter limit.
@@ -111,8 +109,8 @@ question and a closed option set itself: `Do <one concrete act>` and
      --data-binary @<packet>.json
    ```
 
-   A non-ladder vote holds 2 minutes for the operator's approval, then starts
-   on silence. If they say no, stop the run with `t3_workflow_stop`.
+   Only routine ladder votes skip the 2-minute hold. Otherwise the vote
+   starts after the hold unless stopped with `t3_workflow_stop`.
 
    HTTP 202 with a `runId` means it started. Reuse a key only to retry the same start. `404 hook_not_found` means the
    workflow or hook is missing: report it and stop, applying the ladder fallback
@@ -132,8 +130,8 @@ question and a closed option set itself: `Do <one concrete act>` and
 6. **Act or return.**
    The result turn gives the outcome, each seat's status and the labels. Use
    one case:
-   - `risky` ladder vote: act only when the result shows
-     `riskyQualified: true`; otherwise ask the owner, with the result and gaps.
+   - A risky vote gives advice only. `riskyQualified` describes the panel,
+     never permission. Check authority independently.
    - `routine` ladder vote: follow a majority; without one, decide. List
      either under **Decisions made for you**.
    - Any other vote: on a 2/3 majority the result is binding. On `No majority`,
@@ -175,9 +173,7 @@ seat's choice and rationale. Do not add your own preference.
 
 ## Boundaries
 
-- The vote settles a choice within the invoker's authority; it never creates
-  authority. The one exception is a `risky` ladder vote with
-  `riskyQualified: true`, which the owner's standing rule accepts as approval.
+- Votes never grant authority or settle decisions reserved for the owner.
 - Outside ladder votes, do not add options. Never merge labels or recommend on
   a split.
 - Report every substitution, route, unverified model and metadata gap the
