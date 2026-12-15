@@ -504,11 +504,16 @@ substitute. Without any of these, `vote` reports what is missing and stops.
 **Ladder votes.** An agent can start a vote without being asked when your
 standing Decisions rule calls for one: to settle a disagreement on a routine
 choice, or to approve a risky step such as deleting data or deploying. A ladder
-vote uses only Opus, Sol and Neon at high effort, takes no DeepSeek substitute,
-and may use those models' paid routes. A risky step goes ahead only when the
-result shows `riskyQualified: true`: three fresh, blind voters, each with a
-host-verified model and a high-effort route, and a 2/3 majority. Otherwise the
-agent asks you.
+vote uses only Astra 6.3 (low effort), Opus 5.5 (medium) and Neon 4 (high),
+takes no DeepSeek substitute, and may use those models' paid routes. A risky step
+goes ahead only when the result shows `riskyQualified: true`: three fresh, blind
+voters, each with a host-verified model at its panel effort, and a 2/3 majority.
+Otherwise the agent asks you.
+
+**Approval hold.** Any other vote waits 2 minutes before the voters start. The
+workflow asks the invoking thread to tell you and ask for approval. Say no in
+that window and the thread stops the run; say nothing and the vote starts.
+Ladder votes skip the hold.
 
 ### Use backlog-burn on T3 Workflows
 
@@ -796,7 +801,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 0ca53f940de052d4ef8c1c115387b35868f08a72baadf2765feb3a530604904b -->
+<!-- skills-review: 29ae480af1c67e1a10b20b9a275af9f9063d36d8c7e5b75ff8c71781334c42ef -->
 
 ### Owner maintenance
 

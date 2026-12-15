@@ -10,14 +10,16 @@ frame the question: when the question or constraints are unclear, use
 [think](../think/SKILL.md) first. For findings or visual options, use challenge
 or choose-design.
 
-The T3 workflow `workflows/vote.ts` runs the vote. Its code defines the roster
-and routes, each seat's runtime mode, the shared seat deadline, ballot checks,
-the one blind re-ask, the DeepSeek substitute, the host model checks and the
-tally. This skill keeps the judgment: framing, authority, the packet, the
-invoker seat and what to do with the result.
+The T3 workflow `workflows/vote.ts` runs the vote: roster, routes, runtime
+modes, deadline, ballot checks, the one blind re-ask, the DeepSeek substitute,
+model checks and tally. This skill keeps the judgment: framing, authority, the
+packet, the invoker seat and what to do with the result.
+
+The panel is Astra 6.3 (low effort), Opus 5.5 (medium) and Neon 4 (high),
+fixed in the workflow.
 
 A **ladder vote** comes from the owner's standing Decisions rule in T3 Code,
-which is the owner's request to run it. Ladder votes use only the trusted panel (Opus, Sol and Neon at high effort), take no
+which is the owner's request to run it. Ladder votes use only that panel, take no
 DeepSeek substitute, and may use those models' paid routes.
 
 ## Requires T3 Workflows
@@ -35,9 +37,9 @@ Before anything else, confirm all three:
   Workflows" section has the manual steps.
 
 If any is still missing, report `vote needs T3 Workflows: <what is missing>` and
-stop. For a ladder vote, then decide a routine case and log it, or ask the
-owner about a risky one. Do not dispatch voters yourself, simulate a vote, read hook tokens or run
-the `t3 workflow` CLI yourself.
+stop. For a ladder vote, decide a routine case and log it, or ask the owner
+about a risky one. Never dispatch voters yourself, simulate a vote, read hook
+tokens or run the `t3 workflow` CLI.
 
 ## Inputs
 
@@ -63,11 +65,11 @@ question and a closed option set itself: `Do <one concrete act>` and
    to take. A user invocation may ballot those only when the request authorises
    the action. A `risky` ladder vote may ballot such an act when it serves the
    thread's stated objective and involves no spending; it never widens scope.
-   Done when the packet has a question, an option set or an open
-   scope, and an authorised action.
+   Done when the packet has a question, options or an open scope, and an
+   authorised action.
 
 2. **Decide the invoker seat.**
-   If you are Opus 5.5, Sol 6.2 or Neon 4 and this thread already holds your
+   If you are Astra 6.3, Opus 5.5 or Neon 4 and this thread already holds your
    recommendation on this decision, read the
    [invoker-seat rule](references/invoker-seat.md) before writing the packet.
    Include the seat only when every condition there holds. Otherwise leave it
@@ -98,8 +100,7 @@ question and a closed option set itself: `Do <one concrete act>` and
    Do not state your preference, the expected answer or another voter's answer.
    Keep secrets and unrelated private data out; a user invocation authorises
    sending the packet to the roster, and an agent invocation may send only
-   material already authorised for those providers. Never set `test`: test
-   fields are for acceptance runs and mark the result as not a vote.
+   material already authorised for those providers. Never set `test`.
 
 4. **Start the run, then end your turn.**
 
@@ -110,14 +111,17 @@ question and a closed option set itself: `Do <one concrete act>` and
      --data-binary @<packet>.json
    ```
 
-   HTTP 202 with a `runId` means it started. The same key returns the same run,
-   so reuse a key only to retry the same start. `404 hook_not_found` means the
+   A non-ladder vote holds 2 minutes for the operator's approval, then starts
+   on silence. If they say no, stop the run with `t3_workflow_stop`.
+
+   HTTP 202 with a `runId` means it started. Reuse a key only to retry the same start. `404 hook_not_found` means the
    workflow or hook is missing: report it and stop, applying the ladder fallback
    above for a ladder vote. Do not poll; the workflow
    writes to this thread.
 
-5. **Answer the receipt turn.**
-   The workflow asks for host receipts before it tallies. For each listed
+5. **Answer the hold and receipt turns.**
+   On the hold turn, tell the operator the vote starts in 2 minutes unless they
+   stop it, then end the turn. The workflow asks for host receipts before it tallies. For each listed
    thread, read it with `t3_thread_read` and report, from `recentRuns`, the
    ballot turn's ID, `executedModel` and `completedAt`, and the thread's run
    count as `turns`. For an invoker seat,
@@ -137,12 +141,11 @@ question and a closed option set itself: `Do <one concrete act>` and
 
    Execute a binding action without asking again, within the invoker's
    authority, and at most once per run ID. Spending always goes to the owner.
-   A child invoker returns the result to its parent. If a required permission,
-   check or hard constraint blocks the action, report the blocker; do not
-   substitute. A test or rejected packet is reported only. The
-   operator may override a majority at any time; the no-re-vote and
-   no-reframing limits apply to invokers. Done when the action is executed,
-   returned or reported blocked.
+   A child invoker returns the result to its parent. If a permission, check or
+   hard constraint blocks the action, report the blocker; do not substitute. A
+   test or rejected packet is reported only. The operator may override a
+   majority; invokers may not re-vote or reframe. Done when the action is
+   executed, returned or reported blocked.
 
 ## Branches
 
@@ -178,5 +181,4 @@ seat's choice and rationale. Do not add your own preference.
 - Outside ladder votes, do not add options. Never merge labels or recommend on
   a split.
 - Report every substitution, route, unverified model and metadata gap the
-  result shows. A vote with a gap is still reported as a vote, not as a cleaner
-  result than it is.
+  result shows; never present the vote as cleaner than it is.

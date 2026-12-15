@@ -14,19 +14,27 @@
 // never put it in a command line, a transcript or this file.
 //
 // Ladder mode (`ladder: "routine" | "risky"`): the owner's trusted panel only.
-// No DeepSeek substitute, no route without a high-effort option, and paid
+// No DeepSeek substitute, no route without an effort option, and paid
 // routes of the same model are pre-authorised. Ladder packets are closed and
 // take no invoker seat. A risky vote reports `riskyQualified`, true only when
-// all three seats are fresh, blind, valid, high effort and host-verified on the
+// all three seats are fresh, blind, valid, at panel effort (Astra low, Opus medium, Neon high) and host-verified on the
 // ballot turn, and a majority holds.
+//
+// Approval hold: unless ladder or test, the invoker is told to ask the operator, then
+// the run sleeps HOLD_MINUTES and starts the voters. The operator stops it through the
+// invoker (t3_workflow_stop); silence starts the vote.
 //
 // Known host limit (T3 0.1.12 nightly): when a voter's turn dies, T3 relaunches
 // it once with a fresh timeout. A ballot that lands after the shared deadline is
 // discarded as late, so the deadline bounds what counts, not the wall clock.
 
-const SEATS = ["opus", "sol", "neon"];
+const SEATS = ["astra", "opus", "neon"];
+// The effort each seat votes at, set by the owner on 15 December 2026.
+const PANEL_EFFORT = { astra: "low", opus: "medium", neon: "high" };
 const LETTERS = ["A", "B", "C"];
 const DEADLINE_MS = 5 * 60 * 1000;
+// How long the operator has to stop a non-ladder vote before voters start.
+const HOLD_MINUTES = 2;
 // Voters run in the narrowest mode in which their provider can submit a ballot
 // without a person approving it. Claude, Codex and OpenCode submit under
 // approval-required. Antigravity asks for approval before t3_submit_output
@@ -37,13 +45,12 @@ const INTERACTION_MODE = "default";
 
 // Routes in preference order. `paid` routes need the operator's authorisation.
 const ROUTES = {
-  opus: [
-    { instanceId: "claudeAgent", model: "claude-opus-5-5", effort: { id: "effort", value: "high" }, billing: "subscription" },
-    { instanceId: "antigravity", model: "claude-opus-5-5", effort: { id: "thought_level", value: "high" }, billing: "subscription", mode: ANTIGRAVITY_MODE },
+  astra: [
+    { instanceId: "codex", model: "gpt-6.3-astra", effort: { id: "reasoningEffort", value: "low" }, billing: "subscription" },
   ],
-  sol: [
-    { instanceId: "codex", model: "gpt-6.2-sol", effort: { id: "reasoningEffort", value: "high" }, billing: "subscription" },
-    { instanceId: "pi", model: "litellm-credit/api-gpt-6.2-sol", effort: { id: "thinking", value: "high" }, billing: "api-credit", paid: true },
+  opus: [
+    { instanceId: "claudeAgent", model: "claude-opus-5-5", effort: { id: "effort", value: "medium" }, billing: "subscription" },
+    { instanceId: "antigravity", model: "claude-opus-5-5", effort: { id: "thought_level", value: "medium" }, billing: "subscription", mode: ANTIGRAVITY_MODE },
   ],
   neon: [
     // Antigravity records this route's turns as "gemini-4-neon-high" (seen live on 7 December 2026).
@@ -58,22 +65,22 @@ const ROUTES = {
 
 // The exact model IDs a host may record for each seat. Anything else conflicts.
 const EXECUTED = {
+  astra: ["gpt-6.3-astra"],
   opus: ["claude-opus-5-5"],
-  sol: ["gpt-6.2-sol", "litellm-credit/api-gpt-6.2-sol"],
   neon: ["gemini-4-neon", "gemini-4-neon-high", "agy-gemini-4-neon", "litellm-credit/gemini-4-neon"],
   deepseek: ["litellm/deepseek-v4.1-flash", "deepseek-v4.1-flash"],
 };
 // A voter's own claim: naming the seat's family alone is unverified, not a conflict.
 // A claim that names another model, or any version other than the seat's, conflicts.
 const FAMILY_WORDS = {
+  astra: ["gpt", "astra", "openai", "codex", "chatgpt"],
   opus: ["claude", "opus", "anthropic"],
-  sol: ["gpt", "sol", "openai", "codex", "chatgpt"],
   neon: ["gemini", "neon", "google"],
   deepseek: ["deepseek"],
 };
 const EXACT_CLAIM = {
+  astra: /\b(?:gpt[\s-]*6\.3[\s-]*astra|astra[\s-]*6\.3)\b/i,
   opus: /\bopus[\s-]*5[.\s-]5\b/i,
-  sol: /\b(?:gpt[\s-]*6\.2[\s-]*sol|sol[\s-]*6\.2)\b/i,
   neon: /\b(?:gemini[\s-]*4[\s-]*neon|neon[\s-]*4)\b/i,
   deepseek: /\bdeepseek[\s-]*v?4\.1[\s-]*flash\b/i,
 };
@@ -81,9 +88,9 @@ const MODEL_WORDS = /\b(claude|opus|sonnet|haiku|fable|anthropic|gpt|chatgpt|sol
 
 // The open-vote grouping step tries these in order.
 const GROUPERS = [
-  { instanceId: "claudeAgent", model: "claude-opus-5-5", effort: { id: "effort", value: "high" } },
-  { instanceId: "codex", model: "gpt-6.2-sol", effort: { id: "reasoningEffort", value: "high" } },
-  { instanceId: "antigravity", model: "claude-opus-5-5", effort: { id: "thought_level", value: "high" }, mode: ANTIGRAVITY_MODE },
+  { instanceId: "claudeAgent", model: "claude-opus-5-5", effort: { id: "effort", value: "medium" } },
+  { instanceId: "codex", model: "gpt-6.3-astra", effort: { id: "reasoningEffort", value: "low" } },
+  { instanceId: "antigravity", model: "claude-opus-5-5", effort: { id: "thought_level", value: "medium" }, mode: ANTIGRAVITY_MODE },
 ];
 // A voter never runs in a broader mode than its invoker allowed.
 const MODE_RANK = { "approval-required": 0, "auto-accept-edits": 1, auto: 2, "full-access": 3 };
@@ -95,7 +102,7 @@ const SELF_HEDGE = /\b(?:i|we) (?:abstain|cannot (?:decide|choose)|can't (?:deci
 // An imperative starts with a bare verb: not a pronoun, an article or a gerund.
 // Code rejects only the clear cases; the grouping step judges the rest.
 const NOT_IMPERATIVE = /^(?:i|we|you|it|this|that|these|those|the|a|an|my|our|there)\b/i;
-const SEAT_NAMES = ["opus", "sol", "neon", "deepseek"];
+const SEAT_NAMES = ["astra", "opus", "neon", "deepseek"];
 
 const InvokerSeat = Schema.Struct({
   seat: Schema.Literals(SEATS),
@@ -120,7 +127,7 @@ const SyntheticBallot = Schema.Struct({
   executedModel: Schema.optional(Schema.String),
   turnId: Schema.optional(Schema.String),
   blind: Schema.optional(Schema.Boolean),
-  highEffort: Schema.optional(Schema.Boolean),
+  panelEffort: Schema.optional(Schema.Boolean),
 });
 
 const Test = Schema.Struct({
@@ -173,10 +180,10 @@ function packetProblems(p) {
   }
   const inv = p.invokerSeat;
   if (inv !== undefined) {
-    if (!SEATS.includes(inv.seat)) problems.push("invokerSeat.seat must be opus, sol or neon");
+    if (!SEATS.includes(inv.seat)) problems.push("invokerSeat.seat must be astra, opus or neon");
     if (!inv.source.trim()) problems.push("invokerSeat.source is empty");
     for (const problem of ballotProblems(p, inv.seat, { ...inv, model: "" })) problems.push(`invokerSeat: ${problem}`);
-    if (p.ladder !== undefined) problems.push("a ladder vote needs three fresh high-effort seats; drop invokerSeat");
+    if (p.ladder !== undefined) problems.push("a ladder vote needs three fresh panel-effort seats; drop invokerSeat");
   }
   if (p.ladder !== undefined && p.kind !== "closed") problems.push("a ladder vote must be closed, with the coordinator's Do and Hold options");
   const fixtures = p.test?.ballots;
@@ -184,7 +191,7 @@ function packetProblems(p) {
     if (p.invokerSeat !== undefined) problems.push("test.ballots replaces every seat; drop invokerSeat");
     const seats = fixtures.map((b) => b.seat);
     if (seats.length !== 3 || new Set(seats).size !== 3 || seats.some((s) => !SEAT_NAMES.includes(s))) {
-      problems.push("test.ballots needs three distinct seats from opus, sol, neon and deepseek");
+      problems.push("test.ballots needs three distinct seats from astra, opus, neon and deepseek");
     }
   }
   return problems;
@@ -306,7 +313,7 @@ function tally(p, seats, groups) {
 }
 
 // A risky ladder act needs more than a majority: every one of the three seats must
-// be a fresh, blind, valid panel voter with a host-verified model and a high-effort
+// be a fresh, blind, valid panel voter with a host-verified model and a panel-effort
 // route. A receipt-less dissenter fails this even when two verified seats agree.
 const NO_EFFORT_MODELS = Object.values(ROUTES).flat().filter((r) => r.effort === null).map((r) => r.model);
 
@@ -321,11 +328,11 @@ function riskyQualification(p, seats, verdict) {
     else if (s.blind !== true) gaps.push(`${seat}: not blind`);
     else if (s.executed?.verified !== true) gaps.push(`${seat}: model not host-verified`);
     else if (!s.executed.turn) gaps.push(`${seat}: receipt not tied to the ballot turn`);
-    // The receipt must name the selected high-effort route, not a seat-wide alias.
+    // The receipt must name the selected panel-effort route, not a seat-wide alias.
     else if (NO_EFFORT_MODELS.includes(s.executed.model) || (s.requested && !(s.requested.recordedAs ?? [s.requested.model]).includes(s.executed.model))) {
-      gaps.push(`${seat}: receipt does not match the selected high-effort route`);
+      gaps.push(`${seat}: receipt does not match the selected panel-effort route`);
     }
-    else if (s.highEffort !== true) gaps.push(`${seat}: effort not high`);
+    else if (s.panelEffort !== true) gaps.push(`${seat}: effort not at the panel level (${PANEL_EFFORT[seat]})`);
   }
   if (seats.some((x) => x.substitutes !== undefined)) gaps.push("a substitute sat");
   return { qualified: gaps.length === 0, gaps };
@@ -502,7 +509,7 @@ function resultText(p, r) {
 
 export default T3.workflow(
   "vote",
-  { version: 12, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
+  { version: 14, payload: T3.WebhookRequest, triggers: [T3.webhook("ballot")] },
   (input, { id }) =>
     Effect.gen(function* () {
       const parsed = yield* T3.step.try("packet", { returns: Packet }, Effect.try(() => decodePacket(JSON.parse(input.body))));
@@ -544,6 +551,19 @@ export default T3.workflow(
         return { run: id, outcome: "rejected", problems };
       }
 
+      // Approval hold: the operator hears of the vote and has two minutes to stop it. Silence
+      // starts the vote. Ladder votes run on the owner's standing rule and test runs are not votes.
+      if (p.ladder === undefined && !test) {
+        yield* tell("hold", [
+          `Vote queued: ${p.question.slice(0, 200)}`,
+          `It starts in ${HOLD_MINUTES} minutes unless the operator says no. Tell the operator now, in one short`,
+          "message naming the question and the options, and ask them to approve or stop it. Do nothing else and end",
+          "your turn. If the operator says to stop, cancel this run with the t3_workflow_stop tool. If they approve",
+          "or say nothing, do nothing: the vote starts on its own.",
+        ]);
+        yield* T3.sleep("hold/wait", `${HOLD_MINUTES} minutes`);
+      }
+
       const minutes = p.deadlineMinutes ?? DEADLINE_MS / 60000;
       const limitMs = Math.round(minutes * 60000);
       const brief = voterBrief(p, minutes);
@@ -556,14 +576,14 @@ export default T3.workflow(
       const runSeat = (seat, routeSeat, tag, deadline) =>
         Effect.gen(function* () {
           const attempts = [];
-          // Ladder votes pre-authorise the same model's paid routes and need a high-effort option.
+          // Ladder votes pre-authorise the same model's paid routes and need an effort option.
           const paidOk = p.paidRoutes === true || p.ladder !== undefined;
           const routes = ROUTES[routeSeat].filter((r) => (!r.paid || paidOk) && !(p.ladder !== undefined && r.effort === null));
           for (const route of ROUTES[routeSeat].filter((r) => !routes.includes(r) || !allowed(r, p.maxRuntimeMode))) {
             attempts.push({ route: requested(route), outcome: "skipped",
               reason: routes.includes(route) ? `needs ${modeOf(route)}, above the invoker's ${p.maxRuntimeMode}`
                 : route.paid && !paidOk ? "paid route without operator authorisation"
-                : "ladder vote needs a route with a high-effort option" });
+                : "ladder vote needs a route with an effort option" });
           }
           for (const [index, route] of routes.entries()) {
             if (!allowed(route, p.maxRuntimeMode)) continue;
@@ -608,7 +628,7 @@ export default T3.workflow(
             // (see applyReceipts), so a ballot is kept here even when this time is past the deadline.
             const observedAt = yield* now(`${key}/ended`);
             const base = { seat, routeSeat, requested: requested(route), reasked, thread, blind: true, deadline, observedAt,
-              highEffort: route.effort?.value === "high" };
+              panelEffort: route.effort?.value === PANEL_EFFORT[routeSeat] };
             if (answer.outcome === "done") {
               const status = problems.length > 0 ? "invalid" : "valid";
               attempts.push({ route: requested(route), outcome: status, thread });
@@ -673,7 +693,7 @@ export default T3.workflow(
           return { seat: b.seat, routeSeat: b.seat, status: shaped.length ? "invalid" : status,
             ballot: status === "valid" && !shaped.length ? b : null, problems: shaped, requested: null,
             reasked: false, thread: null, blind: b.blind ?? true, attempts: [], synthetic: true,
-            highEffort: b.highEffort === true,
+            panelEffort: b.panelEffort === true,
             ...(b.executedModel === undefined ? {} : { executed: { model: b.executedModel, verified: !wrongModel, turn: b.turnId ?? null } }) };
         });
       } else {

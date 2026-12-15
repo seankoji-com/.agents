@@ -1,16 +1,16 @@
 # Count the invoker's existing recommendation
 
-Read when a `vote` invocation comes from Opus, Sol or Neon and the thread may
+Read when a `vote` invocation comes from Astra, Opus or Neon and the thread may
 already contain that model's recommendation. The rule lets the invoker's
 existing view fill its own seat instead of asking it to vote again.
 
 A ladder vote never takes an invoker seat: the owner's panel needs three
-fresh, blind, high-effort seats.
+fresh, blind seats at panel effort.
 
 ## Check the invoker's model
 
 Use the host's thread configuration or execution metadata to confirm the
-invoker is the exact panel model for one seat: Opus 5.5, Sol 6.2 or Neon 4. Do
+invoker is the exact panel model for one seat: Astra 6.3, Opus 5.5 or Neon 4. Do
 not infer it from the prose or from a provider alias. A different Anthropic
 model, such as Sonnet or Fable, is not the Opus seat. The DeepSeek substitute is
 not eligible for this shortcut.
