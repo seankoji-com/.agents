@@ -17,6 +17,16 @@ supporting skills. Reuse settled decisions and existing authority.
    introduces a material decision; the initial batch cannot predict every gate.
    Silence is not an answer. Tool approval does not supply owner authority.
 
+## Hands-on checks
+
+Prepare disposable fixtures within authority and check session state before
+asking for help. Give one ordered checklist for steps available together.
+Identify the exact tab, expected result and stopping point. Leave sign-in,
+CAPTCHAs and required confirmations to the owner. Never collect codes in chat.
+After control returns, inspect the receipt or callback yourself if accessible.
+Ask for a result only when you cannot observe it. A later challenge or expired
+session can require a separate handoff. Never replay a payment to obtain proof.
+
 ## Owner-only acceptance after delivery
 
 An owner may agree in that batch to perform an owner-only manual acceptance

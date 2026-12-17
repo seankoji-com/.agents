@@ -56,7 +56,8 @@ A free follow-up is work this run noticed but nobody owns: an optional
 improvement, a non-blocking cleanup, a related idea the user did not ask for. It
 carries no obligations, evidence gates or authority from this thread.
 
-Mention worthwhile ideas in one line. Do not ask about them or delay settlement.
+Group worthwhile ideas in one handback with a recommendation for each.
+Do not prompt for new threads or delay settlement.
 Create a thread only on an explicit request. Keep required work and confirmed
 bugs under the caller's completion and tracking rules.
 

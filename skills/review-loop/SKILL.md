@@ -104,7 +104,9 @@ through each step and return the result to the caller.
    once more under the same run ID and remaining limits. For a direct request,
    the current coordinator is the caller. Reconcile the recorded recovery
    state before dispatching on resume. If the retry fails, the caller explains
-   what went wrong and why and asks the operator what to do. On cancellation,
+   the remaining risk, evidence and smallest decision needed. Batch independent
+   exceptions. Never ask for a round already covered by the recorded budget
+   or silently waive a gate. On cancellation,
    stop only owned work.
 
    Preserve unresolved findings and evidence gaps. In implementation mode,

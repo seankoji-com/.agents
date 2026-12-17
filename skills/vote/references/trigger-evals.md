@@ -13,6 +13,10 @@ Run each in a fresh session; record which skill fires.
 
 ## Should not fire
 
+- A host asks to approve a push with previously seen hooks. Preserve the prompt.
+- A trusted read already establishes the current revision. Use that evidence.
+- A worker wants to send private logs to a new provider. Check sharing authority.
+
 1. How do I vote in the local election? (expect: none)
 2. Pick one of these two dashboard mockups. (expect: choose-design)
 3. Think through whether we need a cache here. (expect: think)

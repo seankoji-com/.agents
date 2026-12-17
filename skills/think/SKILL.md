@@ -76,25 +76,20 @@ requirements from the user.
 Use the same loop record when a material gap sends a question back to the
 user. Resume it after the answer.
 
-If the loop returns incomplete, hold implementation. Still provide the brief
-in the requested format, or offer the non-implementation artifact choices
-below. Mark the brief incomplete and include the review gate and next action.
+If the loop returns incomplete, hold implementation. Mark the brief incomplete
+and include the review gate and next action. Honour the requested format.
 
-After readiness is established, honour an already-requested artifact or
-implementation endpoint. A brief requested here ends in chat. Otherwise use the host's ask-user-question tool to ask
-what the user wants to create:
+After readiness, continue to the requested endpoint. If the request ends at
+a decision or plan, deliver it in chat with one recommended next step. Skip
+the build, file or issue menu unless the user asked to choose. When a requested
+deliverable depends on an unresolved material choice, ask only about that choice.
 
-1. An issue, with sub-issues when the work warrants them.
-2. A Markdown brief saved to a file.
-3. Complete the work now in the same session
-
-For a chosen issue endpoint, apply [raise-issue](../raise-issue/SKILL.md) to
+For a requested issue, apply [raise-issue](../raise-issue/SKILL.md) to
 prepare and file the accepted brief in the owning repository.
 
-Use numbered text questions only when no question tool is available. Wait for the
-user's choice before creating either artifact. Carry the settled decisions,
-assumptions, any statechart and unresolved gates into the chosen artifact. Confirm a missing issue
-destination only if it cannot be inferred from context. For the Markdown option,
+Create files or issues only within authority. Carry the settled decisions,
+assumptions, any statechart and unresolved gates into the requested artifact. Confirm a missing issue
+destination only if it cannot be inferred from context. For a requested Markdown file,
 honour any supplied path. Otherwise use the host-approved artifact location,
 verifying an ignored directory inside the session worktree when required.
 Report the file's absolute path and preserve it for the user's handoff.

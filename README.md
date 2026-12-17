@@ -356,6 +356,15 @@ a job, especially one that can publish or merge changes.
 
 - **Decisions.** The agent asks about missing choices that could materially
   change the next step. Settled choices stay settled unless new evidence affects them.
+  Workers send blockers to the coordinator, who groups owner-only checks and
+  verifies the result after you hand back control. A plan ends in chat unless
+  you request another outcome. Optional follow-ups come with recommendations.
+  Use [project settings](skills/ship/references/project-settings.md) to record
+  which private materials each reviewer may receive.
+  In T3, the coordinator resolves reversible choices directly. If evidence
+  leaves several permitted engineering options, the standing Decisions rule
+  allows one [routine vote](skills/vote/references/routine.md). Host approvals
+  and choices reserved for you stay outside the vote.
 - **Authority.** `ship` and `babysitter` include scoped commits, pushes, and
   merges through repository protections. Explicit limits in your request still apply.
   `ship` also permits rebasing its own PR branch with `--force-with-lease`, filing
@@ -535,8 +544,8 @@ through T3's forge, dispatches one implementer per ready issue into its own
 worktree and a read-only reviewer at the committed head, adopts unowned open
 PRs, runs automated CI and conflict repairs with fresh re-review, and sends
 merge turns back to your thread. Decisions follow your standing Decisions rule:
-the coordinator settles routine choices itself, with a second opinion or a
-routine vote when in doubt. For each such question the workflow asks the
+the coordinator settles routine choices. Backlog runs require a second opinion on
+unresolved choices and a vote on disagreement. The workflow asks the
 coordinator to start the panel, then waits up to 12 minutes for the result;
 without one, the coordinator's recommendation stands. The coordinator checks
 authority for each live action outside the workflow. Material preferences,
@@ -797,7 +806,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 83437c67cd004df1759b047fe28dd258fc638acf6c694f5aa576d5d6566a477d -->
+<!-- skills-review: 4dc284bf2e74bc5f0951f65511a81514700cd5682d591de0e7eecd8fe44c70d0 -->
 
 ### Owner maintenance
 

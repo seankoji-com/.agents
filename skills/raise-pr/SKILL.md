@@ -111,6 +111,11 @@ A human review may satisfy repository approval rules; it does not replace this
 skill's required model review. Agent review cannot replace a
 required human approval, and no review replaces required CI.
 
+Group ready repairs for the same branch into one verified push when the
+workflow permits. Check the remote head and existing PR before retrying an
+uncertain result. Preserve required checkpoints and every hook confirmation.
+Never reuse a previous approval as permission for another push.
+
 Before pushing material changes with review pending, check existing auto-merge
 and merge-queue enrollment. Within authorization, hold automatic merging before
 the push so stale approvals cannot merge unreviewed repairs. If the hold cannot

@@ -25,6 +25,8 @@ the host exposes one; the lead's own list stays separate.
    request and authority, scope and exclusions, settled product/design decisions,
    acceptance criteria, verification, repository identity, exact source HEAD and
    the main thread's model identity/lineage.
+   Require workers to settle reversible choices, return blockers to the coordinator
+   and continue independent work. Only the coordinator asks the owner.
    Include the paths to this skill, review-loop and [review](../review/SKILL.md).
    Apply the [issue status](../ship/references/issue-status.md) start transition
    before dispatch.

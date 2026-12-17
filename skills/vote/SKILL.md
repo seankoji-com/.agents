@@ -18,8 +18,10 @@ packet, the invoker seat and what to do with the result.
 The panel is Astra 6.3 (low effort), Opus 5.5 (medium) and Neon 4 (high),
 fixed in the workflow.
 
-Use a **ladder vote** only under an authorised T3 decision workflow.
+Use a **ladder vote** only under the standing T3 Decisions rule or an authorised T3 workflow.
 Use the fixed panel without a substitute. Paid routes need explicit authority.
+For agent-initiated choices, apply [routine routing](references/routine.md)
+before starting a panel. Never vote on a permission request.
 
 ## Requires T3 Workflows
 
@@ -36,7 +38,7 @@ Before anything else, confirm all three:
   Workflows" section has the manual steps.
 
 If any is still missing, report `vote needs T3 Workflows: <what is missing>` and
-stop. Decide routine cases and log them. For risky actions, check existing
+stop. Use a safe in-scope routine default or hold the step. Log the result. For risky actions, check existing
 authority and proceed if covered. Never dispatch voters yourself, simulate a vote, read hook
 tokens or run the `t3 workflow` CLI.
 
@@ -51,7 +53,8 @@ tokens or run the `t3 workflow` CLI.
 If the decision or, for a closed vote, the options are missing, ask for them and
 stop. Do not invent options. For a ladder vote, the coordinator writes the
 question and a closed option set itself: `Do <one concrete act>` and
-`Hold: do nothing now and ask the owner`, plus any other real option.
+`Hold: do nothing on this step`, plus any other real option. Preserve caller
+labels in record-only workflows.
 
 ## Steps
 
@@ -132,8 +135,8 @@ question and a closed option set itself: `Do <one concrete act>` and
    one case:
    - A risky vote gives advice only. `riskyQualified` describes the panel,
      never permission. Check authority independently.
-   - `routine` ladder vote: follow a majority; without one, decide. List
-     either under **Decisions made for you**.
+   - `routine` ladder vote: follow a valid majority. Without one, use a safe
+     in-scope default or hold the step. Report under **Decisions made for you**.
    - Any other vote: on a 2/3 majority the result is binding. On `No majority`,
      complete split or incomplete, return the neutral result and stop.
 

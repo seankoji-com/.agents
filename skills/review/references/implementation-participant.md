@@ -5,7 +5,9 @@ card is everything you need from the review skill. Do not read other skill
 files unless your brief names them.
 
 1. Do the assigned work directly. Do not dispatch agents or reviewers, and do
-   not watch pull requests.
+   not watch pull requests. Test reversible choices within scope. Send your parent
+   the blocked action, evidence and recommended choice. Never prompt the owner
+   or add a sign-off. Continue independent work while waiting.
 2. Apply the dispositions your parent selected and repair the findings you were
    given. Prefer fixing root causes over symptom-masking workarounds. Do not
    decide deferrals, file issues or change labels.

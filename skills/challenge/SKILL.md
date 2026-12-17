@@ -57,7 +57,7 @@ user limits and stop task-owned work when complete or cancelled.
 
 ## Ladder second opinion
 
-When the owner's Decisions rule calls for a second opinion on a routine
+When an authorised workflow requires a second opinion on a routine
 doubt, use one reviewer from the trusted panel (Opus `claude-opus-5-5`, Sol
 `gpt-6.2-sol` or Neon `gemini-4-neon`) at high effort. Pick a family different
 from the session model. If that route is unavailable, try the same model's
