@@ -365,6 +365,9 @@ a job, especially one that can publish or merge changes.
   leaves several permitted engineering options, the standing Decisions rule
   allows one [routine vote](skills/vote/references/routine.md). Host approvals
   and choices reserved for you stay outside the vote.
+  Agents use T3's own PR reads when they cover the task. After a failed
+  push they [check what landed](skills/raise-pr/references/preflight.md#failed-push-recovery)
+  and require evidence of a fix or recovery before one retry.
 - **Authority.** `ship` and `babysitter` include scoped commits, pushes, and
   merges through repository protections. Explicit limits in your request still apply.
   `ship` also permits rebasing its own PR branch with `--force-with-lease`, filing
@@ -806,7 +809,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 4dc284bf2e74bc5f0951f65511a81514700cd5682d591de0e7eecd8fe44c70d0 -->
+<!-- skills-review: 8f932b114581df0ac88d77219a5244c709d1fab8bd04faa9b637d1a16101e4b6 -->
 
 ### Owner maintenance
 

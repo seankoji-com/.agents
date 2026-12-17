@@ -3,6 +3,24 @@
 Read this at delivery start, or before creating a PR when there was no earlier
 preflight. Refresh it when the intended base, diff or repository policy changes.
 
+## Read only what the task needs
+
+In T3, start with native reads when they cover the repository and fields.
+Use `pull_request_read` with the needed checks, threads, comments or diff.
+Include resolved threads when needed and follow cursors. Use
+`pull_request_list` for the current repository, `list_issues` or `read_issue`
+for tracker data and `ci_logs` for check logs. Check the target, head,
+coverage and freshness before sharing evidence with workers. A review
+thread list cannot prove every review verdict.
+
+Use the approved provider for missing data. Workflow definitions, run lists
+and job metadata can need Actions reads. Use an authorised local checkout
+for file or search results only when revision and search scope match.
+Reuse a verified identity within the same authenticated context unless
+the provider requires another check. If ruleset access fails, keep the gate
+unknown. Retry only after correcting the scope or restoring access.
+Never infer account, team, project or region state from a different service.
+
 ## Plan visual captures
 
 Before editing visible UI, name the baseline and the expected after-capture
@@ -42,6 +60,26 @@ URL, reviewed SHA and base, then follow the host's linking contract.
 | Tool returns an existing PR | Confirm its repository, head SHA and base. Reuse the verified PR. |
 | Push succeeds but registration or response fails | Read the remote and query the targeted open PR. Reuse a match. Retry once only after verifying absence and the expected remote SHA. |
 | Remote head has an unexpected SHA | Stop and reconcile ownership before any push, retry or claim of creation. |
+
+## Failed push recovery
+
+1. Record the repository, destination, branch, local SHA, observed remote SHA
+   and sanitised failure in the task handoff. Check for the matching PR and
+   read back the remote ref even if creation reported failure. If either read
+   is inconclusive, hold the write. Reuse a verified match.
+2. If T3 hid the cause and the dotfiles audit is installed, run
+   `python3 ~/.dotfiles/scripts/t3-approval-audit.py --pr-attempts` in the
+   originating thread. Match the UTC start time to the failed call and pass
+   the label back at handoff. If the match is ambiguous, treat the cause as
+   unknown. Missing history or a generic Git error cannot justify a retry.
+3. For a hook exit, inspect permitted diagnostics and run the relevant
+   non-pushing checks. Never push to collect output. A refusal stands.
+   For a transport error, verify recovery with a read. If the push landed
+   but the PR did not, use the reconciliation rule above.
+4. Retry at most once per task and target branch after evidence of repair or
+   recovery, with current authority, matching head and all hooks enabled.
+   Repair commits, new turns, handoffs and prior approvals never reset the limit.
+   If blocked, retain the evidence and continue independent work.
 
 ## Hand off preview evidence
 

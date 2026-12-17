@@ -112,8 +112,9 @@ skill's required model review. Agent review cannot replace a
 required human approval, and no review replaces required CI.
 
 Group ready repairs for the same branch into one verified push when the
-workflow permits. Check the remote head and existing PR before retrying an
-uncertain result. Preserve required checkpoints and every hook confirmation.
+workflow permits. After any failed push or creation attempt, apply
+[failed push recovery](references/preflight.md#failed-push-recovery)
+before retrying, including after a handoff. Preserve required checkpoints and every hook confirmation.
 Never reuse a previous approval as permission for another push.
 
 Before pushing material changes with review pending, check existing auto-merge
