@@ -788,7 +788,7 @@ class Library(unittest.TestCase):
             self.fixture(root)
             shutil.copy2(ROOT / '.gitignore', root / '.gitignore')
             before = (root / 'README.md').read_bytes()
-            for name in ('bro', 'unslop', 'ketchup', 'writing-for-agents',
+            for name in ('bro', 'unslop', 'ketchup', 'catch-up', 'writing-for-agents',
                          'hindsight-coding-agent'):
                 folder = root / 'skills' / name
                 folder.mkdir()
@@ -797,6 +797,7 @@ class Library(unittest.TestCase):
                     '[upstream-only link](not-in-this-library.md)\n')
             (root / '.skill-lock.json').write_text('{"skills": {}}\n')
             for relative in ('skills/bro/SKILL.md', 'skills/unslop/SKILL.md',
+                             'skills/catch-up/SKILL.md',
                              'skills/ketchup/SKILL.md', 'skills/writing-for-agents/SKILL.md',
                              'skills/hindsight-coding-agent/SKILL.md',
                              '.skill-lock.json'):

@@ -578,19 +578,24 @@ Use the current `skills` tree for the library described here.
 
 ## Other skills I use
 
-These skills come from [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 Install them from upstream rather than from this repository:
 
 - [bro](https://github.com/cursor/plugins/blob/main/pstack/skills/bro/SKILL.md): Restate the last answer in plain language.
 - [unslop](https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md): Remove formulaic AI phrasing from writing.
-- [ketchup](https://github.com/cursor/plugins/blob/main/pstack/skills/ketchup/SKILL.md): Catch up on changes in a conversation and decisions waiting on you.
+- [catch-up](https://github.com/t3dotgg/tstack/blob/main/skills/catch-up/SKILL.md) from T-Stack checks whether an old thread still needs work and suggests the next step.
 
 ```sh
-npx skills add cursor/plugins --skill bro unslop ketchup --global
+npx skills add cursor/plugins --skill bro unslop --global
+npx skills add t3dotgg/tstack --skill catch-up --global
 ```
 
-These require explicit invocation on hosts that respect
-`disable-model-invocation`, such as `/bro`, `/unslop` or `/ketchup` where supported.
+Invoke `/bro` and `/unslop` explicitly on hosts that respect
+`disable-model-invocation`. Say "catch up" or "catch me up" to trigger `catch-up`.
+It checks live GitHub and the latest default branch to see whether the work
+still matters. Clear evidence that the work is obsolete leads to cleanup and
+settlement. Otherwise, the thread stays open with a short summary of what
+changed, what remains and the recommended next step.
+Local approval rules still apply to closing issues or PRs, posting comments and force-pushing.
 
 For writing skills and agent instructions, install
 [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)
@@ -609,7 +614,7 @@ This library maintains its own versions of several workflow skills inspired by
 other libraries. They remain here because their instructions differ from
 upstream. Third-party installations are local state, excluded from the generated
 catalog and from Git. The owner checkout ignores the installed `bro`, `unslop`,
-`ketchup` and `writing-for-agents` folders, the Hindsight coding-agent plugin's
+`catch-up`, legacy `ketchup` and `writing-for-agents` folders, the Hindsight coding-agent plugin's
 generated `hindsight-coding-agent` folder and the Skills CLI's global lock file.
 A fresh checkout does not install these optional skills automatically.
 
@@ -964,7 +969,8 @@ skills before refreshing discovery:
 cd ~/.agents
 npx skills --version
 git pull --ff-only origin main
-npx skills add cursor/plugins --skill bro unslop ketchup --global --agent codex --yes
+npx skills add cursor/plugins --skill bro unslop --global --agent codex --yes
+npx skills add t3dotgg/tstack --skill catch-up --global --agent codex --yes
 npx skills add mattpocock/skills --skill writing-for-agents --global --agent codex --yes
 python3 scripts/check_library.py
 python3 ~/.dotfiles/scripts/t3-workflow-skills.py install
