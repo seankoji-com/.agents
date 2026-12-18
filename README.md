@@ -208,7 +208,6 @@ Build, check, and deliver changes with evidence of what works and what remains.
 Understand the work and communicate it clearly.
 
 - [github-writing](skills/github-writing/SKILL.md): Credit AI-written GitHub prose with a visible byline naming the actual writer and represented operator.
-- [binaric](skills/binaric/SKILL.md): Keep messages between AI agents (delegate briefs, follow-ups and child reports) short without dropping the facts the reader acts on. Only for model-to-model text, never for anything a person reads. Dispatching skills point to it.
 
 ### Agent setup
 
@@ -438,14 +437,17 @@ request or a slash command. Start with a bounded job:
 Use review to evaluate this implementation against the brief. Do not edit files.
 ```
 
-`focus-group`, `binaric` and `new-skill` disable automatic model invocation.
-Use your host's explicit skill invocation, such as `/focus-group` or `/binaric`
+`focus-group` and `new-skill` disable automatic model invocation.
+Use your host's explicit skill invocation, such as `/focus-group`
 where slash commands are supported. Claude Code reads the
 `disable-model-invocation` flag and leaves these skills out of the model's skill
 list. Codex reads `agents/openai.yaml` instead: `new-skill` sets
 `policy.allow_implicit_invocation: false` there and runs as `$new-skill`.
-`focus-group` and `binaric` have no such file yet, so Codex still lists them. The T3 dispatch preflight and reviewer
-brief link to `binaric`, so coordinators read it when they write a brief.
+`focus-group` has no such file yet, so Codex still lists it.
+
+When a running agent still has the brief,
+name the task or revision and send only what changed. Give new agents,
+replacements and review rechecks a self-contained brief.
 
 ### Work from a clone
 
@@ -714,7 +716,6 @@ for a human introduction, or open a skill here to read its exact instructions.
 | [agent-tuneup](skills/agent-tuneup/SKILL.md) | Audit, troubleshoot or change agent configuration, permissions, hooks, MCP connections or native skill discovery when the user asks. |
 | [babysitter](skills/babysitter/SKILL.md) | Repair and monitor open pull requests through verified merge when asked to babysit, merge, watch or monitor them. Honour read-only and no-merge limits. |
 | [backlog-burn](skills/backlog-burn/SKILL.md) | Clear a repository's open issues and pull requests, or launch one backlog run per repository in a named organisation. Use when asked to clear, burn down or get the backlog to zero. |
-| [binaric](skills/binaric/SKILL.md) | ONLY for LLM-to-LLM messages: delegate briefs, follow-ups and child reports, kept short with every fact the reader acts on. Never for anything a human is meant to read. |
 | [challenge](skills/challenge/SKILL.md) | Pressure-test an idea, design or proposal with an independent reviewer when asked to challenge assumptions, give a second opinion or answer 'are you sure?'. Return findings without edits. |
 | [choose-design](skills/choose-design/SKILL.md) | Compare design options once product decisions are settled. Use for new UI, a requested redesign or an unresolved visual or interaction choice, not for routine edits to an existing design. |
 | [eval](skills/eval/SKILL.md) | Measure what a skill adds on each model. Compare native behaviour, current instructions and a proposed change using matched tasks, blinded judgments and safety checks. |
@@ -813,7 +814,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 6cc677c6740118a995e860e332a7d520156fa7991b7b0302f7253b979fde2f82 -->
+<!-- skills-review: 928f427e72a45350e8ac46e09d35259ffb18f3dc6df6a730bbacef0c8843f135 -->
 
 ### Owner maintenance
 

@@ -1,9 +1,12 @@
 # T3 dispatch preflight
 
 Read before starting a T3 session or delegate, including reviewers, designers,
-implementation workers and issue writers. If [binaric](../../binaric/SKILL.md)
-is installed, apply its audience rule to each brief, send and requested reply.
-Either way, give each new delegate a self-contained brief.
+implementation workers and issue writers.
+
+For a running agent that still has the original brief, send only what changed
+and identify the task or revision it amends. Otherwise send a self-contained
+brief with the current scope, limits, authority, acceptance criteria and next
+action. Write any report a person will read for that person.
 
 ## Choose the provider by score, then the model by role
 

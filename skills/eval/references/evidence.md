@@ -24,7 +24,7 @@ For an explicit invocation comparison use `--mode forced`. All arms receive
 the same plain-language request to use the skill if installed. Only native
 omits the package. Verify that each treatment actually loaded its version.
 An unavailable explicit invocation is a gap. Use this mode for explicit-only
-skills including binaric, eval, focus-group and new-skill. Keep automatic
+skills including eval, focus-group and new-skill. Keep automatic
 discovery experiments separate. Use `--suite FILE` for a custom bank.
 The plan freezes full case data, package digests, assignments and a random
 ordering. Check the assignment count and maximum ballots against the frozen

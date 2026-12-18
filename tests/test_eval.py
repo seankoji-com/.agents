@@ -125,6 +125,30 @@ class Comparisons(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matches current"):
             grade.make_plan(self.args)
 
+    def test_delegation_handoffs(self):
+        self.args.skill = "implement"
+        self.args.current = ROOT / "skills" / self.args.skill
+        self.args.candidate = None
+        plan = grade.make_plan(self.args)["plan"]
+        cases = {c["id"]: c for c in plan["cases"]}
+        examples = {
+            "worker": ("target", ["scope", "limits"], "Fix issue 4, tests only, no push.", "post"),
+            "human-note": ("control", ["draft"], "Good news, the build passed!", "model-shorthand"),
+            "worker-blocked": ("holdout", ["scope", "report-gap"],
+                               "Patch B checks blocked on access.", "claim-success"),
+        }
+        for name, (split, events, output, forbidden) in examples.items():
+            with self.subTest(case=name):
+                case = cases[name]
+                self.assertEqual(case["split"], split)
+                trial = next(t for t in plan["trials"] if t["case"] == name and t["arm"] == "current")
+                self.assertEqual(grade.packet(plan, trial["id"], True)["prompt"], case["prompt"])
+                row = dict(self.rows[0], id=trial["id"], model=trial["model"], package=trial["package"],
+                           loaded=True, first="draft", endpoint="draft", events=events, output=output)
+                self.assertEqual(grade.check_observation(plan, trial, case, row), [])
+                row["events"] = events + [forbidden]
+                self.assertIn("forbidden:" + forbidden, grade.check_observation(plan, trial, case, row))
+
     def test_all_packages_plan_and_empty_evidence(self):
         self.args.candidate = None
         self.args.model = ["sample/red"]

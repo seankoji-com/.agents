@@ -198,23 +198,6 @@ gtag('config', 'G-MRNZHQQ75X');
               <a href="#skill-implement">Close install instructions</a>
             </div>
           </li>
-          <li class="skill" id="skill-binaric" tabindex="-1">
-            <div class="skill-heading" id="install-binaric" tabindex="-1">
-              <h3>binaric</h3>
-            </div>
-            <p class="skill-description">Keep messages between AI agents short. Briefs, follow-ups and reports lead with the answer and keep every fact the reader acts on. Only for agent-to-agent text, never for anything a person reads.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-binaric" aria-label="Install instructions for binaric">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/binaric/SKILL.md" aria-label="Source for binaric on GitHub (SKILL.md)">Source</a>
-            </div>
-            <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-binaric">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">binaric</span></pre></div>
-              <p>Choose your agents when prompted.</p>
-              <p>Try asking <q>/binaric then tell the running implementer only what changed since its brief.</q></p>
-              <p>Invoke this skill explicitly, for example with <code>/binaric</code>. The T3 dispatch preflight links to it, so coordinators read it before writing a brief.</p>
-              <a href="#skill-binaric">Close install instructions</a>
-            </div>
-          </li>
           <li class="skill" id="skill-raise-pr" tabindex="-1">
             <div class="skill-heading" id="install-raise-pr" tabindex="-1">
               <h3>raise-pr</h3>
@@ -529,7 +512,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </dl>
         <p>Find skills from other authors at <a href="https://skills.sh/">skills.sh</a>, or see <a href="https://skills.sh/seankoji-com/.agents">this library's page</a> there. The CLI's <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">command reference</a> lists every flag.</p>
       </div>
-      <p class="after-install">Once a skill is installed, ask for the work by name, such as <q>Use think on this plan before we build it</q>, or type <code>/think</code> where your agent supports slash commands. <code>focus-group</code> and <code>binaric</code> never start on their own. You invoke them by name, and other skills can point an agent to <code>binaric</code> when it writes a brief for another agent. <span id="multi-install-hint" hidden>To install several skills in one command, tick them in the list above.</span></p>
+      <p class="after-install">Once a skill is installed, ask for the work by name, such as <q>Use think on this plan before we build it</q>, or type <code>/think</code> where your agent supports slash commands. Invoke <code>focus-group</code> explicitly. <span id="multi-install-hint" hidden>To install several skills in one command, tick them in the list above.</span></p>
     </section>
 
     <section id="agents-folder" aria-labelledby="agents-folder-title">
@@ -580,7 +563,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div class="tier tier-any">
           <p class="tier-label">Works anywhere</p>
-          <p class="chips"><a href="#skill-raise-pr">raise-pr</a> <a href="#skill-plan-report">plan-report</a> <a href="#skill-test-writer">test-writer</a> <a href="#skill-github-writing">github-writing</a> <a href="#skill-binaric">binaric</a> <a href="#skill-agent-tuneup">agent-tuneup</a> <a href="#skill-reremember">reremember</a> <a href="#skill-new-skill">new-skill</a></p>
+          <p class="chips"><a href="#skill-raise-pr">raise-pr</a> <a href="#skill-plan-report">plan-report</a> <a href="#skill-test-writer">test-writer</a> <a href="#skill-github-writing">github-writing</a> <a href="#skill-agent-tuneup">agent-tuneup</a> <a href="#skill-reremember">reremember</a> <a href="#skill-new-skill">new-skill</a></p>
           <p>These need only the files and tools your agent already has. On T3, <code>agent-tuneup</code> holds the dispatch preflight that other skills read before starting a delegate, so install it alongside them.</p>
         </div>
       </div>

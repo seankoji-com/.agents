@@ -3,8 +3,9 @@
 Use this before dispatching a reviewer. Include these constraints in its brief,
 alongside scope, acceptance criteria, expected reviewer model/effort and verified
 author identities. Include any explicit user reassignment of reviewer settings.
-If [binaric](../../binaric/SKILL.md) is installed, apply its audience rule to
-the brief and the requested report. A recheck brief stays self-contained.
+For a follow-up to a running reviewer who still has the brief, identify the
+task or revision and send only what changed. Give every new reviewer and
+every recheck a self-contained brief, including limits and authority.
 
 ## Freeze the source
 
