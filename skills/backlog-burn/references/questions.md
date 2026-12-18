@@ -1,85 +1,14 @@
 # Question playbook
 
-The point of asking is to remove the decision that blocks the next action. A
-question that does not change what happens next is noise.
-
 ## Decision ladder
 
-Read this before triage, a decide turn, a ladder turn or a live action. In
-T3 Code the owner's standing Decisions rule says who settles each decision.
-Classify it first:
-
-| Class | Backlog examples | Who settles it |
-|---|---|---|
-| Spending | Raising a budget, spend or usage cap. | Owner question: omit `ladder`. |
-| Owner-only | Access, a credential or an outside party only the owner can supply. A repository rule that names the owner, such as careynas.net's protected issues, wiki edits and undocumented topology. `reviewOverlapApproval`. Authority the request did not grant. | Owner question: omit `ladder`. The ladder never widens authority or overrides a repository or host rule. |
-| Risky workflow step | Closing a protected issue. Accepting a material risk. Closing a draft or a PR whose changes exist nowhere else. | Owner question: omit `ladder`. |
-| Risky live action | Each manual deployment, live-host, secret or destructive-data action. | Not a workflow item: see [a live-write approval](#a-live-write-approval). |
-| Product or taste | A material priority or preference that evidence cannot settle, or a proposed change to support commitments. | Owner question unless already decided. Omit `ladder`. |
-| Routine | Reversible behaviour changes within the brief, compatibility decisions and dependency upgrades that preserve support commitments, or an epic split preserving scope. | Use precedent, tests or a reversible default. Reserve `ladder: "routine"` for unresolved engineering trade-offs. |
-
-### In triage
-
-1. **Routine with a sound default:** classify the item directly (`dispatch`,
-   `close` or `adopt`) and add `{ ref, choice, reason }` to `decisionsMade`.
-   Ask no question.
-2. **Routine, in doubt:** return the question with `ladder: "routine"` and
-   `recommendedChoice` naming your choice.
-3. **Material preferences, spending, risky workflow steps, owner-only blockers and repository
-   rules:** return an owner question without `ladder`.
-4. Start no panel in triage. The workflow sends a ladder turn for each
-   routine question when it reaches it, including one held back by the
-   ten-question cap. A triage-only run starts no panel: routine questions go
-   to the owner as proposals.
-
-### In a ladder turn
-
-The turn names the question ID, choices, recommendation, any proposed
-guidance, answer scope, the two tags and the exact `t3 workflow store set`
-commands.
-
-1. **Now:** start
-   [challenge's ladder second opinion](../../challenge/SKILL.md#ladder-second-opinion)
-   on the recommendation and its guidance. Begin its brief with the
-   `[backlog-burn <run> <question> challenge]` tag. Return `started: true`
-   with the challenge thread ID, or `started: false` when it cannot start,
-   and end the turn.
-2. **Challenge result:** if it agrees, run the agreeing record command, which
-   already carries the guidance. If it disagrees, start a `routine` ladder
-   [vote](../../vote/SKILL.md) on the question's choices with the
-   `deadlineMinutes` the turn gives. Begin its question with the
-   `[backlog-burn <run> <question> record-only]` tag and put the vote record
-   command in its context; the vote result repeats the question.
-3. **Vote result (record-only):** act only by recording the majority, or the
-   recommendation when there is none, with source `vote:<run-id>` and
-   `reason` when the choice needs guidance. Never close, merge, deploy or
-   message from it: the workflow acts after it reads the record. This
-   replaces vote's "Act or return" step for tagged votes.
-
-The workflow waits up to 12 minutes after a started panel, against an absolute
-cutoff that never passes the run deadline; with under five minutes left, or
-at a spend cap, it skips the panel. It reads the store once more before the
-default, so a record saved late in the window still counts. Without one,
-`recommendedChoice` stands. A panel source (`vote:`, `challenge:`,
-`coordinator`) never answers an owner question, and a routine question that
-replaces or re-links an owner question for the same item and action becomes an
-owner question.
-
-### In a decide turn
-
-An implementer question arrives as a decide turn. Return `decided` with the
-choice when evidence or a reversible default suffices, `routine` for an unresolved
-engineering trade-off, or `owner` for material preferences, spending, risk, an owner-only blocker or a
-repository rule. A `routine` verdict needs a listed choice, and "Proceed with
-my guidance" needs the guidance in `reason`. A failed or incomplete verdict
-asks the owner. A ladder turn follows a `routine` verdict.
-
-### In the report
-
-List every decision that did not come from an owner message under
-**Decisions made for you**: the result's `decisionsMade` and each question
-whose `source` is `coordinator`, `ladder default`, `vote:` or `challenge:`.
-Give the item, the choice and who made it.
+Use the owner's decision rules. Settle routine engineering choices from
+precedent, tests or a reversible default. Escalate unresolved trade-offs
+under those rules. Ask the owner for material preferences, missing authority,
+spending, owner-only access and decisions reserved by repository rules.
+Never vote on authority. Ask for model confirmation before dispatch even
+when recommendations are clear. Apply the following batch rules to item
+decisions after model confirmation.
 
 ## Batch protocol
 
@@ -114,57 +43,6 @@ Recommended question shape:
 > deployed. Cost: the old path stays until the next major.
 > Options: two releases (recommended), drop immediately, defer.
 
-## What to ask
-
-### Answers received in chat
-
-When the owner answers in the coordinator thread, relay the answer in that turn.
-Use the workflow run, question ID, wait name and item/action scope from the
-host or triage receipt. Read the owner-authored message. A recommendation,
-assistant recap or issue comment is not approval.
-
-For an open wait with a matching choice, use the host workflow signal. The
-T3 CLI calls the workflow MCP tool when it is hidden from the thread:
-
-```sh
-t3 workflow signal '{"choice":"Approve the scoped edit"}' \
-  --run <run-id> --wait <exact-wait-name> --id <stable-answer-id>
-```
-
-For backlog-burn version 10 or later, record an exact choice that arrived
-after timeout:
-
-```sh
-t3 workflow store set 'backlog-burn/<run-id>/answers/<question-id>' \
-  '{"choice":"Approve the scoped edit","items":["issue:#123 dispatch"],"source":"<owner-message-id>"}'
-```
-
-Copy the question card's **Answer scope** entries exactly. Issues use
-`issue:#123 dispatch` and PRs use `pullRequest:123 adopt`, even when triage
-called the PR action dispatch. The workflow derives approval from the
-question's proceed choices. Include the owner's guidance in `reason` when
-the choice requires it. If the owner chose a different approach, replace the
-question with options that reflect the decision and relay the authorized choice
-when the replacement opens. A different item or action needs its own authority.
-
-If a recorded answer has an open wait, withdraw it after saving the answer so
-the workflow reads the record immediately:
-
-```sh
-t3 workflow withdraw --run <run-id> --wait <exact-wait-name>
-```
-
-Verify the signal or recorded decision. An expired answer is reconciled on the
-next pass while the run is active. Carry it into the next run if this run ended.
-Report the handoff if the host rejects it.
-
-### A decision that makes an issue dev-ready
-
-This is routine: settle it under the [decision ladder](#decision-ladder). When
-it needs a ladder question, name the missing choice, the two or three viable
-answers, the evidence, and what each answer unblocks. Offer "defer" when the
-work may not be wanted now.
-
 ### Protected closure or material risk decision
 
 Ordinary evidence-supported obsolete, already-done and low-value closures need
@@ -182,9 +60,7 @@ proposed closure as already done.
 
 ### A live-write approval
 
-A live action is not a workflow item: the workflow can only close, dispatch
-or adopt. The coordinator settles it in its own turn, one action at a time,
-after the repo-side work merges or in a merge turn. Check the request and
+Check the request and
 standing instructions for the exact action. Proceed if covered. Otherwise ask
 only when necessary for the requested outcome. Include in the proposal:
 
@@ -229,39 +105,3 @@ Missing live access, an unavailable approval path, an outside party or an
 unanswered external dependency is a blocker, not a hold. Ask the owner how to
 proceed. A `blocked-external` issue stays open and is reported until the owner
 decides. Only the owner's answer can end the loop.
-
-## Stop condition
-
-Stop asking once the issue closes under the rubric or the owner declares a hold. Every
-blocker the agent cannot resolve becomes a question first. Continue independent
-work; do not turn the round into a status request.
-
-An unanswered question pauses only its dependent work. Continue discovery,
-dispatch and delivery for independent issues where the host permits. Before a
-voluntary yield, apply backlog-burn's queue audit. A watch tool that says "end
-your turn" is called last, after the audit, not first. If a tool forces an
-earlier yield, preserve the discovery cursor, ready queue and task/watch
-receipts for the next wake rather than claiming background progress.
-
-Report "awaiting owner" only when all remaining issues and PRs are explicitly
-held, in flight elsewhere or await actually submitted questions, with at least
-one unanswered. Keep questions
-and continuation active; without a question tool, ask the same batch explicitly
-as plain text. Unexamined work, approved-but-undispatched work, investigations,
-live steps without exact approval questions and owned PRs with actionable gates
-cannot justify this pause. An owned PR whose only remaining action depends on a
-submitted unanswered question may pause with its watch and ownership retained. Work with a verified live owner elsewhere needs no ownership question:
-record its owner link and next trigger without claiming to own or monitor it.
-Silence is not approval, and a status report is not completion.
-
-## Anti-patterns
-
-- Asking the owner a routine decision the ladder settles.
-- Asking one question per turn when ten independent decisions are ready.
-- Asking the owner to choose something the code already settles.
-- Asking for confirmation of an ordinary closure already authorized by the rubric.
-- Presenting a recommendation without the tradeoff.
-- Treating silence as approval.
-- Calling an agent blocker an owner hold.
-- Asking for a blanket "yes to all live changes" instead of per-action approval.
-- Stopping a whole backlog because one issue needs an answer or one PR is watched.

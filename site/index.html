@@ -239,7 +239,7 @@ gtag('config', 'G-MRNZHQQ75X');
               <h3>backlog-burn</h3>
               <span class="tag">Requires T3 Code</span>
             </div>
-            <p class="skill-description">Clear a repository’s issues and pull requests. The main thread triages issues and directs repairs. Local Qwen4 codes and opens PRs with gated auto-merge. Name an organisation to run it per repository.</p>
+            <p class="skill-description">Clear issues and pull requests with native T3 delegates. Choose the implementer and reviewer models in your thread. Qwen4 uses up to three concurrent streams.</p>
             <div class="skill-actions">
               <a class="install-action" href="#install-backlog-burn" aria-label="Install instructions for backlog-burn">Install</a>
               <a class="demo-action" data-kind="flow" href="workflows.html#backlog" data-lightbox="lb-backlog-burn" aria-label="Workflow diagram for backlog-burn" aria-haspopup="dialog">Diagram</a>
@@ -250,7 +250,7 @@ gtag('config', 'G-MRNZHQQ75X');
               <p>Choose your agents when prompted.</p>
               <p>Try asking <q>Clear the backlog and the open PRs. Ask me what you need to unblock, then implement and merge the ready work.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-ship">ship</a>, <a href="#skill-plan-report">plan-report</a>, <a href="#skill-babysitter">babysitter</a>, and <a href="#skill-implement">implement</a>.</p>
-              <p class="t3-preflight">Before the first run, turn on Workflows in T3, install <code>workflows/backlog-burn.ts</code> into <code>~/.t3/workflows</code>, and make sure <code>~/.config/t3-workflows/backlog-burn.curl</code> holds the hook URL. Host delivery writes that file; from a clone, the <a href="https://github.com/seankoji-com/.agents#use-backlog-burn-on-t3-workflows">README</a> has the steps. Without them, <code>backlog-burn</code> reports what is missing and stops.</p>
+              <p class="t3-preflight">Use T3 with native delegation and access to the target projects. See the <a href="https://github.com/seankoji-com/.agents#use-backlog-burn-with-native-t3-delegates">README</a> for model selection.</p>
               <a href="#skill-backlog-burn">Close install instructions</a>
             </div>
           </li>
@@ -548,7 +548,7 @@ gtag('config', 'G-MRNZHQQ75X');
         <div class="tier tier-needs">
           <p class="tier-label">Needs T3 Code</p>
           <p class="chips"><a href="#skill-implement">implement</a> <a href="#skill-backlog-burn">backlog-burn</a> <a href="#skill-raise-issue">raise-issue</a> <a href="#skill-ocr">ocr</a> <a href="#skill-vote">vote</a> <a href="#skill-review-loop">review-loop</a> <a href="#skill-hillclimb">hillclimb</a></p>
-          <p>These hand work to T3 delegates that run in their own threads or worktrees, so your conversation stays free. <code>raise-issue</code> can still file inline if you ask for that explicitly. <code>vote</code> runs as a T3 workflow: it starts one voter per model family, or counts the invoker's existing recommendation, checks each ballot and each voter's recorded model, and returns the 2/3 choice or the split. <code>backlog-burn</code> also runs as a T3 workflow: code keeps the item ledger, the 20 slots, implement and review dispatch, forge reads and PR waits, while your thread triages and merges. <code>review-loop</code> and <code>hillclimb</code> use normal T3 threads for their judges and render the score chart inline. <code>vote</code> and <code>backlog-burn</code> need Workflows turned on; the rest need T3 threads.</p>
+          <p>These hand work to T3 delegates that run in their own threads or worktrees, so your conversation stays free. <code>raise-issue</code> can still file inline if you ask for that explicitly. <code>vote</code> runs as a T3 workflow: it starts one voter per model family, or counts the invoker's existing recommendation, checks each ballot and each voter's recorded model, and returns the 2/3 choice or the split. <code>backlog-burn</code> uses direct delegates for fixes and reviews. <code>review-loop</code> and <code>hillclimb</code> use normal T3 threads for their judges and render the score chart inline. Only <code>vote</code> needs Workflows turned on.</p>
         </div>
         <div class="tier tier-better">
           <p class="tier-label">Better in T3 Code</p>
@@ -804,13 +804,13 @@ gtag('config', 'G-MRNZHQQ75X');
     </header>
     <figure class="diagram" style="--n:4">
       <ol class="flow">
-        <li><strong>List and triage</strong><p>Forge lists open work. Classify every item; close obsolete, completed or superseded items with evidence.</p></li>
-        <li><span class="who">workflow</span><strong>Dispatch ready work</strong><p>One implementer per issue in its own worktree, then a read-only reviewer at the committed head.</p></li>
-        <li><strong>Keep slots full</strong><p>Up to 20 delegates refill as work finishes. Fixed-choice questions go to the owner while other work continues.</p></li>
-        <li><strong>Merge and verify zero</strong><p>The thread merges through babysitter or watches a pending review; the workflow waits for merged, then checks zero.</p></li>
+        <li><strong>List and triage</strong><p>Check ownership and evidence for each issue and PR.</p></li>
+        <li><strong>Confirm models</strong><p>Choose an implementer and an independent reviewer in your thread.</p></li>
+        <li><strong>Assign fixes</strong><p>Each fix gets its own worktree. Qwen4 shares three streams across repositories.</p></li>
+        <li><strong>Review and merge</strong><p>Review each commit, merge green PRs and verify both open counts.</p></li>
       </ol>
-      <div class="flow-loop" style="--from:2;--to:3"><span>The workflow refills slots as each issue finishes</span></div>
-      <p class="flow-band">An organisation gets one run per repository with open work. Without the workflow, an authorised single-repository request can still get a read-only inventory.</p>
+      <div class="flow-loop" style="--from:3;--to:4"><span>Refill slots as tasks finish</span></div>
+      <p class="flow-band">One coordinator handles questions and PR watches across the organisation.</p>
     </figure>
     <p class="lb-links"><a href="workflows.html#backlog">Read the full workflow</a> · <a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">Read backlog-burn's SKILL.md</a></p>
   </div>

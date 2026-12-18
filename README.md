@@ -71,12 +71,9 @@ one app. They use what T3 provides:
   stay in the parent. Standard review gets two rounds by default. Hillclimb
   continues until it passes or scores below its high twice in a row.
   Both save a cumulative JSON ledger and an HTML score graph.
-- **Backlog burn on T3 Workflows.** `backlog-burn` posts a packet to the
-  `workflows/backlog-burn.ts` T3 workflow. Its code keeps the item ledger, the
-  20 delegate slots, the implement and review dispatch, the forge reads, the PR
-  waits and the owner asks. The main thread keeps triage, merge decisions and
-  the report. Without T3 Workflows it reports the blocker and can still
-  inventory one repository read-only when authorised.
+- **Backlog burn with T3 delegates.** Confirm the implementer and independent
+  reviewer models in your thread. The coordinator keeps the ledger, assigns
+  work and merges eligible PRs. Qwen4 shares three streams across the run.
 - **Separate workspaces.** `implement` runs coding in its own T3 worktree, so the
   main conversation stays free for decisions and reviews.
 - **Background tasks.** `raise-issue` files issues in a background T3 task while
@@ -100,7 +97,7 @@ Most skills still work in Claude Code, Codex or another host that supports
 skills, using what that host offers instead. Outside T3, `babysitter` waits with
 its bundled `scripts/pr-wait` helper, and `ship` posts status lists in the
 conversation. `implement` and asynchronous `raise-issue` need T3;
-`review-loop` and `hillclimb` need T3 threads; `vote` and `backlog-burn` need T3
+`review-loop`, `hillclimb` and `backlog-burn` need T3 threads. Only `vote` needs T3
 with Workflows turned on. Cross-family code review needs a host that
 can reach a second model family; without one, the agent reports the review as
 unavailable instead of reviewing its own work. `vote` never simulates a ballot:
@@ -200,7 +197,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [raise-pr](skills/raise-pr/SKILL.md): Prepare PR descriptions and evidence that meet the repository's requirements. Creating or updating the PR needs authority from your request.
 - [babysitter](skills/babysitter/SKILL.md): Repair an existing PR, handle checks and review gates, and verify its merge when permitted. Explicit limits such as no-merge still apply.
 - [raise-issue](skills/raise-issue/SKILL.md): Prepare and file a bug, feature, or task asynchronously, preserving the evidence and returning a verified issue URL. Requires T3 delegation.
-- [backlog-burn](skills/backlog-burn/SKILL.md): Drive a repository's open issues and PRs to zero. Its T3 workflow keeps the ledger, the 20 delegate slots, implement and review dispatch, forge reads, PR waits and owner asks; the main thread keeps triage, merges and the report. Naming an organisation launches one run per repository. Requires T3 with Workflows.
+- [backlog-burn](skills/backlog-burn/SKILL.md) clears issues and PRs across a repository or organisation with native T3 delegates.
 - [settle](skills/settle/SKILL.md): Close out a finished thread. Save durable decisions, remove only what the session created, report optional ideas without a question, release closed PRs, then settle the thread in T3.
 
 ### Writing and conversation
@@ -525,48 +522,22 @@ workflow asks the invoking thread to tell you and ask for approval. Say no in
 that window and the thread stops the run; say nothing and the vote starts.
 The vote cannot extend your instructions.
 
-### Use backlog-burn on T3 Workflows
+### Use backlog-burn with native T3 delegates
 
-`backlog-burn` runs through the `workflows/backlog-burn.ts` T3 workflow. Each
-host where you run it needs:
+Start a burn in T3 with access to the target projects. No workflow hook is
+required. Confirm both models in the main thread before work starts. Choose
+a reviewer from a different family than the code authors. The coordinator
+keeps these choices through interruptions and asks before changing routes.
 
-1. Workflows turned on in T3 Code.
-2. `workflows/backlog-burn.ts` in `~/.t3/workflows`, put there by the owner's
-   [host delivery](#t3-workflow-delivery) or copied from a clone.
-3. The hook URL saved in `~/.config/t3-workflows/backlog-burn.curl`. Host
-   delivery and the `hooks` command in the vote section write it. From a clone
-   without the installer, use the vote section's manual steps with the URL for
-   "backlog-burn  start" and `backlog-burn.curl` as the file name.
+With Qwen4, the coordinator reserves at most three concurrent streams across
+all repositories, including retries and other tasks using the same local
+service. Additional work stays in the ledger until a slot frees up. Remote
+reviews and passive PR watches consume no local streams. Lower limits win.
+The coordinator must verify a shared service cap or exclusive control of
+dispatch before using Qwen4. Otherwise it holds local work.
 
-When the workflow is unavailable, an authorised single-repository request
-can still return a [read-only inventory](skills/backlog-burn/references/availability.md).
-It cannot start a manual burn, close work or claim a verified zero.
-
-The packet names the T3 project, repository, base, mode, authority, capacity,
-limits, the ordered implement and review routes, the confirmed available routes
-and your thread's runtime mode (full access for a burn). The workflow lists open issues and pull requests
-through T3's forge, dispatches one implementer per ready issue into its own
-worktree and a read-only reviewer at the committed head, adopts unowned open
-PRs, runs automated CI and conflict repairs with fresh re-review, and sends
-merge turns back to your thread. Decisions follow your standing Decisions rule:
-the coordinator settles routine choices. Backlog runs require a second opinion on
-unresolved choices and a vote on disagreement. The workflow asks the
-coordinator to start the panel, then waits up to 12 minutes for the result;
-without one, the coordinator's recommendation stands. The coordinator checks
-authority for each live action outside the workflow. Material preferences,
-unapproved spending, risky workflow steps such as closing a
-protected issue or a draft PR, blockers only you can clear and repository rules
-that name you go to you through `T3.ask`. The
-report lists every decision made for you. If you answer in chat, the
-coordinator relays your choice to the workflow. An expired question can pick up a recorded answer on the next pass.
-Active delegates share the 20-slot pool while passive PR waits hold
-no slot. It closes an item only after your triage classifies it `close` and the
-packet carries that authority, reads every closure back, continues across passes
-whenever closures, merges or answers uncover more work, and reports zero only
-with complete coverage. T3's forge listing caps at 100 issues and 100 pull
-requests per call and hides its continuation cursor, so a list at either cap
-reports `not-finished` rather than a false zero. The final message summarizes
-the outcome and points to the complete ledger, available before the turn ends.
+For a migration, let existing runs finish before taking over their items.
+Retire installed copies separately under [T3 workflow delivery](#t3-workflow-delivery).
 
 `review-loop` and `hillclimb` need no workflow: they run their rounds in normal
 T3 threads, and their judges read the committed candidate through `git show`
@@ -626,19 +597,9 @@ on the skills site shows the handoffs with diagrams: decisions, implementation
 in a separate worktree, review, delivery, deferred-bug filing and the T3
 permission workarounds. Each skill's own file holds the exact rules.
 
-`backlog-burn` runs as the `workflows/backlog-burn.ts` T3 workflow. Code owns
-the item ledger, the 20-slot pool, implement and review dispatch, forge reads
-and closures, PR waits, question waits and the five end-of-pass checks. Until
-one implementer opens a PR, the three smallest ready issues probe the push-to-PR
-path; the rest start once it works, and a broken path gets one coordinator fix
-turn instead of 20 stalled delegates. Each PR waits on its own checks for up to
-30 minutes, and no wait defers for unrelated questions. Once the path is
-proven, an answer to a native question starts its action in the same pass, and
-so does a chat answer relayed before that question expires; a later relayed
-answer acts on the next pass. From pass 2, triage re-reads only items that
-changed. Burn mode needs a full-access thread, because a delegate's approval
-card reaches nobody. The main thread owns triage, the decision ladder, merges
-and the report.
+The main thread keeps the backlog ledger and answers questions directly.
+It assigns independent fixes in separate T3 worktrees and sends each commit
+to a read-only reviewer. It reconciles live PR state before retrying work.
 
 It assesses closure before dispatch. It strongly prefers closing ordinary
 issues that are obsolete, already done or no longer worth pursuing, with a short
@@ -652,40 +613,22 @@ implementation or merge.
 
 Open PRs are part of the backlog, and issues and PRs always share one scope. The
 default is the current repository. Unowned open PRs — including dependency bumps
-— are classified `adopt`: the workflow owns their check waits, repairs and
-current-head independent review without adding a second writer, then hands them
-to the coordinator for babysitter's merge gate. A bump that needs a real
-migration is a routine decision under the ladder. It closes superseded,
+— are classified `adopt`. The coordinator owns check waits, repairs and
+independent review at the current head. It applies babysitter's merge gates.
+The coordinator decides routine dependency migrations. It closes superseded,
 duplicate or already-landed PRs with an evidence comment, and asks before
 closing drafts or PRs with unique changes. PRs that another live thread or person already owns are
 recorded with their owner and left alone. A fresh run re-lists the scope, so PRs
 opened mid-run are adopted; nothing stays covered after handback without a
-scheduled sweep. Naming an organisation launches one independent repository run
-per repository with open work, skips repositories that already have one, and
-hands back.
+scheduled sweep. An organisation shares one coordinator and one queue.
+The coordinator skips active burns and records their owners.
 
-The workflow triages every item with the main thread, then dispatches each
-worthwhile verified ready issue as an implementer in its own worktree and a
-read-only reviewer at the committed head. It uses up to 20 slots and refills them
-as work finishes. Owner questions are `T3.ask` choices and do not stop other
-ready work. The main thread handles the merge turn: it applies babysitter's
-gates, merges, or registers its watch for a pending review and ends. The workflow
-waits for `merged`, so a later approval resumes it. It finishes with one
-consolidated retrospective that saves durable decisions to project memory. Ready
-independent work starts before blocking questions. One unanswered question or
-open PR cannot stop independent work. Awaiting-owner requires every remaining
-issue and PR to be explicitly held, owned by a live owner elsewhere or awaiting
-an actual unanswered question. Success is a fresh zero for both issues and PRs.
-When only held items and work owned elsewhere remain, the run hands back
-"not zero" with each owner and next trigger.
+Merge eligible PRs as soon as their gates pass. Use native PR watches for
+pending checks. Re-list issues and PRs before reporting zero. Report any
+remaining holds, unanswered questions and work owned elsewhere with links
+and next actions. Finish with one consolidated retrospective.
 
-In `backlog-burn`, the main thread clarifies issues, consolidates duplicates
-and directs PR repairs. Only local Qwen4 on Pi writes code and opens PRs.
-One independent reviewer (Opus medium or Astra low) checks the local commit.
-Qwen4 fixes findings once, verifies the result and opens the PR. It requests
-squash auto-merge when the forge enforces every remaining gate.
-The coordinator handles deferred requests after independent review.
-Workers and reviewers read a short role card instead of a whole skill:
+Give delegates the relevant role card before they start.
 
 - [assigned-reviewer card](skills/review/references/assigned-reviewer.md) for a
   dispatched reviewer or judge.
@@ -720,7 +663,7 @@ for a human introduction, or open a skill here to read its exact instructions.
 | --- | --- |
 | [agent-tuneup](skills/agent-tuneup/SKILL.md) | Audit, troubleshoot or change agent configuration, permissions, hooks, MCP connections or native skill discovery when the user asks. |
 | [babysitter](skills/babysitter/SKILL.md) | Repair and monitor open pull requests through verified merge when asked to babysit, merge, watch or monitor them. Honour read-only and no-merge limits. |
-| [backlog-burn](skills/backlog-burn/SKILL.md) | Clear a repository's open issues and pull requests, or launch one backlog run per repository in a named organisation. Use when asked to clear, burn down or get the backlog to zero. |
+| [backlog-burn](skills/backlog-burn/SKILL.md) | Clear a repository's open issues and pull requests, or cover every repository in a named organisation. Use when asked to clear, burn down or get the backlog to zero. |
 | [challenge](skills/challenge/SKILL.md) | Pressure-test an idea, design or proposal with an independent reviewer when asked to challenge assumptions, give a second opinion or answer 'are you sure?'. Return findings without edits. |
 | [choose-design](skills/choose-design/SKILL.md) | Compare design options once product decisions are settled. Use for new UI, a requested redesign or an unresolved visual or interaction choice, not for routine edits to an existing design. |
 | [eval](skills/eval/SKILL.md) | Measure what a skill adds on each model. Compare native behaviour, current instructions and a proposed change using matched tasks, blinded judgments and safety checks. |
@@ -819,7 +762,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 928f427e72a45350e8ac46e09d35259ffb18f3dc6df6a730bbacef0c8843f135 -->
+<!-- skills-review: 9c1f477725385b909a46b65e5a473761bed999f1b97f9c5551c8092b72f0f2ce -->
 
 ### Owner maintenance
 
@@ -932,10 +875,8 @@ config holds the hook URL and token, so neither appears in command text or
 transcripts. After a successful install, the installer reads
 `t3 workflow hooks --json` and writes a mode-600 config for each manual
 webhook workflow, printing only file paths. A rotated token is picked up on the
-next sync. Agents run the `t3 workflow` CLI through that installer, for a
-[scoped backlog payload read](skills/backlog-burn/references/ledger.md#read-a-workflow-payload),
-to [relay an owner's chat answer](skills/backlog-burn/references/questions.md),
-or when the operator directs an inspection or recovery of a blocked run.
+next sync. Agents use the installer for hook discovery and follow operator
+instructions for inspecting or recovering blocked runs.
 
 If delivery stops with `unfinished runs would be interrupted by the reload: ...`
 when nothing appears to be running, check for `paused` workflow runs. The

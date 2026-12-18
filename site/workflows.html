@@ -87,18 +87,17 @@ gtag('config', 'G-MRNZHQQ75X');
 
     <section id="backlog" aria-labelledby="backlog-title">
       <h2 id="backlog-title">Drive open issues and pull requests to zero</h2>
-      <p class="section-intro"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">backlog-burn</a> handles open issues and pull requests together through the <code>workflows/backlog-burn.ts</code> T3 workflow. Code keeps the item ledger, the 20 slots, the implement and review dispatch, the forge reads and the PR waits. Your thread triages, decides merges and writes the report.</p>
-      <p>Without the workflow, an authorised single-repository request can still get a read-only inventory. For an organisation, it starts one run per repository with open work, skips active runs and returns links to the threads.</p>
+      <p class="section-intro"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">backlog-burn</a> uses native T3 delegates. Your thread manages the queue, questions and merges across one repository or an organisation.</p>
       <figure class="workflow-map">
         <figcaption>How a backlog run moves work</figcaption>
         <ol class="workflow-steps" role="list">
           <li><strong>List and triage</strong><p><a href="./#skill-backlog-burn">backlog-burn</a> lists open issues and PRs through T3's forge. The main thread classifies every item and records obsolete, completed or superseded work it can close with evidence.</p></li>
-          <li><strong>Prove the path, then fan out</strong><p>The three smallest ready issues go first. Once one opens a PR, the rest start; if none can push, the main thread gets one turn to fix the shared cause. Opus medium or Astra low reviews Qwen4’s local commit once. Qwen4 fixes findings, runs checks and opens the PR. Unclaimed PRs are adopted by the workflow for checks, repair and independent review before merge through <a href="./#skill-babysitter">babysitter</a>.</p></li>
-          <li><strong>Keep the slots full</strong><p>Up to 20 delegates refill as work finishes. Each PR waits on its own checks, so a question never holds back CI repair or merge. Once the path is proven, an answered question starts its work in the same pass. Later passes re-read only items that changed. The coordinator relays replies from chat.</p></li>
-          <li><strong>Merge and verify</strong><p>Qwen4 requests auto-merge when branch rules enforce every gate. The main thread directs repairs and handles deferred requests after review. The workflow checks for zero, holds or partial coverage and sends a short result with a link to the complete ledger read procedure.</p></li>
+          <li><strong>Confirm models</strong><p>Choose who implements and who reviews. Code reviewers must come from a different model family than the authors.</p></li>
+          <li><strong>Dispatch and review</strong><p>Each independent fix gets a worktree and a review at the committed head. Qwen4 shares three streams across repositories, including retries. Extra tasks wait in the queue.</p></li>
+          <li><strong>Merge and verify</strong><p>The coordinator applies <a href="./#skill-babysitter">babysitter</a> gates, merges green PRs and watches pending checks.</p></li>
         </ol>
       </figure>
-      <p>The workflow closes an item only after triage classifies it <code>close</code> and the packet carries that authority. It reads every closure back, repairs failing CI or conflicts on dispatched and adopted PRs, and keeps running passes as items clear. A list at T3's 100-issue or 100-PR cap reports partial coverage instead of a false zero.</p>
+      <p>The coordinator verifies closures, checks for existing owners and resumes unfinished work from the ledger. Partial lists cannot establish zero.</p>
       <p>A fresh inventory verifies zero open issues and PRs. The report records any items still held, awaiting a decision or actively owned elsewhere, and distinguishes delivered fixes from work closed with evidence.</p>
     </section>
 

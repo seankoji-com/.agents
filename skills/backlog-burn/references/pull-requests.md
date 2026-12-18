@@ -11,7 +11,7 @@ action. Re-check the class on every wake; ownership changes.
 
 Before calling a PR in flight elsewhere, verify the owner:
 
-1. `gh pr view N --json commits,comments,reviews,updatedAt,autoMergeRequest`.
+1. Inspect current commits, comments, reviews and auto-merge through T3.
 2. `t3_thread_search` with the PR number (for example `#4540`), then with its
    head branch. Read each hit with `t3_thread_read`.
 3. The PR is in flight elsewhere when a T3 thread that is not archived or
@@ -31,12 +31,9 @@ Then classify:
    branch is not ownership. Record the owner link and next trigger. Add no watch,
    push, review request or merge. When that owner ends without a merge or
    closure, reclassify.
-2. **Adopt.** No verified live owner. Classify the PR `adopt` so the workflow
-   owns its check waits, CI/conflict/bot-review repairs and current-head
-   independent review without creating a second writer, then sends the merge
-   turn to the main coordinator under babysitter's gates. A pre-existing draft
-   follows babysitter's draft rule before conversion. Do not add a duplicate
-   coordinator watch while the workflow owns the wait. If this run created the
+2. **Adopt.** No verified live owner. The coordinator owns the watch, repairs and
+   current-head independent review under babysitter’s gates. Apply its
+   draft rule before conversion. If this run created the
    PR for an issue, resume delivery under that issue while it is open. Adopt
    the PR separately after verifying its owning issue is closed.
 3. **Retire.** Current evidence shows the PR no longer earns a merge: a newer PR
@@ -69,7 +66,7 @@ Then classify:
 
 ## Close a PR unmerged
 
-1. Verify the open PR belongs to the packet's project and repository.
+1. Verify the open PR belongs to the selected project and repository.
 2. Post a short evidence comment under github-writing: the superseding PR or
    commit, the landed change, or why the remaining value is gone.
 3. Close the PR and read back its state.

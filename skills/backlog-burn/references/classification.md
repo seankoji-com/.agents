@@ -86,7 +86,7 @@ artifact. A question to the owner is the fallback, not the first move.
 
 The work needs a host, secret, deployment, restore, deletion or other live
 operation. Split it: the repo-side change may be dev-ready, while the live step
-needs a separate authority check by the coordinator outside the workflow (see
+needs a separate authority check by the coordinator (see
 [a live-write approval](questions.md#a-live-write-approval)). Never treat a
 live step as covered by a merged PR.
 
@@ -99,9 +99,12 @@ recovery path. Similar symptoms or shared labels are not enough.
   unless the repository's own policy says to reopen it for a proven recurrence.
 - Protected issues (security, hardware, resilience, P0/P1) are never folded
   without explicit owner review.
+- Compare reproductions, evidence and acceptance criteria. Preserve unique
+  details in the open canonical issue and verify them there before closing
+  the duplicate. If the edit is blocked, keep the duplicate open.
 - When the tracker exposes a duplicate state, close with the `duplicate`
-  reason and a link to the canonical. Linear's workflow route exposes
-  `completed` and `canceled`. Keep a Linear duplicate open and report the
+  reason and a link to the canonical. If a Linear route exposes only
+  `completed` and `canceled`, keep a Linear duplicate open and report the
   tracker limitation unless the owner authorizes a separate disposition.
 
 ## Hold and blocker
