@@ -672,9 +672,13 @@ an actual unanswered question. Success is a fresh zero for both issues and PRs.
 When only held items and work owned elsewhere remain, the run hands back
 "not zero" with each owner and next trigger.
 
-A strong model coordinates most workflows. `backlog-burn`'s workflow can drive a
-cheaper coordinator because code owns the ledger, slots and dispatch. Coding
-workers can use cheaper models; reviewers use the defaults above. They read a short role card instead of a whole skill:
+In `backlog-burn`, the main thread clarifies issues, consolidates duplicates
+and directs PR repairs. Only local Qwen4 on Pi writes code and opens PRs.
+One independent reviewer (Opus medium or Astra low) checks the local commit.
+Qwen4 fixes findings once, verifies the result and opens the PR. It requests
+squash auto-merge when the forge enforces every remaining gate.
+The coordinator handles deferred requests after independent review.
+Workers and reviewers read a short role card instead of a whole skill:
 
 - [assigned-reviewer card](skills/review/references/assigned-reviewer.md) for a
   dispatched reviewer or judge.
@@ -809,7 +813,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 8f932b114581df0ac88d77219a5244c709d1fab8bd04faa9b637d1a16101e4b6 -->
+<!-- skills-review: 6cc677c6740118a995e860e332a7d520156fa7991b7b0302f7253b979fde2f82 -->
 
 ### Owner maintenance
 

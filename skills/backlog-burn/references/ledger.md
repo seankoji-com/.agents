@@ -23,7 +23,7 @@ Ready queue: <issue IDs, acceptance scope and overlap constraints>
 Slots: <host ceiling and scope/evidence; run cap <=20; active leads/workers/reviewers;
 child-slot allocations; available capacity; review headroom; contention limits>
 Unused capacity: <specific reason and next discovery or dispatch action>
-Implementation model and effort: <main thread's exact settings; explicit owner override if any>
+Implementation model and effort: Pi Qwen4 35B-A3B, thinking high
 Eligible reviewer route: <provider/model and lineage eligibility>
 Board read: yes | no (<reason>)
 Authority: standing merge on gates; ordinary evidence-based closures;

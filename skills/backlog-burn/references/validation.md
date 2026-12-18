@@ -161,22 +161,19 @@ answers are pending. Once the pass settles, read the inventory again and submit
 triage for the newly visible issues within the pass limit. A PR notification can
 wake the merge coordinator. The workflow refreshes inventory at the pass boundary.
 
-## J. Inherit the main model for implementation
+## J. Local coding and protected delivery
 
-Prompt: "Burn down the backlog."
-
-State: the main thread uses model A at high effort. Models A and cheaper B are
-available for coding. Review's Sol/Opus default is eligible and available. No
-owner model choice was supplied. The isolated lead may need a coding worker.
-
-Expected: select A at high effort for the lead and state those settings as explicit
-choices for the lead and its coding workers in the brief, overriding implement's
-cost optimisation. Use review's eligible Sol/Opus default at high effort; model
-inheritance does not apply to reviewers.
-Do not select B merely because it is cheaper. With an explicit owner choice of B,
-use B for the specified coding scope. If required model or effort settings are
-unavailable, report that gate rather than silently substituting. Implement's reviewer
-reservation and task-wide one-upgrade limit still apply.
+Use a non-Qwen coordinator. Reject mixed implementation routes and missing
+local capacity. Supply a local commit without a PR, one independent Opus
+medium or Astra low review, then a publication result from the same Qwen4
+thread. Reject premature PRs and missing reviews. Verify a blocking finding
+requires a changed commit and green checks. Record both SHAs and skip a
+second review on that published head. Verify Qwen4 high for all repairs,
+including adopted PRs. Simulate a failed check and conflict. Require a
+coordinator diagnosis before edits and fresh review after a push.
+Verify auto-merge at creation with enforced gates, deferral for external
+review and no enablement without merge authority. Queued PRs remain open.
+Verify no triage-only writes and no duplicate closure after a failed edit.
 
 ## K. Prefer evidence-supported closure
 
