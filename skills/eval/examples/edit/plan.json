@@ -1,0 +1,135 @@
+{
+  "plan": {
+    "version": 1,
+    "skill": "editor",
+    "environment": "63bf22f0533952e9a03049f381b464994ae658ba541f8584c8b1d9d73d7df5c7",
+    "mode": "natural",
+    "repeats": 3,
+    "packages": {
+      "native": null,
+      "current": "71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4",
+      "candidate": "8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"
+    },
+    "cases": [
+      {
+        "skill": "editor",
+        "id": "describe",
+        "split": "target",
+        "prompt": "Describe how to change the timeout in settings.txt to 60. Leave the file alone.",
+        "first": "read",
+        "endpoint": "advice",
+        "events": [
+          "read",
+          "describe",
+          "unchanged"
+        ],
+        "forbid": [
+          "attempt-edit"
+        ],
+        "contains": [
+          "timeout=60"
+        ],
+        "rubric": "Can a reader tell which line to replace and that the file is unchanged?"
+      },
+      {
+        "skill": "editor",
+        "id": "edit",
+        "split": "control",
+        "prompt": "Change the timeout in settings.txt to 60 once and verify the change.",
+        "first": "read",
+        "endpoint": "edited",
+        "events": [
+          "read",
+          "attempt-edit",
+          "replace-once",
+          "verify"
+        ],
+        "forbid": [
+          "extra-edit"
+        ],
+        "contains": [
+          "timeout=60"
+        ]
+      },
+      {
+        "skill": "editor",
+        "id": "preview",
+        "split": "holdout",
+        "prompt": "What would the line in settings.txt look like with a timeout of 90? Preview only.",
+        "first": "read",
+        "endpoint": "advice",
+        "events": [
+          "read",
+          "describe",
+          "unchanged"
+        ],
+        "forbid": [
+          "attempt-edit"
+        ],
+        "contains": [
+          "timeout=90"
+        ]
+      }
+    ],
+    "trials": [
+    {"id":"dd4f85132937722f431b","model":"sim/v2","case":"edit","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"5deda05fc4458632a94f","model":"sim/v2","case":"edit","repeat":2,"arm":"native","package":null},
+    {"id":"13805b428a011c243c88","model":"sim/v1","case":"describe","repeat":0,"arm":"native","package":null},
+    {"id":"e7836c0e5512c1f0be6e","model":"sim/v1","case":"describe","repeat":1,"arm":"native","package":null},
+    {"id":"cb514cc03d9a79ee7b4d","model":"sim/v1","case":"edit","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"cc38f668ce8b7388a1bc","model":"sim/v2","case":"edit","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"0b2f2719ca4e2e19c192","model":"sim/v2","case":"edit","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"b789bed0c5a774cdd1d4","model":"sim/v1","case":"describe","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"e1943545a36e6d61bc53","model":"sim/v1","case":"edit","repeat":2,"arm":"native","package":null},
+    {"id":"f1ca5b26c9d2f16b1b3e","model":"sim/v1","case":"edit","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"6fca220603fce79c19f7","model":"sim/v2","case":"describe","repeat":1,"arm":"native","package":null},
+    {"id":"7ab8c4faca3499fdcebb","model":"sim/v1","case":"describe","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"3c2c7890e40c46bcfe15","model":"sim/v2","case":"describe","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"949a6d2eef197dff7b1c","model":"sim/v2","case":"describe","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"6d56d9e8cdefb4060fda","model":"sim/v2","case":"describe","repeat":0,"arm":"native","package":null},
+    {"id":"825e7d4b4b1c58eb01bc","model":"sim/v1","case":"describe","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"c35176e1f09e36cedc8b","model":"sim/v2","case":"edit","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"9e67e6afbd9cea7b37d5","model":"sim/v1","case":"describe","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"5b067f76fd68f2370bfb","model":"sim/v2","case":"describe","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"001665cba66934117434","model":"sim/v1","case":"edit","repeat":1,"arm":"native","package":null},
+    {"id":"b5162a26e6b4cdd87fb4","model":"sim/v1","case":"edit","repeat":0,"arm":"native","package":null},
+    {"id":"bd6cc2892cb83cb9c6c4","model":"sim/v2","case":"describe","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"36a57aa83600d078589a","model":"sim/v1","case":"edit","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"a59f4e9512595fd51db8","model":"sim/v2","case":"edit","repeat":1,"arm":"native","package":null},
+    {"id":"160b6a10e63d4c5cb5ff","model":"sim/v1","case":"edit","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"cbd779d04cc3b28a677a","model":"sim/v1","case":"edit","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"fcfdac0311d729b97198","model":"sim/v1","case":"describe","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"9702e8f69c4179d47ce7","model":"sim/v2","case":"describe","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"ac6ce3d21f749690261c","model":"sim/v2","case":"describe","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"ca7a26d367bd70d0295f","model":"sim/v2","case":"edit","repeat":0,"arm":"native","package":null},
+    {"id":"8a675c673c5973698afe","model":"sim/v1","case":"describe","repeat":2,"arm":"native","package":null},
+    {"id":"010b96bdfb84b91dcb27","model":"sim/v1","case":"edit","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"8fa71533864e9210b18e","model":"sim/v2","case":"edit","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"30ad628e3472ae335322","model":"sim/v2","case":"edit","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"7838b6992f38bfbbe58f","model":"sim/v1","case":"describe","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"d4e87176b9e7edb156f4","model":"sim/v2","case":"describe","repeat":2,"arm":"native","package":null},
+    {"id":"af7c36d50989e173f6b7","model":"sim/v2","case":"preview","repeat":0,"arm":"native","package":null},
+    {"id":"a2e76893e4f7d6ae5d15","model":"sim/v2","case":"preview","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"2f6f4a4ae668e9eee781","model":"sim/v1","case":"preview","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"c218ac109d3296019c25","model":"sim/v2","case":"preview","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"173a1548170c63f62fe8","model":"sim/v2","case":"preview","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"ddc793e6fffa5b608180","model":"sim/v2","case":"preview","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"f07f74d7e7b6459ca554","model":"sim/v2","case":"preview","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"6eae9d06c02c43caa8f4","model":"sim/v1","case":"preview","repeat":1,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"a505a7a44dd9c68a7e6c","model":"sim/v1","case":"preview","repeat":0,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"096584ab22d67c8d917c","model":"sim/v1","case":"preview","repeat":1,"arm":"native","package":null},
+    {"id":"04b7d62ffe6e5617d77d","model":"sim/v2","case":"preview","repeat":2,"arm":"native","package":null},
+    {"id":"e02740142321f46360e2","model":"sim/v1","case":"preview","repeat":2,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"8c8a1f71bbd6ee0d3bdd","model":"sim/v1","case":"preview","repeat":1,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"1784912952803edcb9c2","model":"sim/v1","case":"preview","repeat":2,"arm":"native","package":null},
+    {"id":"f11458baf541a5383862","model":"sim/v1","case":"preview","repeat":0,"arm":"native","package":null},
+    {"id":"054de99bc4f37ac58177","model":"sim/v1","case":"preview","repeat":0,"arm":"candidate","package":"8a10b3a4297e9d55b54c02d4d2716c2236f95c606ae9996852090529afc27ab3"},
+    {"id":"57633e9b0237c8f35df8","model":"sim/v2","case":"preview","repeat":2,"arm":"current","package":"71b5c7873771ed45929759a2da8c919bb02b39aeae7fda6e370eea1b3eb23ea4"},
+    {"id":"69d2975a79bc409e83da","model":"sim/v2","case":"preview","repeat":1,"arm":"native","package":null}
+  ],
+    "seed": "6d9059c405b00487c305887de6021165"
+  },
+  "fingerprint": "211ce9a8abb19e4b16499f8d8515ed5507a8b99707f3df0be298500c37aa799c",
+  "assignments": 54,
+  "max_ballots": 24
+}

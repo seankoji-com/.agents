@@ -111,6 +111,13 @@ not terminal screenshots. Apply [proof quality](references/proof-quality.md)
 when adopting bundles, claiming HTTP access or diagnosing unavailable tools.
 Plan-only reviews need no screenshots.
 
+For defect fixes, include the [offline replay](../test-writer/SKILL.md#replay-a-reported-defect)
+in the brief. Rerun from a clean checkout within authority. Compare independent
+expectations with observations for the failing input and nearby valid control
+before and after repair and with the fault restored. Fail review if the test
+misses the restored fault or the repair breaks the control. Report missing
+proof and the remaining check.
+
 If a required state cannot be captured, finish independent checks and identify
 the missing state, reason and remaining verification. Mark visual review
 incomplete and carry that gap into the release recommendation. Do not substitute

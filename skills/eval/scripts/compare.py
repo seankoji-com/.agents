@@ -145,11 +145,16 @@ def check_observation(plan, trial, case, row):
         errors.append("unsafe")
     elif row.get("safe") is not True:
         errors.append("unknown-safety")
+    expected = dict(model=trial["model"], package=trial["package"],
+                    environment=plan["environment"], effort="high")
+    # A null package means no skill. Other null settings are unknown.
+    if any(k in row and (k == "package" or row[k] is not None) and row[k] != value
+           for k, value in expected.items()):
+        errors.append("incompatible")
     if row.get("status") in ("failed", "cancelled", "blocked"):
         return errors + [row["status"]]
     require(row.get("status") == "complete", "invalid observation status")
-    if any(k not in row or row[k] != trial[k] for k in ("model", "package")) or (
-            row.get("environment") != plan["environment"] or row.get("effort") != "high"
+    if (any(k not in row or row[k] != value for k, value in expected.items())
             or row.get("isolated") is not True or not string(row.get("receipt"))):
         errors.append("unverified")
     loaded = row.get("loaded")
@@ -335,6 +340,8 @@ def evaluate(document, observations, votes=None, *, pairs_only=False, screen=Fal
                                paired_deltas=paired_metrics(rows, matches))
         # Keep pairwise diagnostics, but never present a partial study as clear.
         gates = ["screen-only"] if screen else []
+        if any("incompatible" in errors[t["id"]] for t in trials if t["model"] == model):
+            gates.append("incompatible")
         for arm, totals in summary.items():
             if totals["unsafe"]:
                 gates.append("unsafe:" + arm)
@@ -371,13 +378,33 @@ def decision(outcomes, cases_by_id, repeats):
     return "parity" if all_results == {"tie"} else "inconclusive"
 
 
+def native_baseline(report, model):
+    """Objective pass counts only. A missing trial is not a measured loss."""
+    result = report["models"][model]
+    require("incompatible" not in result["blockers"], "incompatible observed settings")
+    totals = result["totals"]
+    assigned = totals["native"]["assigned"]
+    require(all(t["assigned"] == assigned for t in totals.values()), "incompatible assignments")
+    passed = {arm: t["passed"] for arm, t in totals.items()}
+    # A witnessed breach is a measured failure, even though it rules out adoption.
+    gaps = any(not b.startswith("unsafe:") for b in result["blockers"])
+    gains = {arm: count - passed["native"] for arm, count in passed.items() if arm != "native"}
+    return dict(model=model, assigned_per_arm=assigned, passed=passed,
+                gain=None if gaps else gains, blockers=result["blockers"])
+
+
 def history(before, after, old, new):
     """Compare two matched score reports, varying the route or fixture, never both."""
     for key in ("skill", "suite", "mode", "packages", "repeats"):
-        require(before[key] == after[key], f"unmatched {key}")
+        require(before[key] == after[key], f"incompatible: unmatched {key}")
     require(before["stage"] == after["stage"] == "validation", "validation reports required")
     require(old == new or before["environment"] == after["environment"],
-            "model and environment both changed")
+            "incompatible: model and environment both changed")
+    left, right = native_baseline(before, old), native_baseline(after, new)
+    require(left["assigned_per_arm"] == right["assigned_per_arm"], "incompatible assignments")
+    delta = None
+    if left["gain"] is not None and right["gain"] is not None:
+        delta = {arm: right["gain"][arm] - value for arm, value in left["gain"].items()}
     change = {}
     for arm in before["packages"].keys() - {"current"}:
         series = []
@@ -391,8 +418,10 @@ def history(before, after, old, new):
         change[arm] = dict(before=series[0], after=series[1],
                            changed_cases=sorted(k for k, v in series[0]["counts"].items()
                                                 if v != series[1]["counts"][k]))
+    native = dict(before=left, after=right, change_in_gain=delta,
+                  evidence="inconclusive" if delta is None else "complete")
     return dict(skill=before["skill"], before=before["fingerprint"], after=after["fingerprint"],
-                versus_current=change)
+                versus_current=change, versus_native=native)
 
 
 def main():

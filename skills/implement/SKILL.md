@@ -5,10 +5,8 @@ description: "Implement through T3 delegation when the user requests it or invok
 
 # Implement off the main thread
 
-The main thread dispatches one working lead in an isolated T3 worktree. The lead
-codes directly, delegates substantial independent parts when useful, and runs
-[review-loop](../review-loop/SKILL.md) before returning reviewed commits. The
-main thread owns acceptance, integration and shipping.
+One lead codes in an isolated T3 worktree and runs [review-loop](../review-loop/SKILL.md)
+before returning reviewed commits. The main thread owns acceptance, integration and shipping.
 
 Read [project settings](../ship/references/project-settings.md) at start for
 routing, review limits and ready-work capacity refill.
@@ -93,11 +91,14 @@ workers. Every reviewer, recheck and additional opinion uses
    commits into the lead's worktree through the repository's permitted method,
    preserving other work. Evaluate the integrated result, not just each worker's
    report. Keep one writer per owned scope.
-3. Return any material product, design or scope decision to the main thread with
-   the affected work, recommendation and evidence. Continue only independent
-   work; do not ask the user directly from a delegate or settle the decision by
-   expanding scope. A pending decision makes the handoff incomplete.
-4. Run review-loop as its coordinator, using review's model selection,
+3. For defect fixes, prepare an [offline replay](../test-writer/SKILL.md#replay-a-reported-defect)
+   before repair. Supply one command, fixed dependencies, the smallest failing
+   input, a nearby valid control and independent expectations versus observations
+   before repair, after repair and with the fault restored.
+4. Send material product, design or scope decisions to the main thread with
+   affected work, recommendation and evidence. Continue independent work only.
+   Pending decisions make the handoff incomplete. Never ask the user directly or expand scope.
+5. Coordinate review-loop using review's model selection,
    evidence, severity and eligibility rules. Supply that
    selection context in every review brief. Reviewers work read-only against the
    lead's frozen current state; they do not need a separate coding worktree.
@@ -114,15 +115,13 @@ For a settled decision, use the [existing lead resume](references/routing-change
 Preserve its worktree, HEAD, ledger and counters. If the bound checkout cannot
 be recovered, report the blocker. Follow the routing handoff for owner changes.
 
-If nested reviewer dispatch is unavailable, the lead returns checkpointed work
-marked review-pending. The main thread obtains review against that worktree's
-exact committed HEAD using the same preserved review-loop progress and selection
-policy and rechecks eligibility against the actual code authors. Give the reviewer the
-lead worktree's absolute path and exact HEAD; require it to verify that HEAD
-before reading the scoped source there. Do not review the main checkout as a
-substitute. The main thread sends any required repairs back to the preserved
-lead through the resume route above. Only a completed eligible review can
-establish readiness.
+If nested reviewer dispatch is unavailable, return the checkpoint marked review-pending.
+The main thread preserves review-loop progress and selection policy, rechecks
+eligibility against actual authors and obtains review in the lead worktree.
+Supply its absolute path and exact committed HEAD. Require verification of HEAD
+before reading scoped source there. Do not review the main checkout as a
+substitute. Resume the same lead for repairs.
+Only a completed eligible review can establish readiness.
 
 ## One automatic upgrade
 

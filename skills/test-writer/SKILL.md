@@ -40,7 +40,7 @@ for more coverage.
    invariants or state machines). Fix or log seeds, cap case counts and shrinking
    so failures replay deterministically, and count setup and runtime against the
    600-second CI critical-path cap.
-3. For regressions, verify failure before the fix and success afterward when feasible.
+3. For defect fixes, follow the offline replay steps below.
    Run required checks and relevant failure cases. Investigate flakes instead of
    hiding them with retries, longer timeouts or weaker assertions. Report verification
    gaps plainly.
@@ -59,6 +59,39 @@ test removal; establish retained and lost detection before recommending removal.
 When assessing CI runtime, the optional
 [timing helper](scripts/summarize_timings.py) summarizes observations,
 not elapsed CI time or causal speedup.
+
+## Replay a reported defect
+
+Use this for a reported failure or a regression fix. New features without a
+reported failure need no invented history.
+
+1. Reduce the report to the smallest synthetic input that still triggers the bug.
+   Change just the deciding detail for a nearby valid control. Derive both
+   expected results from the contract independently of the implementation.
+2. Exercise the same entry point and decision as the affected caller. Fix runtime
+   and dependency versions, inputs, clock, seed and local state as applicable.
+   Replace external services at their boundaries. Keep the replay offline, with
+   no live models, credentials or persistent changes.
+3. Run the same test on both inputs before and after the fix. Confirm the original
+   failure for the right reason, a passing control and both correct results
+   after repair. In an isolated copy or in memory, restore only the fault
+   and run again without
+   changing the test. Require the original failure again and a passing control.
+   A test that misses the restored fault fails review.
+4. Give the reviewer the exact revisions, fixtures, offline prerequisites, working
+   directory and one command to repeat from a clean checkout. Include how the
+   replay selects each version and restores the fault. Record expected and observed
+   results separately for each input and stage. Repeat to check stability. If
+   any step is unsafe or unavailable, name the missing proof, reason and remaining
+   check. Never substitute a toy example for evidence about the actual fix.
+
+For a worked [date parser example](examples/date_replay.py), run
+`python3 -I -B examples/date_replay.py` from the directory containing this
+skill’s SKILL.md with Python 3.10+ and its standard library. February 2025 has 28 days.
+The parser accepts both dates with a 31-day limit, rejects only February 29
+with the calendar limit, and accepts both again when the example restores the
+old limit in memory. Exit zero means the test detected both faulty runs and
+passed both cases after repair.
 
 ## Outputs
 

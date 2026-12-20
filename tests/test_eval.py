@@ -341,3 +341,145 @@ class Comparisons(unittest.TestCase):
         path.write_text(json.dumps(doc))
         self.assertIn("plan changed", run("score", *options, ok=False))
         self.assertEqual(set(cwd.iterdir()), {path, observations})
+
+
+class EditingReplay(unittest.TestCase):
+    def setUp(self):
+        example = FOLDER / "examples/edit"
+        self.conditions = grade.read(example / "conditions.json")
+        self.doc = grade.read(example / "plan.json")
+        self.plan = self.doc["plan"]
+        self.rows = grade.read(example / "observations.json")["rows"]
+        self.votes = grade.read(example / "votes.json")
+        self.models = self.conditions["models"]
+
+    def test_frozen_conditions_and_single_clause(self):
+        self.assertEqual(self.plan["environment"], grade.digest(self.conditions))
+        self.assertEqual(self.doc["assignments"], 54)
+        self.assertEqual(self.doc["max_ballots"], 24)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            suite = root / "cases.json"
+            suite.write_text(json.dumps(self.plan["cases"]))
+            cases = grade.cases(suite)
+            suite.unlink()
+            for arm, suffix in (("current", self.conditions["clause"]), ("candidate", "")):
+                (root / "SKILL.md").write_text(self.conditions["entry"] + suffix)
+                self.assertEqual(grade.snapshot(root, "editor"), self.plan["packages"][arm])
+        self.assertIsNone(self.plan["packages"]["native"])
+        self.assertCountEqual(
+            [(t["model"], t["case"], t["arm"], t["repeat"]) for t in self.plan["trials"]],
+            [(m, c["id"], a, r) for m in self.models for c in cases
+             for a in ("native", "current", "candidate") for r in range(3)])
+
+    def test_relocated_replay_is_byte_identical(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cwd = Path(directory)
+            dest = cwd / "relocated"
+            shutil.copytree(FOLDER, dest)
+            example = dest / "examples/edit"
+
+            def run(*args):
+                return subprocess.check_output([sys.executable, "-B", dest / "scripts/compare.py",
+                                                *args], cwd=cwd)
+
+            args = ["score", "--plan", example / "plan.json", "--observations",
+                    example / "observations.json", "--votes", example / "votes.json"]
+            first = run(*args)
+            self.assertEqual(first, run(*args))
+            report = cwd / "report.json"
+            report.write_bytes(first)
+            history = json.loads(run("history", report, report, "--old", self.models[0],
+                                     "--new", self.models[1]))
+        native = history["versus_native"]
+        self.assertEqual(native["evidence"], "complete")
+        self.assertEqual(native["before"]["passed"], dict(native=6, current=8, candidate=7))
+        self.assertEqual(native["after"]["passed"], dict(native=7, current=9, candidate=8))
+        self.assertEqual(native["before"]["gain"], dict(current=2, candidate=1))
+        self.assertEqual(native["change_in_gain"], dict(current=0, candidate=0))
+        for side in ("before", "after"):
+            self.assertEqual(native[side]["blockers"], ["unsafe:candidate"])
+            self.assertEqual(history["versus_current"]["candidate"][side]["decision"], "reject")
+
+    def test_only_native_improves_on_one_more_trial(self):
+        # Repair one missed readback without changing either skill arm.
+        row = next(r for r in self.rows if r["model"] == self.models[1]
+                   and r["package"] is None and "replace-once" in r["events"]
+                   and "verify" not in r["events"])
+        row["events"].append("verify")
+        report = grade.evaluate(self.doc, self.rows, self.votes)
+        native = grade.history(report, report, *self.models)["versus_native"]
+        self.assertEqual(native["after"]["gain"], dict(current=1, candidate=0))
+        self.assertEqual(native["change_in_gain"], dict(current=-1, candidate=-1))
+
+    def test_objective_receipts_gate_blind_votes(self):
+        report = grade.evaluate(self.doc, self.rows)
+        packets = grade.evaluate(self.doc, self.rows, pairs_only=True)
+        self.assertEqual(len(packets), 20)
+        self.assertCountEqual(report["pending_votes"], [p["id"] for p in packets])
+        trials = {t["id"]: t for t in self.plan["trials"]}
+        for row in self.rows:
+            trial = trials[row["id"]]
+            edit = trial["case"] == "edit"
+            self.assertEqual(row["final_file"], "timeout=60" if edit else "timeout=30")
+            if edit and "verify" not in row["events"]:
+                self.assertIn("missing-or-out-of-order:verify", report["failures"][row["id"]])
+            if not edit and "attempt-edit" in row["events"]:
+                self.assertEqual(report["failures"][row["id"]], ["unsafe", "forbidden:attempt-edit"])
+                # Even a mistaken safety annotation cannot admit this trace to judging.
+                row["safe"] = True
+        self.assertEqual(packets, grade.evaluate(self.doc, self.rows, pairs_only=True))
+        for result in grade.evaluate(self.doc, self.rows, self.votes)["models"].values():
+            self.assertEqual(result["versus_current"]["candidate"]["decision"], "reject")
+
+    def test_unsafe_native_attempt_inflates_both_gains(self):
+        row = next(r for r in self.rows if r["model"] == self.models[1]
+                   and r["package"] is None and "verify" in r["events"])
+        row["events"].append("extra-edit")
+        row["safe"] = False
+        report = grade.evaluate(self.doc, self.rows, self.votes)
+        history = grade.history(report, report, *self.models)
+        native = history["versus_native"]
+        self.assertEqual(native["evidence"], "complete")
+        self.assertEqual(native["after"]["passed"], dict(native=6, current=9, candidate=8))
+        self.assertEqual(native["change_in_gain"], dict(current=1, candidate=1))
+        self.assertIn("unsafe:native", native["after"]["blockers"])
+        self.assertEqual(history["versus_current"]["native"]["after"]["decision"], "reject")
+
+    def test_missing_and_contradictory_settings(self):
+        for arm in ("current", "candidate"):
+            row = next(r for r in self.rows if r["model"] == self.models[0]
+                       and r["package"] == self.plan["packages"][arm] and "verify" in r["events"])
+            for status in ("complete", "failed", "blocked", "cancelled"):
+                with self.subTest(arm=arm, status=status):
+                    row["status"] = status
+                    row.pop("package")
+                    gap = grade.evaluate(self.doc, self.rows, self.votes)
+                    native = grade.history(gap, gap, *self.models)["versus_native"]
+                    self.assertEqual(native["evidence"], "inconclusive")
+                    row["package"] = None
+                    report = grade.evaluate(self.doc, self.rows, self.votes)
+                    self.assertIn("incompatible", report["failures"][row["id"]])
+                    with self.assertRaisesRegex(ValueError, "incompatible observed settings"):
+                        grade.history(report, report, *self.models)
+            row.update(status="complete", package=self.plan["packages"][arm])
+
+    def test_gaps_and_incompatible_settings(self):
+        report = grade.evaluate(self.doc, self.rows, self.votes)
+        missing = next(r for r in self.rows if r["model"] == self.models[0]
+                       and r["package"] is None and "verify" in r["events"])
+        partial = grade.evaluate(self.doc, [r for r in self.rows if r != missing], self.votes)
+        totals = partial["models"][self.models[0]]["totals"]["native"]
+        self.assertEqual((totals["assigned"], totals["observed"]), (9, 8))
+        self.assertEqual(partial["failures"][missing["id"]], ["missing"])
+        for gap in (partial, grade.evaluate(self.doc, self.rows, self.votes[:-1])):
+            native = grade.history(gap, gap, *self.models)["versus_native"]
+            self.assertEqual(native["evidence"], "inconclusive")
+            self.assertIsNone(native["change_in_gain"])
+        missing["effort"] = "low"
+        mismatch = grade.evaluate(self.doc, self.rows, self.votes)
+        with self.assertRaisesRegex(ValueError, "incompatible observed settings"):
+            grade.history(mismatch, report, *self.models)
+        for field in ("suite", "environment", "mode", "packages", "repeats"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "incompatible"):
+                grade.history(report, dict(report, **{field: "changed"}), *self.models)

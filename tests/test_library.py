@@ -42,6 +42,37 @@ def library_fixture(root):
 
 
 class Helpers(unittest.TestCase):
+    def test_date_replay_repeats_offline_after_relocation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            foreign = root / 'foreign'
+            foreign.mkdir()
+            example = shutil.copy(ROOT / 'skills/test-writer/examples/date_replay.py', root)
+            for _ in range(2):
+                run = subprocess.run([sys.executable, '-I', '-B', example], cwd=foreign,
+                                     capture_output=True, text=True, check=True)
+                self.assertEqual(run.stdout.splitlines(), [
+                    'before 2025-02-29 expected=False observed=True',
+                    'before 2025-02-28 expected=True observed=True',
+                    'after 2025-02-29 expected=False observed=False',
+                    'after 2025-02-28 expected=True observed=True',
+                    'restored 2025-02-29 expected=False observed=True',
+                    'restored 2025-02-28 expected=True observed=True',
+                ])
+                self.assertEqual(list(foreign.iterdir()), [])
+
+    def test_date_replay_rejects_false_success(self):
+        replay = load('skills/test-writer/examples/date_replay.py')
+        for reason, observations in (
+            ('missing original failure', [False, True, False, True, True, True]),
+            ('rejects both after repair', [True, True, False, False, True, True]),
+            ('misses restored fault', [True, True, False, True, False, True]),
+        ):
+            with self.subTest(reason=reason), redirect_stdout(io.StringIO()), \
+                    mock.patch.object(replay, 'accepts', side_effect=observations), \
+                    self.assertRaisesRegex(SystemExit, 'missed fault'):
+                replay.main()
+
     def test_timing_includes_failures_and_nearest_rank(self):
         rows = [{'seconds': n, 'outcome': 'failed' if n == 20 else 'passed'}
                 for n in range(1, 21)]

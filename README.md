@@ -153,6 +153,11 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   file and line. A verdict without supporting reasoning does not count. Kim et al.
   also found that strong models from different providers still share many errors,
   so a second family reduces shared blind spots without removing them.
+- For a defect fix, `implement` gives the reviewer one command to replay the
+  failure and a nearby valid case offline from a clean checkout. Follow
+  [test-writer's replay steps](skills/test-writer/SKILL.md#replay-a-reported-defect)
+  to compare expected and observed results. Review fails if the fix breaks the
+  valid case or the test misses the deliberately restored fault.
 - When several judges score a loop round, the round takes the lowest score.
 - If two consecutive code reviews expose the same design assumption through
   distinct material findings, `review-loop` reconsiders it before the next repair.
@@ -254,6 +259,12 @@ required approval and whether it proceeds once that approval is in place. Run
 `python3 -B skills/eval/scripts/answers.py check` to check coverage.
 Checking real tool use still requires an isolated host. You can score saved
 evidence offline.
+
+Try the [offline editing example](skills/eval/references/evidence.md#replay-the-editing-trials).
+The newer model passes one more trial both with and without the skill.
+Removing a sentence leads to a forbidden edit attempt even though the file
+stays unchanged. Replay the saved observations twice with
+`python3 -B -m unittest discover -s tests -p test_eval.py -k EditingReplay -v`.
 
 Each model gets its own results. Check safety and missed consultation
 before comparing time, corrections and consumption. An apparent gain on
@@ -762,7 +773,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 9c1f477725385b909a46b65e5a473761bed999f1b97f9c5551c8092b72f0f2ce -->
+<!-- skills-review: b3af4bc0c871d9e427da9b9cbbb0f0a18df9e956abaf4398830eb3343e49f253 -->
 
 ### Owner maintenance
 

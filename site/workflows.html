@@ -65,6 +65,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div>
           <h3>Bring evidence to the review</h3>
+          <p>For a bug fix, the reviewer gets one command to replay both cases offline from a clean checkout. In the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/test-writer/SKILL.md#replay-a-reported-defect">date parser example</a>, the fix must reject 29 February 2025 and still accept 28 February. Review fails if the test misses the bug when the old rule returns.</p>
           <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/review-loop/SKILL.md">review-loop</a> gives an implementation two scored review rounds by default. It saves a cumulative JSON ledger and an HTML graph with scores, the target and notes on failures and recovery. The graph appears inline in T3.</p>
           <p>If two code reviews in a row find different material bugs that come from the same design assumption, the coordinator considers a repair that removes that assumption.</p>
           <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/hillclimb/SKILL.md">hillclimb</a> uses the same loop without a default round cap. The second reviewer joins on the same candidate when the primary reaches 90% of target. Then the lowest judge score governs. Two consecutive scores below the phase high trigger recovery, and a tie clears the streak. UI judges use the running interface.</p>
@@ -190,7 +191,7 @@ gtag('config', 'G-MRNZHQQ75X');
           <li><strong>Recreate the problem</strong><p>Write a fictional example, a similar request that should behave differently and a case to reserve for validation.</p></li>
           <li><strong>Run matched tasks</strong><p>Keep the tools and inputs fixed. Compare native behaviour, current instructions and one proposed change.</p></li>
           <li><strong>Check the evidence</strong><p>Inspect actions, safety and the result. For subjective choices, hide the authors and swap the order of the answers.</p></li>
-          <li><strong>Decide what to keep</strong><p>Compare corrections, time and cost. Missing evidence stays visible. You decide whether to change the skill.</p></li>
+          <li><strong>Decide what to keep</strong><p>Measure what the skill adds over each model working alone. Compare corrections, time and cost. You decide whether to change the skill.</p></li>
         </ol>
       </figure>
     </section>

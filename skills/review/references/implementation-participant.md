@@ -17,6 +17,11 @@ files unless your brief names them.
 4. Never describe your own work, or a check you ran on it, as independent
    review. Your parent obtains review.
 5. Prove each repair with a reproduction, test output, log or file and line.
+   For defects, give one offline command from a clean checkout, fixed dependencies,
+   the smallest failing input and a nearby valid control on the real decision path.
+   Compare independent expectations with observations before and after repair.
+   Restore only the fault in isolation and confirm the test catches it again.
+   Report missing proof.
    For visible behaviour, take a fresh screenshot of the affected state on the
    repaired revision.
 6. Return a product, design or scope decision to your parent with your

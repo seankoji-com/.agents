@@ -1,7 +1,6 @@
 # Assigned reviewer card
 
-This card is your complete review guidance. Read other skill files only if your
-brief names them.
+This card is complete. Read other skill files only if your brief names them.
 
 ## Rules
 
@@ -36,6 +35,9 @@ brief names them.
 
 - Code/backend findings need a reproduction, test output, log or file/line—never
   terminal screenshots.
+- For fixes, replay the failure and nearby valid control offline from a clean
+  checkout when permitted. Fail review for a broken control or missed restored
+  fault. Report gaps.
 - Visible behaviour needs screenshots from the host's browser or device tools.
   Capture each reviewed flow's key states, including passing ones, and every
   visible finding. Give each capture a stable evidence ID.

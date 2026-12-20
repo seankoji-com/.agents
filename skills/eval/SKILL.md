@@ -87,9 +87,10 @@ For a skill edit rerun affected cases and controls. For model or host upgrades
 replay the same frozen suite and packages, including the native arm, on old and
 new versions where available. Compare each version's gain over its own native
 baseline. Use the [history procedure](references/evidence.md#history) before
-claiming drift. Keep controls when adding new failures. A saturated benchmark
+claiming drift. For a worked example, [replay the editing trials](references/evidence.md#replay-the-editing-trials).
+Keep controls when adding new failures. A saturated benchmark
 needs harder cases. Retain prior failures as regressions. Never auto-promote a
-rule or start a scheduled job.
+rule, update durable memory or start a scheduled job from a score.
 
 ## Handback
 

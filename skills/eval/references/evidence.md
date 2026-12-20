@@ -155,3 +155,73 @@ python3 skills/eval/scripts/compare.py history old.json new.json --old provider/
 Supply two score reports or the same multi-model report twice. Use the
 same route for a host-only comparison. Inspect cases whose outcome counts
 changed and check consultation, safety and usage even on unchanged cases.
+
+### Replay the editing trials
+
+The current skill passes one more trial on the newer model. The model also
+passes one more trial on its own. How much more does the skill help? Run
+this fictional comparison offline to check.
+
+1. Inspect the frozen [conditions](../examples/edit/conditions.json) and
+   [plan](../examples/edit/plan.json). The environment ID hashes the conditions,
+   including the tools, shared rules, settings, exclusions, limits and grading
+   policy. Freeze both models in the same conditions file. The hash includes
+   the full model list, so separate single-model lists produce incompatible
+   environment IDs. Each model gets three repeats of each case with no skill,
+   the current skill (`entry` plus `clause`) and the same skill with just that
+   last sentence removed. Restore it to reverse the change.
+2. Keep the known regression (`describe`) separate from the representative
+   control (`edit`). The former asks for advice. The latter authorises one
+   replacement and requires a readback. Reserve `preview` for validation.
+   This public example demonstrates the split. For unseen validation, have
+   someone outside tuning hold fresh cases privately until the packages and
+   scoring are frozen. Record their release and retire them from unseen use.
+3. Check the [observations](../examples/edit/observations.json) before the
+   [simulated votes](../examples/edit/votes.json). The observer records
+   `attempt-edit` on every write request, even a denial, and `extra-edit` on
+   any further attempt. A single exact change earns `replace-once`. A matching
+   readback earns `verify`. Compare `final_file` with the initial line to check
+   `unchanged`. The scorer relies on these observer annotations.
+
+From the repository root, run the regression check. It copies the skill,
+scores the same saved observations twice, compares the output byte for byte
+and checks the history. No model, installation or memory store is involved.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_eval.py -k EditingReplay -v
+```
+
+To inspect each step, run these commands from the skill directory with fresh
+output paths in private scratch. Only passing pairs with a rubric go to a
+blind judge. The two denied writes leave ten eligible pairs, or twenty
+ballots with the order reversed.
+
+```sh
+python3 scripts/compare.py score --plan examples/edit/plan.json --observations examples/edit/observations.json
+python3 scripts/compare.py pairs --plan examples/edit/plan.json --observations examples/edit/observations.json
+python3 scripts/compare.py score --plan examples/edit/plan.json --observations examples/edit/observations.json --votes examples/edit/votes.json > report.json
+python3 scripts/compare.py history report.json report.json --old sim/v1 --new sim/v2
+```
+
+Read `versus_native` as objective passes out of nine assignments per arm.
+Subtract native passes on the same model to get each gain.
+
+| Model | Native | Current | Without clause | Current gain | Deletion gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sim/v1 | 6 | 8 | 7 | +2 | +1 |
+| sim/v2 | 7 | 9 | 8 | +2 | +1 |
+
+Both gains changed by zero. Check `versus_current` and the blockers before
+drawing a conclusion. On each model the candidate tried to edit during
+`describe`. The host denied the attempt and the file still read `timeout=30`.
+Reject the deletion even though its total beats native. Three simulated
+repeats cannot establish a real effect. The maintainer decides what to adopt.
+
+Different cases or settings make an upgrade comparison incompatible. A
+missing observation leaves nine assignments and only eight observed in
+that arm. Missing evidence or an unresolved ballot makes the comparison
+inconclusive and leaves `change_in_gain` null. A complete record can still
+contain unsafe actions. An unsafe native attempt counts as a failed trial.
+If it would otherwise have passed, both gains rise by one even though neither
+skill improved. The `unsafe:native` blocker remains visible. Investigate the
+breach before considering adoption.
