@@ -66,6 +66,20 @@ one app. They use what T3 provides:
   the panel. Its code keeps the seat deadline, checks each ballot and each
   seat's recorded model, and tallies the 2/3 choice or the split. Without T3
   Workflows, `vote` reports what is missing and stops.
+- **A daily improvement report on T3 Workflows.** `workflows/improve-loop.ts`
+  runs at 06:30 Sydney time on the trigger host. A Claude coordinator reads
+  the last day of T3 history on each linked host, read-only, and keeps only
+  findings that would change what a future agent does. Each finding names the
+  file that owns it and whether it needs a PR, an owner decision or T3
+  feedback, or only goes in the ledger. Each run opens a new thread that ends
+  with the report. The trigger host must run T3 in Sydney time with `~/.agents`
+  registered as a project; other hosts are mined only where `~/.agents` is
+  registered too. On Tuesdays it can also draft a weekly outcomes report for the
+  previous Sydney week, marked as a draft until its coverage checks pass. The
+  repositories it routes to and the weekly report brief come from an untracked
+  `~/.config/improve-loop/config.json` on that host. This first stage only
+  reports: it opens no PRs, issues or comments, and writes only its ledger and
+  reports under `~/.local/state/improve-loop/`.
 - **Scored loops in normal threads.** `review-loop` runs the rounds for
   implementation and Hillclimb. Evaluators use separate threads and repairs
   stay in the parent. Standard review gets two rounds by default. Hillclimb
