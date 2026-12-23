@@ -28,7 +28,7 @@ def check(report, model, now):
                 continue  # Disabled windows have no fraction.
             if type(fraction) not in (int, float) or not 0 <= fraction <= 1:
                 return 2, "Invalid AGY quota"
-            if fraction == 0:
+            if round(fraction, 3) == 0:  # Shown as 0.0%, too little to run a task.
                 reset = datetime.fromisoformat(bucket["reset_time"].replace("Z", "+00:00"))
                 if reset <= now:
                     stale = True

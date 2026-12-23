@@ -32,7 +32,8 @@ action. Write any report a person will read for that person.
    skill's folder on the target host. T3 can leave a child on an exhausted
    account in `starting` until the quota resets.
    - Exit 0: quota remains. The message gives the tightest window's share.
-   - Exit 75: exhausted. Skip this pool and report its reset time.
+   - Exit 75: exhausted, or so low it rounds to 0.0%. Skip this pool and
+     report its reset time.
    - Exit 2: unknown, never proof of exhaustion. Record it and continue
      under step 8. A sandbox that hides the AGY login also gives this.
    - The result says nothing about a gateway, burner or other login.

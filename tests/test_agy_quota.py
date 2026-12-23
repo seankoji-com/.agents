@@ -56,6 +56,13 @@ class QuotaTest(unittest.TestCase):
         self.assertEqual(code, 75)
         self.assertIn("2026-01-01T05:00", message)
 
+    def test_a_share_that_rounds_to_zero_is_exhausted(self):
+        for fraction, expected in ((0.00007, 75), (0.0004, 75), (0.0006, 0)):
+            usage = report(dict(id="gemini-5h", remaining_fraction=fraction, reset_time="2026-01-01T05:00:00Z"))
+            code, message = quota.check(usage, "gemini-example", NOW)
+            self.assertEqual(code, expected, fraction)
+            self.assertNotIn(" 0.0%", message)
+
     def test_untrustworthy_reports_are_unknown(self):
         for fraction in (True, -0.1, 1.1, "0.5"):
             usage = report(dict(id="gemini-5h", remaining_fraction=fraction))
