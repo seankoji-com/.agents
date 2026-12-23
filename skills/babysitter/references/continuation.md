@@ -175,6 +175,13 @@ armed watch or enabled auto-merge as progress. When no wake is guaranteed,
 because no event will fire and no authorised schedule exists, report that
 stall-detection gap at handback rather than claiming coverage.
 
+Review bots often edit one progress comment many times, and each edit can wake
+the coordinator. When a wake brings only such an edit, read the PR at most once,
+post nothing and yield. T3 stops a watch after repeated status-only updates;
+re-arm it once. If a wake arrives 60 minutes or more after the bot started and
+there is still no verdict, treat the check as stuck and diagnose it. Silence
+wakes nobody, so the stall-detection gap above still applies.
+
 Transfers need the successor's accepted scope, live task/watch receipt and next
 action before releasing the old watch under host rules. Sending a message or
 creating a thread does not establish transfer. Status replies are yields; final
