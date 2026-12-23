@@ -39,6 +39,12 @@ class QuotaTest(unittest.TestCase):
         self.assertEqual(quota.check(usage, "agy-gemini-example", NOW)[0], 2)
         # A reset time in the past needs a fresh reading.
         self.assertEqual(quota.check(usage, "gpt-example", NOW.replace(day=4))[0], 2)
+        # A past reset on one window never hides another that is still exhausted.
+        for buckets in (usage["command"]["data"]["groups"][0]["buckets"][:2],
+                        usage["command"]["data"]["groups"][0]["buckets"][1::-1]):
+            code, message = quota.check(report(*buckets), "gpt-example", NOW.replace(day=2, hour=12))
+            self.assertEqual(code, 75)
+            self.assertIn("2026-01-03", message)
 
     def test_one_exhausted_window_blocks_and_low_quota_is_shown(self):
         weekly = dict(id="gemini-weekly", remaining_fraction=0.27, reset_time="2026-01-03T00:00:00Z")

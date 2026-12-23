@@ -18,6 +18,7 @@ def check(report, model, now):
         return 2, "Unknown AGY model or usage status"
     resets = []
     remaining = []
+    stale = False
     for group in report["command"]["data"]["groups"]:
         for bucket in group.get("buckets", []):
             if not bucket["id"].startswith(pool + "-"):
@@ -30,11 +31,14 @@ def check(report, model, now):
             if fraction == 0:
                 reset = datetime.fromisoformat(bucket["reset_time"].replace("Z", "+00:00"))
                 if reset <= now:
-                    return 2, "AGY reset needs a fresh reading"
-                resets.append(reset)
+                    stale = True
+                else:
+                    resets.append(reset)
             remaining.append(fraction)
     if resets:
         return 75, f"AGY {pool} quota exhausted. Retry after {max(resets).isoformat()}"
+    if stale:
+        return 2, "AGY reset needs a fresh reading"
     if remaining:
         return 0, f"AGY {pool} quota remaining: {min(remaining):.1%} in the tightest window"
     return 2, "No active AGY quota window"
