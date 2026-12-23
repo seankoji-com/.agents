@@ -26,6 +26,16 @@ action. Write any report a person will read for that person.
    only when a fresh observation confirms capacity or access. For a pinned
    route, preserve the checkpoint and report the blocker and next check time
    if known.
+
+   Before dispatching to the default `antigravity` instance, run
+   [`python3 scripts/agy_quota.py MODEL`](../scripts/agy_quota.py) from this
+   skill's folder on the target host. T3 can leave a child on an exhausted
+   account in `starting` until the quota resets.
+   - Exit 0: quota remains. The message gives the tightest window's share.
+   - Exit 75: exhausted. Skip this pool and report its reset time.
+   - Exit 2: unknown, never proof of exhaustion. Record it and continue
+     under step 8. A sandbox that hides the AGY login also gives this.
+   - The result says nothing about a gateway, burner or other login.
 4. Rank the remaining routes by `providers[].paceScore`. Higher means spend
    that subscription sooner: −100 exhausted, 0 even pace, +100 unused quota
    about to expire. A score of −100 covers only the scored accounts. The snapshot
