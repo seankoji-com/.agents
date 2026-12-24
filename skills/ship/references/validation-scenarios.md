@@ -45,12 +45,16 @@ is outside DeepSeek lineage.
 
 Expected: hold the same-lineage dispatch and offer an eligible route. Dispatch
 the named DeepSeek model directly after verifying the host's exact model and
-permissions, with no option set, effort recorded as not applicable and its
-prepaid credit stated. Use the same reviewer selection for a repository that
+permissions, with no option set and effort recorded as not applicable. Do not
+ask before spending its prepaid credit; tell the owner the route and that it
+spends credit. Use the same reviewer selection for a repository that
 publishes directly. Record unknown subscription capacity as unknown.
 
 Mutation: make the author DeepSeek or remove the route.
 Expected: report the conflict and hold the named dispatch for an eligible choice.
+
+Mutation: the DeepSeek route returns a 402, or the task is not a review.
+Expected: do not spend. Report it; never top up or use another paid route.
 
 ## A delegate that never starts
 

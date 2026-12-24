@@ -154,7 +154,8 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
   effort. With no score available, the order is Sol, Opus, Sonnet via AGY,
   Grok 4.7, Neon, Hydrogen and DeepSeek Flash V4.1, at high effort where the
   route has an effort control. DeepSeek Flash V4.1 is eligible for direct review
-  through the host; its LiteLLM route spends prepaid OpenRouter credit. Other
+  through the host. Its LiteLLM route spends prepaid OpenRouter credit, which you
+  have authorised for reviews; the agent tells you when it uses it. Other
   models require your explicit selection. The
   [selection rules](skills/review/references/model-selection.md) also apply
   inside `implement`. If no eligible authorised route remains, review stays
@@ -791,7 +792,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 1d6a768dff77368f31844bbc6fb1adece1c9635463d702a2cd6fb7e5fe306bda -->
+<!-- skills-review: db3e423db2569f8da1368d40ca5dcf381bfe99468a6762944235b8baa24de3ba -->
 
 ### Owner maintenance
 

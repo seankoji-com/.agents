@@ -38,9 +38,17 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    explicit selection.
    Dispatch DeepSeek Flash V4.1 directly through the host. For T3's OpenCode
    LiteLLM route, verify `litellm/deepseek-v4.1-flash`, set effort under rule 5
-   and apply the T3 permissions rule. This route spends prepaid OpenRouter
-   credit: the coordinator says so before or as it dispatches. Apply DeepSeek
-   family eligibility even when the model runs through a different provider.
+   and apply the T3 permissions rule. Apply DeepSeek family eligibility even
+   when the model runs through a different provider.
+   - This route spends prepaid OpenRouter credit. The owner's standing authority
+     of 24 December 2026 allows it for reviews without asking first. It covers
+     no other purpose or paid route.
+   - When dispatching it, tell the owner the route and that it spends credit.
+   - On a 402 (credit exhausted), stop using it and report. Never top up or
+     switch to another paid route.
+   - Its place in the order is unchanged, so eligible free routes ranked above
+     it go first.
+
    `vote` ballot seats are not reviewers or judges: they follow the fixed roster
    and fallback in its T3 workflow, and this reference does not apply to them.
    When a vote seat is unavailable, that workflow makes the single DeepSeek
