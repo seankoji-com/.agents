@@ -22,15 +22,16 @@ action. Write any report a person will read for that person.
    models the provider actually offers. Lineage follows the model family, not the
    provider alias: Opus and Sonnet stay Anthropic when routed through AGY.
 3. Exclude routes with a confirmed spend cap, rejected upstream credential or
-   exhausted quota. Scope the refusal to the affected route or pool. Reopen it
-   only when a fresh observation confirms capacity or access. For a pinned
-   route, preserve the checkpoint and report the blocker and next check time
-   if known.
+   exhausted quota. Scope the refusal to the affected route or pool. A provider
+   or pool that reports a usage limit stays excluded until its stated reset, including
+   later batches in this run; do not retry it. Otherwise reopen only when a
+   fresh observation confirms capacity or access. For a pinned or
+   user-confirmed route, preserve the checkpoint and report the blocker and next
+   check time if known.
 
-   Before dispatching to the default `antigravity` instance, run
+   Before dispatching to the default `antigravity` instance, also run
    [`python3 scripts/agy_quota.py MODEL`](../scripts/agy_quota.py) from this
-   skill's folder on the target host. T3 can leave a child on an exhausted
-   account in `starting` until the quota resets.
+   skill's folder on the target host.
    - Exit 0: quota remains. The message gives the tightest window's share.
    - Exit 75: exhausted, or so low it rounds to 0.0%. Skip this pool and
      report its reset time.
@@ -67,6 +68,26 @@ action. Write any report a person will read for that person.
    retries or replacements. Account for running children; a snapshot is not a
    reservation. Record the observation time, the chosen provider's score and
    basis, and the reason, not the raw account inventory.
+
+## Confirm the child started
+
+T3 can leave a child on an exhausted or unavailable account, from any provider,
+in `starting` with no error or wake. Check each delegate's start once. This is
+not polling; otherwise follow the returned `next`.
+
+1. Small task: dispatch with a short `mode: 'wait'`. A result or start time
+   passes. A timeout without either leads to step 2.
+2. Otherwise do independent work, then read `task_status` once, a few minutes
+   after dispatch. A read that returns a final result marks it delivered.
+3. No start time by then: `task_cancel`, verify it stopped, record the route as
+   unavailable and use the next eligible route. For a pinned or user-confirmed
+   route, report the blocker instead.
+4. A child with a start time is left running. Never cancel it for being slow.
+5. Skills that dispatch asynchronously, such as `raise-issue`, stay
+   asynchronous. If the turn would end before the check is due, read once just
+   before ending it. With no start time, nothing may wake the thread: tell the
+   user the start is unconfirmed, and check again on the next turn. Cancel only
+   once a few minutes have passed since dispatch.
 
 ## Permission workarounds
 

@@ -98,7 +98,8 @@ one app. They use what T3 provides:
   refusals, ranks eligible providers by quota pace score (`paceScore`) and
   checks current headroom (`headroomNow`) for long tasks. For the default
   Antigravity account it also asks `agy usage` whether the chosen model has quota
-  left, so a delegate does not sit in `starting` until a reset.
+  left, so a delegate does not sit in `starting` until a reset. It also checks
+  once that each delegate started, and replaces or reports one that did not.
 - **PR watching without polling.** `babysitter` uses T3's pull request watch, which
   wakes the agent when checks or reviews change.
 - **Progress and previews you can see.** `ship`, `implement` and `review-loop` show
@@ -151,8 +152,9 @@ The [review](skills/review/SKILL.md) skill applies this in a few rules:
 - Reviewers come from the provider with the best quota pace score once lineage is
   satisfied, then use the model that matches the review's difficulty at high
   effort. With no score available, the order is Sol, Opus, Sonnet via AGY,
-  Grok 4.7, Neon, Hydrogen and DeepSeek Flash V4.1, all at high effort.
-  DeepSeek Flash V4.1 is eligible for direct review through the host. Other
+  Grok 4.7, Neon, Hydrogen and DeepSeek Flash V4.1, at high effort where the
+  route has an effort control. DeepSeek Flash V4.1 is eligible for direct review
+  through the host; its LiteLLM route spends prepaid OpenRouter credit. Other
   models require your explicit selection. The
   [selection rules](skills/review/references/model-selection.md) also apply
   inside `implement`. If no eligible authorised route remains, review stays
@@ -789,7 +791,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 681be8b57077af4727386b7830d58bd4dca5bb0253dcde77313b5578e0c410d8 -->
+<!-- skills-review: 5d63ece303b476ead46d8d1be13d458c43a6859f09987b16a809551fe5b2e408 -->
 
 ### Owner maintenance
 

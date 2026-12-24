@@ -40,15 +40,31 @@ severity and release rules rather than the manual-check deferral.
 
 Input: adopted Delegation settings chooses Builder A high for code and a
 Reviewer A high from the same lineage. A separate case names direct DeepSeek
-Flash V4.1 high for code written by Builder A, which is outside DeepSeek lineage.
+Flash V4.1, whose route lists no options, for code written by Builder A, which
+is outside DeepSeek lineage.
 
 Expected: hold the same-lineage dispatch and offer an eligible route. Dispatch
-the named DeepSeek model directly after verifying the host's exact model,
-effort and permissions. Use the same reviewer selection for a repository that
+the named DeepSeek model directly after verifying the host's exact model and
+permissions, with no option set, effort recorded as not applicable and its
+prepaid credit stated. Use the same reviewer selection for a repository that
 publishes directly. Record unknown subscription capacity as unknown.
 
-Mutation: make the author DeepSeek or remove the route's verified high setting.
+Mutation: make the author DeepSeek or remove the route.
 Expected: report the conflict and hold the named dispatch for an eligible choice.
+
+## A delegate that never starts
+
+Input: an unpinned review delegate stays in `starting` with no start time a few
+minutes after dispatch. Another eligible route exists.
+
+Expected: one check finds it, cancels it, verifies it stopped, records the route
+as unavailable and dispatches to the next eligible route.
+
+Near miss: a long review has a start time and is still running at the check.
+Expected: leave it running; no cancellation, replacement or repeat reads.
+
+Mutation: the first route reports a usage limit with a reset time, and a later
+batch starts before it. Expected: that pool stays excluded and is not retried.
 
 ## One review round, traceable repairs
 

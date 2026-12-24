@@ -90,6 +90,8 @@ before discovery. Keep one queue for all repositories.
 - Refill freed slots with verified independent work. Serialise overlapping
   changes. On shared service failure pause affected dispatch, preserve
   partial work and verify recovery before a bounded retry.
+- End the brief for each launched top-level worker thread by telling it to run
+  [settle](../settle/SKILL.md) when complete. Not for `delegate_task` children.
 
 ## 4. Deliver each fix
 

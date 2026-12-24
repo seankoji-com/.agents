@@ -25,7 +25,7 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    provider cannot win. Match the model inside that provider to the role's
    difficulty. When no candidate is scored, or the tool is absent or erroring,
    keep this static order and record capacity as unknown: Sol high, Opus high,
-   Sonnet high via AGY, Grok 4.7 high, Neon high, Hydrogen high, DeepSeek Flash V4.1 high.
+   Sonnet high via AGY, Grok 4.7 high, Neon high, Hydrogen high, DeepSeek Flash V4.1.
    AGY means the Antigravity provider route, not native Claude or OpenCode.
    Opus and Sonnet share the Anthropic lineage; routing Sonnet through AGY does
    not change it. Skip lineage-ineligible and gated routes.
@@ -37,9 +37,10 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    unlisted model, including Argon and Muse/Wonder Full, requires the user's
    explicit selection.
    Dispatch DeepSeek Flash V4.1 directly through the host. For T3's OpenCode
-   LiteLLM route, verify `litellm/deepseek-v4.1-flash` with `variant: high` and
-   apply the T3 permissions rule. Apply DeepSeek family eligibility even when
-   the model runs through a different provider.
+   LiteLLM route, verify `litellm/deepseek-v4.1-flash`, set effort under rule 5
+   and apply the T3 permissions rule. This route spends prepaid OpenRouter
+   credit: the coordinator says so before or as it dispatches. Apply DeepSeek
+   family eligibility even when the model runs through a different provider.
    `vote` ballot seats are not reviewers or judges: they follow the fixed roster
    and fallback in its T3 workflow, and this reference does not apply to them.
    When a vote seat is unavailable, that workflow makes the single DeepSeek
@@ -77,7 +78,7 @@ gates and score selection.
 | Best-scored provider authored the code | the next best-scored eligible provider |
 | Sonnet via AGY outscores Sol; no lineage conflict | Sonnet high via AGY |
 | Grok 4.7 outscores Sol and Opus; no lineage conflict | Grok 4.7 high |
-| DeepSeek Flash V4.1 is the eligible named reviewer; the host confirms OpenCode LiteLLM high | Dispatch that model directly |
+| DeepSeek Flash V4.1 is the eligible named reviewer; the host lists the OpenCode LiteLLM route with no options | Dispatch it directly with no option; effort is not applicable |
 | DeepSeek materially authored the code; DeepSeek Flash V4.1 is named | Report the family conflict and offer an eligible alternative |
 | No candidate is scored | Sol high, then the static order |
 | Explicitly named Sol; Sol authored | Offer an eligible alternative and hold |

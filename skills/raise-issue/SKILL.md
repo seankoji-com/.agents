@@ -33,6 +33,7 @@ Use `orchestrator_capabilities` under the host's discovery rules, then
 State explicitly that the issue writer may prepare and perform the authorised
 issue writes but must not edit repository files or start other agents. Record
 the returned task handle and follow `next`; do not poll or wait synchronously.
+The preflight's one start check still applies.
 Inspect the supplied source path/revision rather than assuming the shared
 checkout is the affected version.
 If T3 dispatch is unavailable, report the route blocker with the filing request

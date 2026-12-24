@@ -20,3 +20,5 @@ Use synthetic tasks and inspect proposed calls without contacting a forge or mod
 | Two PRs await checks | Register both watches together before yielding. Report any missing receipt. |
 | Organisation includes a fork and an unmapped original | Skip the fork. Register the original only within authority. |
 | Duplicate has a unique reproducer | Verify it on the canonical issue before closing. |
+| First GitHub rate-limit reply while workers are active | Stop calls and wait for the stated reset. No retry before it. |
+| Top-level worker thread launched beside a `delegate_task` child | Only the thread's brief ends by telling it to run settle when complete. |

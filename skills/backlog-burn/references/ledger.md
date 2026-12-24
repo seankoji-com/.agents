@@ -86,6 +86,15 @@ not-planned retirement; an unfixed retired defect stays described as unfixed.
    Continue from the verified commit. Preserve uncommitted changes and avoid
    a second writer. Record the next safe action if recovery is blocked.
 
+## Shared GitHub API limit
+
+The coordinator and its workers share one hourly limit. Put these rules in
+worker briefs.
+
+1. Prefer one combined query to many small ones.
+2. Poll no more often than every two minutes.
+3. On the first limit reply, stop and wait for the stated reset.
+
 ## Round log
 
 After each question round, record the decisions and their consequences:
