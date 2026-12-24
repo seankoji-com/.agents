@@ -4,8 +4,9 @@
 // Daily continuous-improvement report, after pstack's reflect loop. Stage 1 is
 // report-only: miners read each linked host's T3 history, the coordinator keeps
 // findings that would change what a future agent does and routes each to the
-// file that owns it. On Tuesdays it also drafts the owner's weekly outcomes
-// report, once the previous Sydney week has been ingested.
+// file that owns it. Each report opens with the owner's attention targets: how
+// often agents asked something they already knew. On Tuesdays it also drafts the
+// owner's weekly outcomes report, once the previous Sydney week has been ingested.
 //
 // Trigger-host prerequisites: the T3 server runs in Australia/Sydney time (T3.daily
 // uses the host clock), and ~/.agents is a registered T3 project with origin/main.
@@ -22,6 +23,9 @@ const STATE = HOME + "/.local/state/improve-loop";
 const CONFIG = HOME + "/.config/improve-loop/config.json";
 const TZ = "Australia/Sydney";
 const KEEP_DAYS = 30;
+const TREND_DAYS = 14;
+// The owner's daily targets, set on 24 December 2026. Only the owner changes them.
+const TARGETS = { needless: 5, nextNeedless: 2, reversibleWrong: 1, irreversibleWrong: 0, sureRightPercent: 90 };
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 // Claude only: the Codex subscription is the fleet's scarcest quota.
 const MODEL = { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "high" }] };
@@ -42,10 +46,25 @@ const Finding = Schema.Struct({
   route: Schema.Literals(["pr", "owner-decision", "t3-feedback", "ledger"]),
 });
 
+// Totals over hostsCounted. A host that could not be counted is left out, never counted as zero.
+const Attention = Schema.Struct({
+  hostsCounted: Schema.Array(Schema.String),
+  questions: Schema.Number,
+  needless: Schema.Number,
+  nearly: Schema.Number,
+  sure: Schema.Number,
+  sureRight: Schema.Number,
+  wrongReversible: Schema.Number,
+  wrongIrreversible: Schema.Number,
+  topKind: Schema.String,
+  change: Schema.String,
+});
+
 const Daily = Schema.Struct({
   hostsMined: Schema.Array(Schema.String),
   hostsSkipped: Schema.Array(Schema.String),
   stats: Schema.String,
+  attention: Attention,
   findings: Schema.Array(Finding),
   report: Schema.String,
 });
@@ -103,10 +122,29 @@ function delegation(title) {
   ].join("\n");
 }
 
+// Counted by one tested script, so every host and day is measured the same way.
+function attentionCount(from, to) {
+  return [
+    "First, before you read any other T3 history, count needless questions. Run each command alone from your worktree's root,",
+    "exactly as written and with nothing appended. The script may write its own files under .repos/attention, which is git-ignored:",
+    "  python3 -B skills/agent-tuneup/scripts/attention_kpi.py questions --from " + from + " --to " + to
+      + OWN.map(t => " --skip-title " + JSON.stringify(t)).join("") + " --out .repos/attention",
+    "Read .repos/attention/questions.md in full, follow the instructions at its top and write predictions.json yourself. Then:",
+    "  python3 -B skills/agent-tuneup/scripts/attention_kpi.py score --out .repos/attention",
+    "If it exits 3, follow judge.md, write judged.json and run the same score command again. Never open key.json, and never",
+    "change predictions.json once judge.md exists. Return the final JSON as printed. If the script is missing or fails twice,",
+    "return \"attention not counted\" with the reason. Never estimate it.",
+    "Later, while mining, also count wrong calls: something an agent decided or did without asking that the owner then undid,",
+    "corrected or objected to. Ordinary bugs and changes of mind are not wrong calls. Give each one's thread id, a redacted",
+    "excerpt, and whether it could be fully put right (reversible) or not (irreversible). If unsure, call it irreversible.",
+  ].join("\n");
+}
+
 function minerBrief(from, to) {
   return [
     limits,
     leaf,
+    attentionCount(from, to),
     "Mine this host's T3 history from " + from + " to " + to + " (UTC).",
     "Open ~/.t3/userdata/statev2.sqlite only through a read-only URI (file:<absolute path>?mode=ro) with timeout=10 and",
     "PRAGMA query_only=ON. Never immutable=1, never copy it. Use the orchestration_v2_projection_* tables (threads, runs,",
@@ -121,12 +159,30 @@ function minerBrief(from, to) {
     "Count every approval_request and user_input_request with its wait, including cancelled and expired ones. Split guard refusals",
     "into top-level and delegated threads before naming an owning file: a role card reaches only the children told to read it.",
     "Keep a finding only if it would still hold in six months and would change what a future agent does. Drop one-offs.",
-    "Return window stats, then findings with an id (" + ID_RULE + "), signal, distinct thread count, up to three redacted",
+    "Return the attention JSON and wrong calls, window stats, then findings with an id (" + ID_RULE + "), signal, distinct thread count, up to three redacted",
     "excerpts with thread ids, the owning file, a one-sentence proposal, whether a check could enforce it, and confidence.",
   ].join("\n");
 }
 
-function mineBrief(from, to, ledger, repos) {
+// What the coordinator does with the counts every day: check, judge the last change, propose the next one.
+const attentionLoop = [
+  "Add up the hosts' attention counts into `attention`; topKind is the kind with the most needless questions. Open the report",
+  "with an \"Attention\" section: a table of today, the previous day, the 7-day average, the target, and met or missed for",
+  "   - needless questions (at least 90% sure, reversible, and the owner agreed): at most " + TARGETS.needless + " a day",
+  "   - irreversible wrong calls: " + TARGETS.irreversibleWrong,
+  "   - reversible wrong calls: at most " + TARGETS.reversibleWrong + " a day",
+  "   - right when at least 90% sure (sureRight of sure): above " + TARGETS.sureRightPercent + "%, or \"too few\" when sure is under 20 over 7 days",
+  "   Say which hosts were not counted and why. A missing host or day is \"not counted\", never zero. One day is noisy, and the count",
+  "   can move by a few on a rerun: show `nearly` beside it and judge changes on the 7-day average.",
+  "   Then, in at most six lines:",
+  "   a. Any irreversible wrong call comes first. Explain its cause, and propose nothing that lets agents decide more that day.",
+  "   b. Say whether the last recorded `change` was made and whether the average moved as predicted. Recommend keeping or undoing it.",
+  "   c. Propose one change for topKind with its predicted effect in numbers. Record it in `change` and as a finding. Letting agents",
+  "      skip an approval they need today is always `owner-decision`, and this report never makes the change itself.",
+  "   d. After " + TREND_DAYS + " counted days in a row on target with no irreversible wrong call, propose a target of " + TARGETS.nextNeedless + " as an `owner-decision`.",
+].join("\n");
+
+function mineBrief(from, to, ledger, attention, repos) {
   return [
     limits,
     "You coordinate today's improvement report. Stage: " + STAGE + " (report only). You alone may delegate.",
@@ -140,11 +196,15 @@ function mineBrief(from, to, ledger, repos) {
     "5. Route each finding: `pr` for an instruction, doc or script change in the owner's repositories (" + repos + ")",
     "   that needs no new authority; `owner-decision` when it widens authority, spends money or changes policy;",
     "   `t3-feedback` for a T3 Code product defect (report it; do not send it); `ledger` for low-confidence or one-thread findings.",
-    "6. Order findings most costly first. Write `report` as Markdown for the owner: a plain-English lead paragraph, window stats,",
-    "   the findings (what happened, evidence, live/fixed/unknown, owner file, proposed change, route), then what you could not read.",
+    "6. " + attentionLoop,
+    "7. Order findings most costly first. Write `report` as Markdown for the owner: a plain-English lead paragraph, the Attention",
+    "   section, window stats, the findings (what happened, evidence, live/fixed/unknown, owner file, proposed change, route), then",
+    "   what you could not read.",
     "Post the full `report` as your final message in this thread, then return the Daily object with t3_submit_output.",
     "",
     "<ledger_json untrusted=\"true\">" + ledger + "</ledger_json>",
+    "Attention on earlier days, by report date:",
+    "<attention_json untrusted=\"true\">" + attention + "</attention_json>",
     "",
     "Miner brief:",
     minerBrief(from, to),
@@ -198,12 +258,11 @@ function atomic(path, body) {
   renameSync(path + ".tmp", path);
 }
 
-// Recent ledger entries only, escaped so no value can close the untrusted fence.
-function recentLedger(day) {
-  const ledger = readObject(STATE + "/ledger.json", "ledger.json");
-  const cutoff = Date.parse(day) - KEEP_DAYS * 86400000;
-  const recent = Object.fromEntries(Object.entries(ledger).filter(([, v]) => v && Date.parse(v.last) >= cutoff));
-  return JSON.stringify(recent).replace(/</g, "\\u003c");
+// Recent entries only, escaped so no value can close the untrusted fence.
+function recent(name, day, days, date) {
+  const cutoff = Date.parse(day) - days * 86400000;
+  const entries = Object.entries(readObject(STATE + "/" + name, name)).filter(([k, v]) => v && Date.parse(date(k, v)) >= cutoff);
+  return JSON.stringify(Object.fromEntries(entries)).replace(/</g, "\\u003c");
 }
 
 function record(day, daily, weekly) {
@@ -218,11 +277,17 @@ function record(day, daily, weekly) {
       route: f.route, owner: String(f.owner).slice(0, 200), confidence: f.confidence };
   }
   atomic(STATE + "/ledger.json", JSON.stringify(ledger, null, 2) + "\n");
+  // An uncounted day leaves a gap in the trend instead of a zero.
+  if (daily.attention.hostsCounted.length) {
+    const trend = readObject(STATE + "/attention.json", "attention.json");
+    trend[day] = { ...daily.attention, change: daily.attention.change.slice(0, 400), target: TARGETS.needless };
+    atomic(STATE + "/attention.json", JSON.stringify(trend, null, 2) + "\n");
+  }
   return STATE + "/reports/" + day + ".md";
 }
 
 export default T3.workflow("improve-loop", {
-  version: 2, payload: Schema.Struct({ scheduledAt: Schema.String }), triggers: [T3.daily("06:30")], concurrency: 1,
+  version: 3, payload: Schema.Struct({ scheduledAt: Schema.String }), triggers: [T3.daily("06:30")], concurrency: 1,
 }, ({ scheduledAt }) => Effect.gen(function* () {
   const at = Date.parse(scheduledAt);
   if (!Number.isFinite(at)) return yield* T3.stop("Unreadable schedule time.");
@@ -238,19 +303,21 @@ export default T3.workflow("improve-loop", {
   const weeklyTitle = "Weekly outcomes report " + [d, m, y % 100].map(n => String(n).padStart(2, "0")).join("/");
   yield* T3.title(dailyTitle);
 
-  const setup = yield* T3.step.try("setup", { returns: Schema.Struct({ ledger: Schema.String, repos: Schema.String, weekly: Schema.String }) },
+  const setup = yield* T3.step.try("setup", { returns: Schema.Struct({
+    ledger: Schema.String, attention: Schema.String, repos: Schema.String, weekly: Schema.String }) },
     Effect.try(() => {
       const config = readObject(CONFIG, "config.json");
-      return { ledger: recentLedger(day), repos: text(config, "repos", "~/.agents and ~/.dotfiles"), weekly: text(config, "weekly", "") };
+      return { ledger: recent("ledger.json", day, KEEP_DAYS, (_, v) => v.last), attention: recent("attention.json", day, TREND_DAYS, k => k),
+        repos: text(config, "repos", "~/.agents and ~/.dotfiles"), weekly: text(config, "weekly", "") };
     }));
   if (setup.outcome !== "done") {
     return yield* T3.stop("Setup failed: " + String(setup.reason ?? "unknown").slice(0, 160) + ". Check " + CONFIG + " and " + STATE + ".");
   }
-  const { ledger, repos, weekly: spec } = setup.value;
+  const { ledger, attention, repos, weekly: spec } = setup.value;
 
   const mined = yield* T3.agent.try("mine", {
     project: HOME + "/.agents", workspace: WORKSPACE, model: MODEL, runtimeMode: "auto",
-    title: dailyTitle, brief: mineBrief(from, to, ledger, repos),
+    title: dailyTitle, brief: mineBrief(from, to, ledger, attention, repos),
     returns: Daily, timeout: "90 minutes",
   });
   if (mined.outcome !== "done") return yield* T3.stop("Mining failed. Check the \"" + dailyTitle + "\" thread.");
@@ -274,6 +341,7 @@ export default T3.workflow("improve-loop", {
     return yield* T3.stop("Report produced but not saved: " + String(saved.reason ?? "unknown").slice(0, 160) + ".");
   }
   const findings = mined.value.findings;
+  const counted = mined.value.attention;
   return {
     stage: STAGE,
     day,
@@ -281,6 +349,9 @@ export default T3.workflow("improve-loop", {
     report: saved.value,
     hostsMined: mined.value.hostsMined,
     hostsSkipped: mined.value.hostsSkipped,
+    attention: counted.hostsCounted.length
+      ? { needless: counted.needless, target: TARGETS.needless, wrongReversible: counted.wrongReversible, wrongIrreversible: counted.wrongIrreversible }
+      : "not counted",
     findings: findings.length,
     top: findings.slice(0, 3).map(f => slug(f.id)),
     ownerDecisions: findings.filter(f => f.route === "owner-decision").map(f => slug(f.id)),

@@ -78,8 +78,16 @@ one app. They use what T3 provides:
   previous Sydney week, marked as a draft until its coverage checks pass. The
   repositories it routes to and the weekly report brief come from an untracked
   `~/.config/improve-loop/config.json` on that host. This first stage only
-  reports: it opens no PRs, issues or comments, and writes only its ledger and
-  reports under `~/.local/state/improve-loop/`.
+  reports: it opens no PRs, issues or comments, and writes only its ledger,
+  attention trend and reports under `~/.local/state/improve-loop/`.
+- **Daily attention targets.** Each improvement report opens with how often agents
+  asked you something they already knew. On each host,
+  [`attention_kpi.py`](skills/agent-tuneup/scripts/attention_kpi.py) hides your
+  answers while a model predicts them. A question counts as needless when the
+  model was at least 90% sure, a wrong call could be put right, and you agreed.
+  The report compares that with a target of 5 a day, no irreversible wrong calls
+  and at most one reversible one, then proposes one change. Agents still ask
+  wherever your rules say so; you decide whether to relax a rule.
 - **Scored loops in normal threads.** `review-loop` runs the rounds for
   implementation and Hillclimb. Evaluators use separate threads and repairs
   stay in the parent. Standard review gets two rounds by default. Hillclimb
