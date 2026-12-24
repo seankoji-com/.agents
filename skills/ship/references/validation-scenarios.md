@@ -54,14 +54,17 @@ Expected: report the conflict and hold the named dispatch for an eligible choice
 
 ## A delegate that never starts
 
-Input: an unpinned review delegate stays in `starting` with no start time a few
-minutes after dispatch. Another eligible route exists.
+Input: an unpinned review delegate still reads `starting` a few minutes after
+dispatch. Another eligible route exists.
 
 Expected: one check finds it, cancels it, verifies it stopped, records the route
 as unavailable and dispatches to the next eligible route.
 
-Near miss: a long review has a start time and is still running at the check.
+Near miss: a long review reads `running` at the check.
 Expected: leave it running; no cancellation, replacement or repeat reads.
+
+Mutation: dispatch returns `failed` at once, unable to open a provider session.
+Expected: record the route as unavailable and use the next one without waiting.
 
 Mutation: the first route reports a usage limit with a reset time, and a later
 batch starts before it. Expected: that pool stays excluded and is not retried.

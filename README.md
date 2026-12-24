@@ -791,7 +791,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 5d63ece303b476ead46d8d1be13d458c43a6859f09987b16a809551fe5b2e408 -->
+<!-- skills-review: 1d6a768dff77368f31844bbc6fb1adece1c9635463d702a2cd6fb7e5fe306bda -->
 
 ### Owner maintenance
 

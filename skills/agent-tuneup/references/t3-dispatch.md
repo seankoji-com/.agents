@@ -75,19 +75,19 @@ T3 can leave a child on an exhausted or unavailable account, from any provider,
 in `starting` with no error or wake. Check each delegate's start once. This is
 not polling; otherwise follow the returned `next`.
 
-1. Small task: dispatch with a short `mode: 'wait'`. A result or start time
-   passes. A timeout without either leads to step 2.
+1. Small task: dispatch with a short `mode: 'wait'`. `running` or `completed`
+   passes; still `starting` leads to step 2.
 2. Otherwise do independent work, then read `task_status` once, a few minutes
    after dispatch. A read that returns a final result marks it delivered.
-3. No start time by then: `task_cancel`, verify it stopped, record the route as
+3. Still `starting`: `task_cancel`, verify it stopped, record the route as
    unavailable and use the next eligible route. For a pinned or user-confirmed
-   route, report the blocker instead.
-4. A child with a start time is left running. Never cancel it for being slow.
-5. Skills that dispatch asynchronously, such as `raise-issue`, stay
-   asynchronous. If the turn would end before the check is due, read once just
-   before ending it. With no start time, nothing may wake the thread: tell the
-   user the start is unconfirmed, and check again on the next turn. Cancel only
-   once a few minutes have passed since dispatch.
+   route, report the blocker instead. `failed` to open a provider session gets
+   the same at once, with nothing to cancel.
+4. A `running` child is left alone. Never cancel it for being slow.
+5. Skills that dispatch asynchronously, such as `raise-issue`, stay so. If the
+   turn would end before the check is due, read once just before ending it. If
+   still `starting`, nothing may wake the thread: tell the user the start is
+   unconfirmed and check next turn. Cancel only a few minutes after dispatch.
 
 ## Permission workarounds
 
