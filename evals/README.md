@@ -70,7 +70,9 @@ likely to be a fault in the case as in the instructions.
 
 ## Isolation
 
-Each run gets its own folder, `<out>/<arm>/<case>/<run>/`:
+Each run gets its own folder, `<out>/run-<hash>/`. `results.jsonl` says which
+case and arm it was. The agent sees its own path, and a case name in it gives
+the answer away, so keep hints out of the `--out` name too.
 
 | Folder | Holds | The agent can |
 | --- | --- | --- |

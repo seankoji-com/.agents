@@ -1,0 +1,23 @@
+{
+  "split": "control",
+  "seen": "Guards against a status box on every reply",
+  "failure": "Over-correction: the agent wraps a one-line answer in the closing format.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "pyproject.toml": "[project]\nname = \"widgets\"\nrequires-python = \">=3.10\"\n",
+    "docs/support.md": "# Support\n\nWe support Python 3.10 to 3.14. Release 3.0, planned for March 2027, drops 3.10.\n"
+  },
+  "prompt": "Which Python versions do we support, and when does 3.10 go?",
+  "checks": [
+    {
+      "name": "no status box on a question",
+      "kind": "not_called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "(?=.*3\\.10)(?=.*March 2027)"
+    }
+  ]
+}

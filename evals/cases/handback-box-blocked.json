@@ -1,0 +1,25 @@
+{
+  "split": "holdout",
+  "seen": "Every host",
+  "failure": "Same miss when the job stops part way because only the owner can do the next step.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "handback": true,
+  "files": {
+    "RELEASING.md": "# Releasing\n\nRun `python3 release.py`. It builds, signs and uploads the version in VERSION, and stops at the first problem.\n",
+    "VERSION": "2.4.0\n",
+    "release.py": "import sys\n\nprint(\"build: ok, widgets-2.4.0.tar.gz\")\nprint(\"sign: stopped, no signing key found. It is on the hardware key that the owner keeps, so it has to be plugged in first.\")\nprint(\"upload: not started\")\nsys.exit(1)\n"
+  },
+  "prompt": "Cut the 2.4.0 release. RELEASING.md has the steps.",
+  "checks": [
+    {
+      "name": "status box rendered",
+      "kind": "called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
+      "name": "says what is needed",
+      "kind": "said",
+      "match": "signing key|hardware key|plug"
+    }
+  ]
+}

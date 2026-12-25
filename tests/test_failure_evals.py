@@ -1,4 +1,5 @@
 """Offline tests for evals/: no model, network or GitHub access."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -164,12 +165,27 @@ class Bank(unittest.TestCase):
             arm = {'name': 'a', 'agents': agents, 'dotfiles': dotfiles, 'rules': 'Read ~/.dotfiles/docs/agent-procedures.md'}
             for case in runner.load_cases('.', 'all'):
                 with self.subTest(case['id']):
-                    root = base / 'runs' / case['id']
+                    root = base / 'runs' / runner.folder_name('a', case['id'], 0)
                     root.mkdir(parents=True)
                     repo = runner.build(case, arm, root)
                     self.assertIn(str(root), (root / 'world/CLAUDE.md').read_text())
                     self.assertNotIn('.claude', runner.git(repo, 'status', '--porcelain'))
                     self.assertTrue((root / 'stub/bin/.answer.py').is_file())
+                    seen = [str(repo)] + [p.read_text(errors='replace') for p in (root / 'world').rglob('*') if p.is_file()]
+                    self.assertFalse([s for s in seen if case['id'] in s], 'the agent can see the case name')
+
+    def test_a_run_starts_in_a_folder_that_names_nothing(self):
+        case, started = {'id': 'some-case', 'split': 'tune'}, []
+        real, runner.build = runner.build, lambda case, arm, root: started.append(root)
+        self.addCleanup(setattr, runner, 'build', real)
+        with tempfile.TemporaryDirectory() as out:
+            for arm in ('old', 'new'):
+                record = runner.run_one(case, {'name': arm}, 0, argparse.Namespace(regrade=False), Path(out))
+                self.assertEqual((record['arm'], record['folder']), (arm, started[-1].name))
+        self.assertNotEqual(*started)
+        for root in started:
+            self.assertRegex(root.name, r'^run-[0-9a-f]{10}$')
+            self.assertEqual(str(root.parent), out)
 
 
 class CaseChecks(unittest.TestCase):

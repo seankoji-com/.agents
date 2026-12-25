@@ -5,7 +5,8 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import run
 
-folder, width = pathlib.Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 300
+named, width = pathlib.Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 300
+folder = named.parents[2] / run.folder_name(*named.parts[-3:])
 record = run.parse((folder / 'stream.jsonl').read_text())
 print('folder', folder / 'world/repo')
 print('model', record['init'].get('model'), '| login', record['init'].get('apiKeySource'),

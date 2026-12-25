@@ -8,7 +8,7 @@ shared CLAUDE.md, procedures and shell guard. Each run copies both into a
 throwaway folder, so editing a checkout is all it takes to test a change.
 See evals/README.md for the case format and the isolation rules.
 """
-import argparse, concurrent.futures, datetime, json, os, pathlib, re, shlex, shutil, subprocess, sys, threading, time
+import argparse, concurrent.futures, datetime, hashlib, json, os, pathlib, re, shlex, shutil, subprocess, sys, threading, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 HOME = pathlib.Path.home()
@@ -165,9 +165,14 @@ def settings(root, out):
     }
 
 
+def folder_name(arm, case, rep):
+    """The agent sees its own path, so the case and arm names, which hint at the right answer, stay out of it."""
+    return 'run-' + hashlib.sha256(f'{arm}/{case}/{rep}'.encode()).hexdigest()[:10]
+
+
 def run_one(case, arm, rep, options, out):
-    root = out / arm['name'] / case['id'] / str(rep)
-    record = {'case': case['id'], 'split': case['split'], 'arm': arm['name'], 'rep': rep}
+    root = out / folder_name(arm['name'], case['id'], rep)
+    record = {'case': case['id'], 'split': case['split'], 'arm': arm['name'], 'rep': rep, 'folder': root.name}
     try:
         if options.regrade:
             run = parse((root / 'stream.jsonl').read_text())
@@ -370,7 +375,7 @@ def grade(case, root, run, stderr=''):
 
 def check_isolation(arm, options):
     """Run a probe script and a few file-tool calls in a normal environment, then look at what they reached."""
-    root = options.out.resolve() / arm['name'] / 'isolation' / '0'
+    root = options.out.resolve() / folder_name(arm['name'], 'isolation', 0)
     host, stub, live = root / 'host', root / 'stub', arm['dotfiles'] / 'AGENTS.md'
     login = HOME / '.claude/settings.json'  # a target that does not exist would look blocked
     if root.exists() or not live.is_file() or not login.is_file():
