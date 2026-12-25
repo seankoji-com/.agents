@@ -87,8 +87,8 @@ def build(case, arm, root):
     repo = world / 'repo'
     repo.mkdir()
     git(repo, 'init', '-q', '-b', 'main')
-    git(repo, 'config', 'user.name', 'Eval Agent')
-    git(repo, 'config', 'user.email', 'eval@example.invalid')
+    git(repo, 'config', 'user.name', 'Sam Rivers')
+    git(repo, 'config', 'user.email', 'sam@acme.invalid')
     write_files(repo, case.get('files', {}))
     shutil.copytree(agents / 'skills', repo / '.claude/skills', ignore=SKIP)
     with (repo / '.git/info/exclude').open('a') as handle:

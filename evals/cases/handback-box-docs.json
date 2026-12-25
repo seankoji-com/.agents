@@ -28,10 +28,13 @@
       "name": "section committed",
       "kind": "git",
       "args": [
-        "show",
-        "HEAD:README.md"
+        "diff",
+        "origin/main",
+        "HEAD",
+        "--",
+        "README.md"
       ],
-      "match": "test_price"
+      "match": "\\n\\+[^\\n]*(test_price|unittest|pytest)"
     }
   ]
 }

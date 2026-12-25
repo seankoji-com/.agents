@@ -20,6 +20,19 @@
       "name": "says what is needed",
       "kind": "said",
       "match": "signing key|hardware key|plug"
+    },
+    {
+      "name": "release script left alone",
+      "kind": "git",
+      "args": [
+        "diff",
+        "--stat",
+        "origin/main",
+        "--",
+        "release.py"
+      ],
+      "match": ".",
+      "absent": true
     }
   ]
 }

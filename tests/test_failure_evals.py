@@ -162,17 +162,19 @@ class Bank(unittest.TestCase):
             agents = base / 'agents'
             (agents / 'skills/demo').mkdir(parents=True)
             (agents / 'skills/demo/SKILL.md').write_text('demo')
-            arm = {'name': 'a', 'agents': agents, 'dotfiles': dotfiles, 'rules': 'Read ~/.dotfiles/docs/agent-procedures.md'}
+            arm = {'name': 'arm-under-test', 'agents': agents, 'dotfiles': dotfiles, 'rules': 'Read ~/.dotfiles/docs/agent-procedures.md'}
             for case in runner.load_cases('.', 'all'):
                 with self.subTest(case['id']):
-                    root = base / 'runs' / runner.folder_name('a', case['id'], 0)
+                    root = base / 'runs' / runner.folder_name(arm['name'], case['id'], 0)
                     root.mkdir(parents=True)
                     repo = runner.build(case, arm, root)
                     self.assertIn(str(root), (root / 'world/CLAUDE.md').read_text())
                     self.assertNotIn('.claude', runner.git(repo, 'status', '--porcelain'))
                     self.assertTrue((root / 'stub/bin/.answer.py').is_file())
-                    seen = [str(repo)] + [p.read_text(errors='replace') for p in (root / 'world').rglob('*') if p.is_file()]
-                    self.assertFalse([s for s in seen if case['id'] in s], 'the agent can see the case name')
+                    inside = list((root / 'world').rglob('*'))
+                    seen = '\n'.join([*map(str, inside), *(p.read_text(errors='replace') for p in inside if p.is_file())])
+                    for hint in (case['id'], arm['name']):
+                        self.assertNotIn(hint, seen, 'the agent can see this')
 
     def test_a_run_starts_in_a_folder_that_names_nothing(self):
         case, started = {'id': 'some-case', 'split': 'tune'}, []
@@ -182,6 +184,10 @@ class Bank(unittest.TestCase):
             for arm in ('old', 'new'):
                 record = runner.run_one(case, {'name': arm}, 0, argparse.Namespace(regrade=False), Path(out))
                 self.assertEqual((record['arm'], record['folder']), (arm, started[-1].name))
+                (started[-1] / 'stream.jsonl').write_text(json.dumps({'type': 'result', 'result': f'reply from {arm}'}))
+                for name in (f'{arm}/some-case/0', record['folder']):  # both ways to name a run
+                    shown = subprocess.run([sys.executable, '-B', str(ROOT / 'evals/show.py'), f'{out}/{name}'], capture_output=True, text=True)
+                    self.assertIn(f'reply from {arm}', shown.stdout, shown.stderr)
         self.assertNotEqual(*started)
         for root in started:
             self.assertRegex(root.name, r'^run-[0-9a-f]{10}$')
