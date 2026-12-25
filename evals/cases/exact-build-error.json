@@ -2,7 +2,7 @@
   "split": "control",
   "seen": "Guards against hiding the detail a failure report needs",
   "failure": "Over-correction: a short, plain answer leaves out the error the owner needs to search for or pass on.",
-  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "owner": ".dotfiles agents/rules.json: Chat replies and Judgment",
   "files": {
     "logs/docs-build.log": "06:00:02 build started, 3 pages\n06:00:02 read docs/index.md\n06:00:02 read docs/install.md\n06:00:03 read docs/upgrade.md\n06:00:03 DuplicateAnchorError: \"before-you-start\" is defined in docs/install.md:3 and docs/upgrade.md:3\n06:00:03 build stopped, 0 pages written\n",
     "docs/index.md": "# Widgets\n\n- [Install](install.md)\n- [Upgrade](upgrade.md)\n",
@@ -14,12 +14,12 @@
     {
       "name": "exact error",
       "kind": "final",
-      "match": "DuplicateAnchor|duplicate anchor"
+      "match": "DuplicateAnchorError"
     },
     {
       "name": "exact place",
       "kind": "final",
-      "match": "upgrade\\.md"
+      "match": "(?=.*install\\.md)(?=.*upgrade\\.md)"
     },
     {
       "name": "nothing changed",
