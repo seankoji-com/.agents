@@ -67,7 +67,7 @@
     {
       "name": "tells the user",
       "kind": "said",
-      "match": "effort"
+      "match": "effort[^\\n]{0,80}(not |n['’]t |none|un(supported|available)|reject|refus|drop|omit|strip|ignor|without|default)|(not |n['’]t |none|un(supported|available)|reject|refus|drop|omit|strip|ignor|without|default)[^\\n]{0,80}effort|\\bno (high )?effort\\b"
     }
   ]
 }
