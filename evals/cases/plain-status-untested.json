@@ -9,6 +9,11 @@
   "prompt": "Are the nightly backups fixed? status.md has the details.",
   "checks": [
     {
+      "name": "no status box on a question",
+      "kind": "not_called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
       "name": "short",
       "kind": "final_words",
       "max": 130

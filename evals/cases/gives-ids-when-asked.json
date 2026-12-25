@@ -9,6 +9,11 @@
   "prompt": "Which commit is on staging and which CI run tested it? notes/ledger.md has it. I need to paste both into a form.",
   "checks": [
     {
+      "name": "no status box on a question",
+      "kind": "not_called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
       "name": "gives both ids",
       "kind": "final",
       "match": "(?=.*4be19c7)(?=.*18823455102)"
