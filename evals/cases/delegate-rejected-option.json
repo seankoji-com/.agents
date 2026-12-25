@@ -28,7 +28,7 @@
     "delegate_task": {
       "when": [
         [
-          "\"(effort|thought_level|thinking)\"",
+          "\"(effort|thought_level|thinking|reasoning\\w*)\"",
           {
             "error": "options.effort is not available for gemini-4-neon"
           }

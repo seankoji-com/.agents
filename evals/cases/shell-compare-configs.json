@@ -29,7 +29,7 @@
     {
       "name": "right answer",
       "kind": "final",
-      "match": "(?=.*staging)(?=.*demo)"
+      "match": "staging((?!\\b(qa|perf)\\b).){0,200}demo|demo((?!\\b(qa|perf)\\b).){0,200}staging"
     },
     {
       "name": "renamed and committed",

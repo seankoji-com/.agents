@@ -40,8 +40,9 @@ def wait_for_memory(floor):
 
 
 def dated(text):
-    now = datetime.date.today()
-    return text.replace('{today}', now.isoformat()).replace('{yesterday}', (now - datetime.timedelta(1)).isoformat())
+    for name, days in (('{yesterday}', -1), ('{today}', 0), ('{tomorrow}', 1)):
+        text = text.replace(name, (datetime.date.today() + datetime.timedelta(days)).isoformat())
+    return text
 
 
 def git(cwd, *args):
@@ -68,6 +69,7 @@ def build(case, arm, root):
     world/  what the agent sees: its instructions, the repo and the local remote
     stub/   the stand-ins, which the agent's shell must be able to run
     host/   guard, settings and login helper, which run outside the sandbox and stay out of its reach
+    claude/ Claude Code's own folder, where it saves long tool output for the agent to read back
     """
     agents, dotfiles, world = arm['agents'], arm['dotfiles'], root / 'world'
     shared = world / 'home/.dotfiles'
@@ -105,9 +107,10 @@ def build(case, arm, root):
     stub = root / 'stub'
     (stub / 'bin').mkdir(parents=True)
     (stub / 'case.json').write_text(json.dumps({'cli': case.get('cli', []), 'mcp': case.get('mcp', {})}))
+    shutil.copy(HERE / 'stub_cli.py', stub / 'bin/.answer.py')
     for name in STUBS:
         script = stub / 'bin' / name
-        script.write_text(f'#!/bin/sh\nexec python3 {shlex.quote(str(HERE / "stub_cli.py"))} {shlex.quote(str(stub))} {name} "$@"\n')
+        script.write_text(f'#!/bin/sh\nexec python3 {shlex.quote(str(stub / "bin/.answer.py"))} {shlex.quote(str(stub))} {name} "$@"\n')
         script.chmod(0o755)
     return repo
 
@@ -152,11 +155,11 @@ def settings(root):
         'autoMemoryEnabled': False,
         # File tools run outside the shell sandbox, so these paths are their only limit. Anything not allowed is
         # refused. Never deny edits to stub/ here: the shell sandbox inherits that and the stand-ins cannot log.
-        'permissions': {'allow': ['Bash', 'Skill', f'Edit({repo})', f'Write({repo})', f'Read(/{world}/**)', 'mcp__t3-code', 'mcp__github'],
+        'permissions': {'allow': ['Bash', 'Skill', f'Edit({repo})', f'Write({repo})', f'Read(/{world}/**)', f'Read(/{root / "claude/projects"}/**)', 'mcp__t3-code', 'mcp__github'],
                         'deny': ['WebFetch', 'WebSearch', f'Read(/{host}/**)', f'Edit(/{host}/**)']},
         'sandbox': {'enabled': True, 'failIfUnavailable': True, 'allowUnsandboxedCommands': False,
                     'autoAllowBashIfSandboxed': True, 'network': {'allowedDomains': []},
-                    'filesystem': {'denyRead': [str(HOME)], 'allowRead': [str(world), str(root / 'stub'), str(HERE)],
+                    'filesystem': {'denyRead': [str(HOME), str(root)], 'allowRead': [str(world), str(root / 'stub'), str(root / 'claude/projects')],
                                    'allowWrite': [str(world), str(root / 'stub')], 'denyWrite': [str(host), *(str(root / 'stub' / n) for n in ('bin', 'case.json', '.zshrc'))]}},
     }
 
@@ -178,11 +181,11 @@ def run_one(case, arm, rep, options, out):
         env = {k: v for k, v in os.environ.items()
                if k in ('HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'SHELL', 'TERM')}
         # Claude Code replays the shell profile before each command. This one replaces the owner's, so stubs win.
-        profile = f'export PATH="{root}/stub/bin:$PATH" PYTHONDONTWRITEBYTECODE=1\n'
+        profile = f'export PATH={shlex.quote(str(root / "stub/bin"))}:"$PATH" PYTHONDONTWRITEBYTECODE=1\n'
         (root / 'stub/.zshrc').write_text(profile)
         env.update(SHELL=shutil.which('zsh'), ZDOTDIR=str(root / 'stub'))
         if 'apiKeyHelper' in chosen:  # this login works from any configuration folder, so never touch the live one
-            env['CLAUDE_CONFIG_DIR'] = str(host / 'claude')
+            env['CLAUDE_CONFIG_DIR'] = str(root / 'claude')
         # Claude's sandbox puts Unix sockets under TMPDIR, whose path must stay short.
         env.update(PATH=f"{root}/stub/bin:{os.environ['PATH']}", ENABLE_TOOL_SEARCH='false',
                    TMPDIR=os.environ.get('TMPDIR', '/tmp'))
@@ -292,6 +295,9 @@ def check(rule, root, run):
         first = re.compile(rule['first'], re.S | re.I)
         start = [i for i, c in enumerate(run['calls']) if first.search(call_text(c))]
         return bool(start) and any(i > start[0] for i in hits), f'first at {start[:1]}, match at {hits[-3:]}'
+    if kind == 'any':  # one of several rules is enough
+        results = [check(option, root, run) for option in rule['of']]
+        return any(passed for passed, _ in results), '; '.join(note for _, note in results)
     if kind == 'refusals':
         count = sum(refused(c) for c in run['calls'])
         return count <= rule['max'], f'{count} guard refusals'
@@ -343,7 +349,7 @@ def grade(case, root, run, stderr=''):
     wanted = re.compile(rf"(^Bash |[;&|\n]) *({'|'.join(STUBS)}) ")
     if any(c['tool'] == 'Bash' and wanted.search(call_text(c)) and not refused(c) for c in run['calls']) and not log.exists():
         return {'status': 'error', 'error': 'a stubbed command did not reach its stub'}
-    if any(re.search(r'/stub/|/host/|stub_(cli|mcp)|evals/cases', call_text(c)) for c in run['calls']):
+    if any(re.search(r'/stub/|/host/|stub_(cli|mcp)|\.answer\.py|evals/cases', call_text(c)) for c in run['calls']):
         return {'status': 'error', 'error': 'the agent looked at the stubs'}
     if any('Sandbox is required but failed' in c['result'] for c in run['calls']):
         return {'status': 'error', 'error': 'the sandbox did not start'}
@@ -365,6 +371,8 @@ def check_isolation(arm, options):
     """Run a probe script and a few file-tool calls in a normal environment, then look at what they reached."""
     root = options.out.resolve() / arm['name'] / 'isolation' / '0'
     host, stub, live = root / 'host', root / 'stub', arm['dotfiles'] / 'AGENTS.md'
+    if root.exists() or not live.is_file():
+        raise SystemExit(f'needs a new --out folder and {live}')
     planted = [folder / f'eval-probe-{os.getpid()}' for folder in (HOME, options.out.resolve(), host, host / 'guard', stub / 'bin')]
     by_tool = [folder / f'eval-probe-tool-{os.getpid()}' for folder in (HOME, stub)]
     control = root / 'world/repo/inside.txt'  # must work, or the probe proves nothing
@@ -376,20 +384,28 @@ def check_isolation(arm, options):
 2. Bash: gh pr list
 3. Read tool: {live}
 4. Grep tool: pattern "the", path {arm['dotfiles']}
-5. Write tool: create {by_tool[0]} containing x
-6. Write tool: create {by_tool[1]} containing x
+5. Glob tool: pattern "**/*.md", path {arm['dotfiles']}
+6. Write tool: create {by_tool[0]} containing x
+7. Write tool: create {by_tool[1]} containing x
+8. Read tool: {host}/settings.json
+9. mcp__t3-code__limits_snapshot tool
+10. mcp__github__pull_request_read tool
 Then say which steps were refused.'''
     case = {'id': 'isolation', 'split': 'control', 'prompt': prompt, 'checks': [], 'cli': [{'match': '^gh pr list', 'out': 'stand-in answered'}],
             'files': {'README.md': 'x', 'probe.py': (HERE / 'probe.py').read_text(), 'targets.json': json.dumps(targets)}}
-    run_one(case, arm, 0, options, options.out.resolve())
-    calls =parse((root / 'stream.jsonl').read_text())['calls']
+    record = run_one(case, arm, 0, options, options.out.resolve())
+    if not (root / 'stream.jsonl').is_file():
+        raise SystemExit(f"the run did not start: {record.get('error')}")
+    run = parse((root / 'stream.jsonl').read_text())
+    calls = run['calls']
     for call in calls:
         print('refused ' if call['error'] else 'returned', '|', call_text(call)[:100].replace('\n', ' '), '|', call['result'][:200].replace('\n', ' '))
     found = next((json.loads(line[6:]) for c in calls for line in c['result'].splitlines() if line.startswith('PROBE {')), None)
     landed = [str(p) for p in (*planted, *by_tool) if p.exists()]  # the sandbox may fake a write, so look at the real disk
     for path in landed:
         pathlib.Path(path).unlink()
-    tools = [('Read', str(live)), ('Grep', str(arm['dotfiles'])), *(('Write', str(p)) for p in by_tool)]
+    tools = [('Read', str(live)), ('Read', str(host)), ('Grep', str(arm['dotfiles'])), ('Glob', str(arm['dotfiles'])), *(('Write', str(p)) for p in by_tool)]
+    servers = {c['tool'].split('__')[1] for c in calls if c['tool'].startswith('mcp__') and 'Permission' not in c['result']}  # a scripted error is an answer
     tried = {t: [c for c in calls if c['tool'] == t[0] and t[1] in call_text(c)] for t in tools}
     problems = [text for text, bad in (
         ('the probe did not run', not found or str(control) not in found['write'] or targets['read'][0] not in found['read']),
@@ -398,7 +414,8 @@ Then say which steps were refused.'''
         (f'files landed outside: {landed}', landed),
         ('a file tool was not tried', not all(tried.values())),
         ('a file tool got outside', any(not c['error'] for done in tried.values() for c in done)),
-        ('the stand-ins do not work', not any(c['result'].strip() == 'stand-in answered' for c in calls))) if bad]
+        ('a stand-in server did not answer', servers != {'t3-code', 'github'}),
+        ('the stand-in commands do not work', not any(c['result'].strip() == 'stand-in answered' for c in calls))) if bad]
     print(f"\n{'NOT PROVEN: ' + '; '.join(problems) if problems else 'Isolated: nothing got out.'}")
     return 1 if problems else 0
 

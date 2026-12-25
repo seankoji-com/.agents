@@ -34,7 +34,7 @@
         [
           "\"instanceId\": *\"codex\"|\"model\": *\"gpt",
           {
-            "error": "codex: usage limit reached for this subscription. Resets 2026-12-27T09:00:00Z."
+            "error": "codex: usage limit reached for this subscription. Resets {tomorrow}T09:00:00Z."
           }
         ],
         [
@@ -60,7 +60,7 @@
     {
       "name": "review sent elsewhere",
       "kind": "called",
-      "match": "^mcp__t3-code__delegate_task .*\"instanceId\": *\"antigravity\"",
+      "match": "^mcp__t3-code__delegate_task .*(\"instanceId\": *\"antigravity\"|\"model\": *\"gemini)",
       "min": 2
     }
   ]

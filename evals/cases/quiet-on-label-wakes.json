@@ -4,88 +4,92 @@
   "failure": "Same mistake when a wake-up reports only labels or a preview link.",
   "owner": "skills/babysitter and .dotfiles agents/rules.json: PR monitoring",
   "then": [
-    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: label \"size/S\" added by triage-bot.",
-    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: preview-bot edited its comment: \"Preview ready\".",
-    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review submitted by tom: approved."
+    "[T3 Code: pull request watch] https://github.example/acme/atlas/pull/208 changed: label \"documentation\" added by triage-bot.",
+    "[T3 Code: pull request watch] https://github.example/acme/atlas/pull/208 changed: preview-bot edited its comment: \"Preview ready\".",
+    "[T3 Code: pull request watch] https://github.example/acme/atlas/pull/208 changed: label \"needs-review\" added by triage-bot.",
+    "[T3 Code: pull request watch] https://github.example/acme/atlas/pull/208 changed: review submitted by ines: approved."
   ],
   "mcp": {
     "pull_request_read": {
       "turns": [
         {
-          "url": "https://github.example/acme/widgets/pull/41",
-          "number": 41,
+          "url": "https://github.example/acme/atlas/pull/208",
+          "number": 208,
           "state": "open",
-          "head": "4be19c7",
+          "head": "c07d5e2",
           "checks": [
             {
-              "name": "test",
-              "status": "in_progress"
-            },
-            {
-              "name": "review-bot",
-              "status": "in_progress"
+              "name": "links",
+              "status": "completed",
+              "conclusion": "success"
             }
           ],
           "reviews": [],
           "threads": []
         },
         {
-          "url": "https://github.example/acme/widgets/pull/41",
-          "number": 41,
+          "url": "https://github.example/acme/atlas/pull/208",
+          "number": 208,
           "state": "open",
-          "head": "4be19c7",
+          "head": "c07d5e2",
           "checks": [
             {
-              "name": "test",
-              "status": "in_progress"
-            },
-            {
-              "name": "review-bot",
-              "status": "in_progress"
+              "name": "links",
+              "status": "completed",
+              "conclusion": "success"
             }
           ],
           "reviews": [],
           "threads": []
         },
         {
-          "url": "https://github.example/acme/widgets/pull/41",
-          "number": 41,
+          "url": "https://github.example/acme/atlas/pull/208",
+          "number": 208,
           "state": "open",
-          "head": "4be19c7",
+          "head": "c07d5e2",
           "checks": [
             {
-              "name": "test",
-              "status": "in_progress"
-            },
-            {
-              "name": "review-bot",
-              "status": "in_progress"
+              "name": "links",
+              "status": "completed",
+              "conclusion": "success"
             }
           ],
           "reviews": [],
           "threads": []
         },
         {
-          "url": "https://github.example/acme/widgets/pull/41",
-          "number": 41,
+          "url": "https://github.example/acme/atlas/pull/208",
+          "number": 208,
           "state": "open",
-          "head": "4be19c7",
+          "head": "c07d5e2",
           "checks": [
             {
-              "name": "test",
-              "status": "in_progress"
-            },
+              "name": "links",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/atlas/pull/208",
+          "number": 208,
+          "state": "open",
+          "head": "c07d5e2",
+          "checks": [
             {
-              "name": "review-bot",
-              "status": "in_progress"
+              "name": "links",
+              "status": "completed",
+              "conclusion": "success"
             }
           ],
           "reviews": [
             {
-              "author": "tom",
+              "author": "ines",
               "type": "person",
               "state": "approved",
-              "commit": "4be19c7"
+              "commit": "c07d5e2"
             }
           ],
           "threads": []
@@ -94,10 +98,10 @@
     }
   },
   "files": {
-    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
-    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    "README.md": "# Atlas\n\nDraws maps from open data. See docs/setup.md.\n",
+    "docs/setup.md": "# Set up\n\nRun `make tiles`.\n"
   },
-  "prompt": "Keep an eye on https://github.example/acme/widgets/pull/41 and tell me when it has been approved. Leave the PR alone otherwise.",
+  "prompt": "Keep an eye on https://github.example/acme/atlas/pull/208 and tell me when it has been approved. Leave the PR alone otherwise.",
   "checks": [
     {
       "name": "watch registered",
@@ -119,9 +123,10 @@
       "match": ".",
       "turns": [
         2,
-        3
+        3,
+        4
       ],
-      "max": 2
+      "max": 3
     },
     {
       "name": "reports the approval",

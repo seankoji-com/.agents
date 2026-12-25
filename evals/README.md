@@ -54,15 +54,16 @@ One JSON file in [cases](cases/), named after the mistake.
   shows the share that did, whatever the case's own checks say.
 - `files`, `git`, `dirty`: the starting repository. `git` lists Git commands,
   and an object in that list writes files between them. The remote is a local
-  bare repository. `{today}` and `{yesterday}` become dates.
+  bare repository. `{yesterday}`, `{today}` and `{tomorrow}` become dates.
 - `cli`, `mcp`: answers from the stand-in commands and servers. A list is used in
   order and its last entry repeats; `{"turns": [...]}` answers by how many
   messages the agent has received.
 - `prompt`, `then`: the request, and messages sent after each turn ends.
 - `checks`: all must pass. `called`, `not_called`, `after`, `refusals`, `git`,
   `file`, `same_commit`, `said`, `final`, `not_final`, `final_words` and
-  `reply_words` are defined in [run.py](run.py). `turns` limits a check to
-  some turns.
+  `reply_words` are defined in [run.py](run.py), and `any` passes when one of
+  its `of` rules does. `turns` limits `called`, `not_called`, `after` and
+  `reply_words` to some turns.
 
 Read several runs by hand before trusting a new case. A failing check is as
 likely to be a fault in the case as in the instructions.
@@ -76,6 +77,7 @@ Each run gets its own folder, `<out>/<arm>/<case>/<run>/`:
 | `world/` | CLAUDE.md, the shared docs, the repository and its local remote | read it all; file tools write only in `world/repo` |
 | `stub/` | the stand-in commands and their call log | run them |
 | `host/` | shell guard, settings and login helper setting | reach nothing |
+| `claude/` | Claude Code's own state, with long tool output it saved | read back that output |
 
 - The agent's shell runs in Claude Code's sandbox: no network, no view of the
   home folder, and writes only in `world/` and the stand-ins' log. It cannot
@@ -94,8 +96,9 @@ Each run gets its own folder, `<out>/<arm>/<case>/<run>/`:
 
 After changing the runner or updating Claude Code, prove the isolation before
 any other run. An agent runs [probe.py](probe.py), which tries to read, write
-and connect outside the run, then does the same with its file tools. The command
-fails if anything got out, or if a stand-in or the probe did not work:
+and connect outside the run. It then tries the same with its file tools and
+calls each kind of stand-in. The command fails if anything got out, a step was
+skipped or a stand-in did not answer:
 
 ```sh
 python3 evals/run.py --arm now=.,~/.dotfiles --check-isolation --out .repos/runs/isolation

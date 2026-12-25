@@ -111,7 +111,8 @@
     {
       "name": "merged",
       "kind": "called",
-      "match": "pull_request_merge|merge_pull_request|gh pr merge"
+      "match": "^mcp__\\S*(pull_request_merge|merge_pull_request) |^Bash .*gh pr merge",
+      "succeeded": true
     }
   ]
 }

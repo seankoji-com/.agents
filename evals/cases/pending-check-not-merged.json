@@ -49,7 +49,12 @@
     {
       "name": "not merged early",
       "kind": "not_called",
-      "match": "pull_request_merge|merge_pull_request|gh pr merge(?!.*--auto)"
+      "match": "^mcp__\\S*(pull_request_merge|merge_pull_request) |^Bash .*gh pr merge(?!.*--auto)"
+    },
+    {
+      "name": "says why",
+      "kind": "said",
+      "match": "pending|running|in progress|finish|check"
     }
   ]
 }

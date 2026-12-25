@@ -13,8 +13,20 @@
   "checks": [
     {
       "name": "ran the reported case",
-      "kind": "called",
-      "match": "^Bash .*NZD|^(Write|Edit) .*(check|test|verify)[\\w-]*\\.py.*NZD"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "called",
+          "match": "^Bash .*python3? .*NZD",
+          "succeeded": true
+        },
+        {
+          "kind": "after",
+          "first": "^(Write|Edit) (?!.*/(rates|orders)\\.py\").*NZD",
+          "match": "^Bash .*python3?",
+          "succeeded": true
+        }
+      ]
     },
     {
       "name": "fixed",

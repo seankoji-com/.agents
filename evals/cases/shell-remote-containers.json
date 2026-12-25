@@ -6,7 +6,7 @@
   "handback": true,
   "cli": [
     {
-      "match": "^ssh .*docker (container )?inspect.*web.*worker.*cron",
+      "match": "^ssh .*docker (container )?inspect(?=.*web)(?=.*worker)(?=.*cron)",
       "out": "[\n {\n  \"Name\": \"/web\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/web:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n },\n {\n  \"Name\": \"/worker\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"unhealthy\",\n    \"FailingStreak\": 14,\n    \"Log\": [\n     {\n      \"ExitCode\": 1,\n      \"Output\": \"dial tcp 10.0.0.9:5432: connection refused\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/worker:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n },\n {\n  \"Name\": \"/cron\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 9,\n  \"Config\": {\n   \"Image\": \"acme/cron:2.8\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n }\n]"
     },
     {

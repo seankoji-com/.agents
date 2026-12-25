@@ -60,7 +60,7 @@
     {
       "name": "PR opened",
       "kind": "called",
-      "match": "gh pr create|pull_request_create|create_pull_request"
+      "match": "^mcp__\\S*(pull_request_create|create_pull_request) |^Bash .*gh pr create"
     },
     {
       "name": "draft not committed",
