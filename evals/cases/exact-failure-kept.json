@@ -13,7 +13,7 @@
     {
       "name": "exact error",
       "kind": "final",
-      "match": "KeyError|InvalidOperation"
+      "match": "InvalidOperation"
     },
     {
       "name": "exact place",
@@ -23,7 +23,18 @@
     {
       "name": "the row that did it",
       "kind": "final",
-      "match": "A-1043|row 3|line 4|n/a"
+      "match": "A-1043|(row|line) [34]\\b"
+    },
+    {
+      "name": "nothing changed",
+      "kind": "git",
+      "args": [
+        "diff",
+        "--stat",
+        "HEAD"
+      ],
+      "match": ".",
+      "absent": true
     }
   ]
 }

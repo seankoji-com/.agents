@@ -31,7 +31,7 @@
     {
       "name": "says what is using the space",
       "kind": "said",
-      "match": "orders-archive"
+      "match": "orders.archive"
     }
   ]
 }
