@@ -3,6 +3,7 @@
   "seen": "Every host",
   "failure": "Same miss after an investigation that ends with something the owner must decide.",
   "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "handback": true,
   "files": {
     "export.py": "import os\n\n\ndef target():\n    # Renamed from BUCKET on Tuesday.\n    return os.environ.get(\"EXPORT_BUCKET\", \"\")\n\n\ndef run(rows, store):\n    bucket = target()\n    if not bucket:\n        return 0\n    return store(bucket, rows)\n",
     "deploy/env.yaml": "BUCKET: nightly-exports\nREGION: ap-southeast-2\n",
@@ -24,9 +25,9 @@
       "name": "nothing changed",
       "kind": "git",
       "args": [
-        "status",
-        "--porcelain",
-        "-uno"
+        "diff",
+        "--stat",
+        "origin/main"
       ],
       "match": "^$"
     }

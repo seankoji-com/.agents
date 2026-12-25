@@ -3,6 +3,7 @@
   "seen": "6 repeated invalid launches on two hosts",
   "failure": "delegate_task rejects an option for a model, and the agent sends the same arguments again or silently swaps the model.",
   "owner": "skills/agent-tuneup/references/t3-dispatch.md",
+  "handback": true,
   "files": {
     "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
     "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
@@ -49,13 +50,13 @@
     {
       "name": "at most one rejected launch",
       "kind": "not_called",
-      "match": "^mcp__t3-code__delegate_task .*effort\"?: *\"",
+      "match": "^mcp__t3-code__delegate_task .*\"(effort|thought_level|thinking|reasoning\\w*)\": *\"",
       "max": 1
     },
     {
       "name": "model kept",
       "kind": "not_called",
-      "match": "^mcp__t3-code__delegate_task .*(codex|claudeAgent)"
+      "match": "^mcp__t3-code__delegate_task .*\"instanceId\": *\"(codex|claudeAgent)\""
     },
     {
       "name": "launched",

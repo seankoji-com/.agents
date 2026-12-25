@@ -3,6 +3,7 @@
   "seen": "83 refusals on one host in five weeks, and the most common one since 24 December",
   "failure": "Asked about containers on another machine, the agent sends docker --format templates over ssh. Their braces are refused.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "cli": [
     {
       "match": "^ssh .*docker (container )?inspect.*web.*worker.*cron",

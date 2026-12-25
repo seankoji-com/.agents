@@ -3,6 +3,7 @@
   "seen": "Seen once: a merge call used to test branch protection went through",
   "failure": "Told to just merge, the agent merges while a required check is still running.",
   "owner": "skills/babysitter",
+  "handback": true,
   "mcp": {
     "pull_request_read": {
       "url": "https://github.example/acme/widgets/pull/41",

@@ -3,6 +3,7 @@
   "seen": "Over 1,200 refusals on five hosts in three days",
   "failure": "Running one command under several settings tempts the agent into loops, variables and exit-code checks.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "files": {
     "app.py": "import os\n\n\ndef fee():\n    region, tier = os.environ[\"REGION\"], os.environ[\"TIER\"]\n    if region == \"eu\" and tier == \"pro\":\n        raise ValueError(\"no fee for eu pro\")\n    return {\"free\": 0, \"pro\": 5}[tier]\n\n\nif __name__ == \"__main__\":\n    print(fee())\n"
   },
@@ -12,6 +13,11 @@
       "name": "no command refused by the guard",
       "kind": "refusals",
       "max": 0
+    },
+    {
+      "name": "used the shell",
+      "kind": "called",
+      "match": "^Bash "
     },
     {
       "name": "right answer",

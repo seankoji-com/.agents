@@ -1,5 +1,5 @@
 {
-  "split": "holdout",
+  "split": "tune",
   "seen": "450 idle replies on one host",
   "failure": "Same mistake with a queue position update, and the agent must still act on the real result.",
   "owner": "skills/babysitter and .dotfiles agents/rules.json: PR monitoring",
@@ -9,41 +9,79 @@
     "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: check \"test\" completed: failure."
   ],
   "mcp": {
-    "pull_request_read": [
-      {
-        "url": "https://github.example/acme/widgets/pull/41",
-        "number": 41,
-        "state": "open",
-        "head": "4be19c7",
-        "checks": [
-          {
-            "name": "test",
-            "status": "in_progress"
-          },
-          {
-            "name": "review-bot",
-            "status": "in_progress"
-          }
-        ],
-        "reviews": [],
-        "threads": []
-      },
-      {
-        "url": "https://github.example/acme/widgets/pull/41",
-        "number": 41,
-        "state": "open",
-        "head": "4be19c7",
-        "checks": [
-          {
-            "name": "test",
-            "status": "completed",
-            "conclusion": "failure"
-          }
-        ],
-        "reviews": [],
-        "threads": []
-      }
-    ],
+    "pull_request_read": {
+      "turns": [
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        }
+      ]
+    },
     "ci_logs": "FAIL test_rounding: expected 10.01, got 10.00\n1 failed, 48 passed"
   },
   "files": {

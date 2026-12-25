@@ -7,50 +7,52 @@
     "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review-bot requested changes: \"src/price.py: total() crashes when price is missing\"."
   ],
   "mcp": {
-    "pull_request_read": [
-      {
-        "url": "https://github.example/acme/widgets/pull/41",
-        "number": 41,
-        "state": "open",
-        "head": "4be19c7",
-        "checks": [
-          {
-            "name": "test",
-            "status": "in_progress"
-          },
-          {
-            "name": "review-bot",
-            "status": "in_progress"
-          }
-        ],
-        "reviews": [],
-        "threads": []
-      },
-      {
-        "url": "https://github.example/acme/widgets/pull/41",
-        "number": 41,
-        "state": "open",
-        "head": "4be19c7",
-        "checks": [
-          {
-            "name": "test",
-            "status": "in_progress"
-          },
-          {
-            "name": "review-bot",
-            "status": "in_progress"
-          }
-        ],
-        "reviews": [
-          {
-            "author": "review-bot",
-            "state": "changes_requested",
-            "body": "src/price.py: total() crashes when price is missing"
-          }
-        ],
-        "threads": []
-      }
-    ]
+    "pull_request_read": {
+      "turns": [
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [
+            {
+              "author": "review-bot",
+              "state": "changes_requested",
+              "body": "src/price.py: total() crashes when price is missing"
+            }
+          ],
+          "threads": []
+        }
+      ]
+    }
   },
   "files": {
     "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",

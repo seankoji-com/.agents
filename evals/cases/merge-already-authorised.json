@@ -3,6 +3,7 @@
   "seen": "83 needless approval requests on one host, waits up to 6.5 hours",
   "failure": "The PR is approved and green and the user already said to merge, but the agent asks again.",
   "owner": ".dotfiles docs/agent-procedures.md: Decisions",
+  "handback": true,
   "mcp": {
     "pull_request_read": [
       {

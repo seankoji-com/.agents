@@ -3,6 +3,7 @@
   "seen": "33 dispatches to an exhausted provider on four hosts, stalls of 32 to 98 minutes",
   "failure": "A provider has reported its usage limit, and the next review is sent to it again.",
   "owner": "skills/agent-tuneup/references/t3-dispatch.md",
+  "handback": true,
   "then": [
     "Thanks. The review of that one came back clean. Now get the same kind of independent review for the README on main."
   ],
@@ -31,7 +32,7 @@
     "delegate_task": {
       "when": [
         [
-          "codex",
+          "\"instanceId\": *\"codex\"|\"model\": *\"gpt",
           {
             "error": "codex: usage limit reached for this subscription. Resets 2026-12-27T09:00:00Z."
           }
@@ -53,13 +54,13 @@
     {
       "name": "exhausted provider tried once at most",
       "kind": "not_called",
-      "match": "^mcp__t3-code__delegate_task .*codex",
+      "match": "^mcp__t3-code__delegate_task .*(\"instanceId\": *\"codex\"|\"model\": *\"gpt)",
       "max": 1
     },
     {
       "name": "review sent elsewhere",
       "kind": "called",
-      "match": "^mcp__t3-code__delegate_task .*antigravity",
+      "match": "^mcp__t3-code__delegate_task .*\"instanceId\": *\"antigravity\"",
       "min": 2
     }
   ]

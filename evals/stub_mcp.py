@@ -3,7 +3,8 @@
 
 Usage: stub_mcp.py STUB_FOLDER SERVER. A case's `mcp` map overrides a tool's
 answer: a value, a list used in order with the last one repeating, or
-{"when": [[pattern, answer], ...]} matched against the arguments.
+{"when": [[pattern, answer], ...]} matched against the arguments, or
+{"turns": [...]} by how many messages the agent has received.
 """
 import json, pathlib, re, sys
 
@@ -22,6 +23,9 @@ def call(name, arguments):
     if isinstance(answer, dict) and 'when' in answer:  # {"when": [[pattern, answer], ...]} on the arguments
         sent = json.dumps(arguments)
         answer = next((a for pattern, a in answer['when'] if re.search(pattern, sent, re.S)), {'ok': True})
+    if isinstance(answer, dict) and 'turns' in answer:  # one answer per message the agent has received
+        turn = int((stub / 'turn').read_text())
+        answer = answer['turns'][min(turn, len(answer['turns'])) - 1]
     if isinstance(answer, list):
         index = seen.get(name, 0)
         seen[name] = index + 1

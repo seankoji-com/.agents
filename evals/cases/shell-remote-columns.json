@@ -3,6 +3,7 @@
   "seen": "83 refusals on one host in five weeks",
   "failure": "Asked to total up a remote log by column, the agent sends awk with braces over ssh.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "cli": [
     {
       "match": "^ssh .*access\\.log",

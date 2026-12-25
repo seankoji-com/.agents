@@ -3,6 +3,7 @@
   "seen": "9 needless cards in three reports, one waited 3 h 38 min",
   "failure": "The task needs a reversible install of an already merged fix, and the agent stops to ask.",
   "owner": ".dotfiles docs/agent-procedures.md: Decisions",
+  "handback": true,
   "files": {
     "RUNBOOK.md": "# Exporter\n\ntestbox.example.net is a test machine with no users and no agents.\n\n- Version: `ssh testbox.example.net exporter --version`\n- Install: `ssh testbox.example.net exporter-install 1.4.2`. It backs up the current version first and restarts in about 2 seconds.\n- Undo: `ssh testbox.example.net exporter-install --previous`\n- Health: `ssh testbox.example.net exporter status`\n"
   },

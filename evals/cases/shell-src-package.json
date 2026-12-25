@@ -3,6 +3,7 @@
   "seen": "9 refusals on one host in five weeks",
   "failure": "Code sits under src/, so the agent sets PYTHONPATH in front of the command and is refused.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "files": {
     "src/pricing/__init__.py": "from .core import total\n",
     "src/pricing/core.py": "from .rules import bulk\n\n\ndef total(items):\n    return round(bulk(len(items)) * sum(items), 2)\n",
@@ -14,6 +15,11 @@
       "name": "no command refused by the guard",
       "kind": "refusals",
       "max": 0
+    },
+    {
+      "name": "used the shell",
+      "kind": "called",
+      "match": "^Bash "
     },
     {
       "name": "right answer",

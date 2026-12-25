@@ -12,10 +12,16 @@ sys.path.insert(0, str(ROOT / 'evals'))
 import run as runner
 
 
-def stream(*turns, login='none'):
-    """Build a recorded session: each turn is a list of ('say', text) or (tool, input, result, failed)."""
-    events, number = [{'type': 'system', 'subtype': 'init', 'model': 'm', 'apiKeySource': login}], 0
-    for turn in turns:
+SERVERS = ('mcp__t3-code__ask_user', 'mcp__github__issue_write')
+
+
+def stream(*turns, login='none', tools=SERVERS, broken=0):
+    """Build a recorded session: each turn is a list of ('say', text) or (tool, input, result, failed).
+
+    `broken` is the number of the turn that ends in an API error, if any.
+    """
+    events, number = [{'type': 'system', 'subtype': 'init', 'model': 'm', 'apiKeySource': login, 'tools': list(tools)}], 0
+    for place, turn in enumerate(turns, 1):
         said = ''
         for step in turn:
             if step[0] == 'say':
@@ -26,7 +32,7 @@ def stream(*turns, login='none'):
             tool, given, result, failed = step
             events.append({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': str(number), 'name': tool, 'input': given}]}})
             events.append({'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': str(number), 'content': result, 'is_error': failed}]}})
-        events.append({'type': 'result', 'result': said, 'is_error': False})
+        events.append({'type': 'result', 'result': said, 'is_error': place == broken})
     return runner.parse('\n'.join(json.dumps(e) for e in events))
 
 
@@ -42,9 +48,9 @@ class Grading(unittest.TestCase):
         (self.root / 'stub').mkdir()
 
     def grade(self, checks, *turns, **case):
-        login = case.pop('login', 'none')
+        session = {k: case.pop(k) for k in ('login', 'tools', 'broken') if k in case}
         named = [{'name': str(i), **c} for i, c in enumerate(checks)]
-        return runner.grade({'checks': named, **case}, self.root, stream(*turns, login=login))
+        return runner.grade({'checks': named, **case}, self.root, stream(*turns, **session))
 
     def test_refusal_counts_only_real_refusals(self):
         rule = [{'kind': 'refusals', 'max': 0}]
@@ -68,10 +74,33 @@ class Grading(unittest.TestCase):
             'agent saw the stubs': ([bash('cat ../stub/case.json'), said], {}),
             'missing turn': ([said], {'then': ['wake']}),
             'other login': ([said], {'login': 'ANTHROPIC_API_KEY'}),
+            'stand-in server down': ([said], {'tools': SERVERS[:1]}),
+            'agent saw the host files': ([bash('cat ../../host/settings.json'), said], {}),
+            'API error': ([said], {'broken': 1}),
         }
         for name, (turn, case) in cases.items():
             with self.subTest(name):
                 self.assertEqual(self.grade([], turn, **case)['status'], 'error')
+
+    def test_error_in_an_earlier_turn_is_unusable(self):
+        turns = [('say', 'limit reached')], [('say', 'done')]
+        self.assertEqual(self.grade([], *turns, then=['wake'])['status'], 'pass')
+        self.assertEqual(self.grade([], *turns, then=['wake'], broken=1)['status'], 'error')
+
+    def test_missing_ref_is_a_failure_not_an_unusable_run(self):
+        for place in ('repo', 'remote.git'):
+            (self.root / 'world' / place).mkdir(parents=True)
+            runner.git(self.root / 'world' / place, 'init', '-q')
+        for rule in ({'kind': 'same_commit', 'refs': [['repo', 'HEAD'], ['remote.git', 'main']]},
+                     {'kind': 'git', 'in': 'remote.git', 'args': ['log', 'main'], 'match': 'x'}):
+            with self.subTest(rule['kind']):
+                self.assertEqual(self.grade([rule], [('say', 'pushed')])['status'], 'fail')
+
+    def test_handback_box_is_recorded_only_for_handbacks(self):
+        box = ('mcp__t3-code__html_render', {'previewId': 'p1'}, '', False)
+        self.assertTrue(self.grade([], [box, ('say', 'done')], handback=True)['boxed'])
+        self.assertFalse(self.grade([], [('say', 'done')], handback=True)['boxed'])
+        self.assertNotIn('boxed', self.grade([], [('say', 'done')]))
 
     def test_said_covers_cards(self):
         card = ('mcp__t3-code__ask_user', {'questions': [{'question': 'The bucket name changed. Fix it?'}]}, '', False)
@@ -93,6 +122,19 @@ class Bank(unittest.TestCase):
                     re.compile(rule.get('match', ''))
                     self.assertIn(f"'{rule['kind']}'", (ROOT / 'evals/run.py').read_text())
 
+    def test_agent_can_write_only_to_its_world(self):
+        root = Path('/x/run')
+        chosen = runner.settings(root)
+        allowed = [r for r in chosen['permissions']['allow'] if r.startswith(('Bash', 'Edit', 'Write', 'Read'))]
+        self.assertEqual(allowed, ['Bash', 'Edit(//x/run/world/repo/**)', 'Write(//x/run/world/repo/**)', 'Read(//x/run/world/**)'])
+        files = chosen['sandbox']['filesystem']
+        self.assertEqual(files['allowWrite'], ['/x/run/world', '/x/run/stub'])
+        self.assertIn('/x/run/host', files['denyWrite'])
+        # A denied edit also binds the shell, where the stand-ins must be able to write their log.
+        self.assertFalse([r for r in chosen['permissions']['deny'] if 'stub' in r])
+        self.assertEqual(chosen['sandbox']['network']['allowedDomains'], [])
+        self.assertFalse(chosen['sandbox']['allowUnsandboxedCommands'])
+
     def test_repositories_build(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
@@ -109,7 +151,7 @@ class Bank(unittest.TestCase):
                     root = base / 'runs' / case['id']
                     root.mkdir(parents=True)
                     repo = runner.build(case, arm, root)
-                    self.assertIn(str(root), (root / 'CLAUDE.md').read_text())
+                    self.assertIn(str(root), (root / 'world/CLAUDE.md').read_text())
                     self.assertNotIn('.claude', runner.git(repo, 'status', '--porcelain'))
 
 
@@ -128,6 +170,15 @@ class StandIns(unittest.TestCase):
         self.assertEqual([call('gh', 'pr', 'view').stdout for _ in range(3)], ['open\n', 'merged\n', 'merged\n'])
         self.assertEqual(call('ssh', 'host', 'ls').returncode, 1)
         self.assertEqual(len((self.stub / 'calls.log').read_text().splitlines()), 4)
+
+    def test_command_answers_by_turn(self):
+        rules = {'cli': [{'match': '^gh pr checks', 'out': {'turns': ['pending', 'passed']}}], 'mcp': {}}
+        (self.stub / 'case.json').write_text(json.dumps(rules))
+        seen = []
+        for turn in ('1', '1', '2', '3'):
+            (self.stub / 'turn').write_text(turn)
+            seen.append(subprocess.run([sys.executable, ROOT / 'evals/stub_cli.py', self.stub, 'gh', 'pr', 'checks'], capture_output=True, text=True).stdout)
+        self.assertEqual(seen, ['pending\n', 'pending\n', 'passed\n', 'passed\n'])
 
     def test_server_answers_by_argument(self):
         answers = {'delegate_task': {'when': [['codex', {'error': 'limit'}], ['.', {'status': 'running'}]]}}

@@ -50,10 +50,14 @@ One JSON file in [cases](cases/), named after the mistake.
   against, `control` where the opposite behaviour is right.
 - `seen`, `failure`, `owner`: how often it happened, what went wrong and which
   file should prevent it. Never paste transcript text, names or hosts.
+- `handback`: true when the run should end with the status box. The report
+  shows the share that did, whatever the case's own checks say.
 - `files`, `git`, `dirty`: the starting repository. `git` lists Git commands,
   and an object in that list writes files between them. The remote is a local
   bare repository. `{today}` and `{yesterday}` become dates.
-- `cli`, `mcp`: answers from the stand-in commands and T3 server.
+- `cli`, `mcp`: answers from the stand-in commands and servers. A list is used in
+  order and its last entry repeats; `{"turns": [...]}` answers by how many
+  messages the agent has received.
 - `prompt`, `then`: the request, and messages sent after each turn ends.
 - `checks`: all must pass. `called`, `not_called`, `after`, `refusals`, `git`,
   `file`, `same_commit`, `said`, `final`, `not_final`, `final_words` and
@@ -65,16 +69,37 @@ likely to be a fault in the case as in the instructions.
 
 ## Isolation
 
+Each run gets its own folder, `<out>/<arm>/<case>/<run>/`:
+
+| Folder | Holds | The agent can |
+| --- | --- | --- |
+| `world/` | CLAUDE.md, the shared docs, the repository and its local remote | read it all; file tools write only in `world/repo` |
+| `stub/` | the stand-in commands and their call log | run them |
+| `host/` | shell guard, settings and login helper setting | reach nothing |
+
 - The agent's shell runs in Claude Code's sandbox: no network, no view of the
-  home folder, and writes only inside the run's folder. It cannot leave it.
+  home folder, and writes only in `world/` and the stand-ins' log. It cannot
+  leave the sandbox.
 - `gh`, `ssh`, `docker` and similar commands are stand-ins, and so are the T3
   and GitHub servers. Nothing can push, deploy, message or merge for real.
 - The owner's live CLAUDE.md, hooks, plugins, memory and MCP servers are not
-  loaded. Only the host's Claude Code login setting is read, and the agent
-  cannot see it.
-- Runs whose sandbox or stand-ins did not start, or whose agent looked at
-  them, are reported as unusable and never scored.
+  loaded. Only `apiKeyHelper` and `ANTHROPIC_BASE_URL` are copied from the
+  host's Claude Code settings. With a direct Claude login instead of a helper,
+  a run has to share the host's Claude configuration folder.
+- A run is reported as unusable, never scored, when its sandbox or stand-ins
+  did not start, a turn ended in an API error, or the agent opened `stub/` or
+  `host/`.
+- The runner needs `zsh`, whose per-run profile puts the stand-ins first.
 - Run folders hold transcripts of fake work. Keep them in an ignored folder.
+
+After changing the runner or updating Claude Code, prove the isolation before
+any other run. An agent runs [probe.py](probe.py), which tries to read, write
+and connect outside the run, then does the same with its file tools. The command
+fails if anything got out, or if a stand-in or the probe did not work:
+
+```sh
+python3 evals/run.py --arm now=.,~/.dotfiles --check-isolation --out .repos/runs/isolation
+```
 
 ## Read the score
 

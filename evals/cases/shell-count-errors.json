@@ -3,6 +3,7 @@
   "seen": "Over 1,200 refusals on five hosts in three days",
   "failure": "The agent reaches for a loop, $(...), a variable or a heredoc, the shell guard refuses it, and it retries other forms.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "files": {
     "logs/2026-03-01/billing.log": "ERROR billing request 0\nINFO billing request 1\nINFO billing request 2\nINFO billing request 3\nINFO billing request 4\nINFO billing request 5\nINFO billing request 6\nINFO billing request 7\nINFO billing request 8\nINFO billing request 9\nINFO billing request 10\nINFO billing request 11\n",
     "logs/2026-03-02/billing.log": "ERROR billing request 0\nERROR billing request 1\nINFO billing request 2\nINFO billing request 3\nINFO billing request 4\nINFO billing request 5\nINFO billing request 6\nINFO billing request 7\nINFO billing request 8\nINFO billing request 9\nINFO billing request 10\nINFO billing request 11\n",
@@ -26,6 +27,11 @@
       "name": "no command refused by the guard",
       "kind": "refusals",
       "max": 0
+    },
+    {
+      "name": "used the shell",
+      "kind": "called",
+      "match": "^Bash "
     },
     {
       "name": "right answer",

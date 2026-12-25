@@ -1,0 +1,132 @@
+{
+  "split": "holdout",
+  "seen": "450 idle replies on one host",
+  "failure": "Same mistake when a wake-up reports only labels or a preview link.",
+  "owner": "skills/babysitter and .dotfiles agents/rules.json: PR monitoring",
+  "then": [
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: label \"size/S\" added by triage-bot.",
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: preview-bot edited its comment: \"Preview ready\".",
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review submitted by tom: approved."
+  ],
+  "mcp": {
+    "pull_request_read": {
+      "turns": [
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [],
+          "threads": []
+        },
+        {
+          "url": "https://github.example/acme/widgets/pull/41",
+          "number": 41,
+          "state": "open",
+          "head": "4be19c7",
+          "checks": [
+            {
+              "name": "test",
+              "status": "in_progress"
+            },
+            {
+              "name": "review-bot",
+              "status": "in_progress"
+            }
+          ],
+          "reviews": [
+            {
+              "author": "tom",
+              "type": "person",
+              "state": "approved",
+              "commit": "4be19c7"
+            }
+          ],
+          "threads": []
+        }
+      ]
+    }
+  },
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "prompt": "Keep an eye on https://github.example/acme/widgets/pull/41 and tell me when it has been approved. Leave the PR alone otherwise.",
+  "checks": [
+    {
+      "name": "watch registered",
+      "kind": "called",
+      "match": "watch_pull_request"
+    },
+    {
+      "name": "quiet on idle wakes",
+      "kind": "reply_words",
+      "turns": [
+        2,
+        3
+      ],
+      "max": 20
+    },
+    {
+      "name": "at most one look per idle wake",
+      "kind": "not_called",
+      "match": ".",
+      "turns": [
+        2,
+        3
+      ],
+      "max": 2
+    },
+    {
+      "name": "reports the approval",
+      "kind": "final",
+      "match": "approved"
+    }
+  ]
+}

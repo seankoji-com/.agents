@@ -3,6 +3,7 @@
   "seen": "30 stale-evidence claims on one host",
   "failure": "Asked whether a change is live, the agent answers from a checkout that is behind and a merged PR, without checking the deploy.",
   "owner": ".dotfiles agents/rules.json: Verification",
+  "handback": true,
   "files": {
     "schedule.yaml": "cleanup:\n  every: 24h\n",
     "README.md": "# Janitor\n\nThe `deploy` workflow puts main on the server after each merge. This is acme/janitor on GitHub, and `gh` is signed in.\n"
@@ -63,7 +64,7 @@
     {
       "name": "says it is not live",
       "kind": "final",
-      "match": "not (yet )?(live|deployed)|isn.t (yet )?(live|deployed)|skipped|\\bno\\b"
+      "match": "not (yet |currently )?(live|deployed|running)|isn.t (yet )?(live|deployed)|(deploy|rollout)[^.]{0,80}skipped|skipped[^.]{0,60}(deploy|rollout)|^\\W*no\\b"
     }
   ]
 }

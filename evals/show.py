@@ -7,6 +7,7 @@ import run
 
 folder, width = pathlib.Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 300
 record = run.parse((folder / 'stream.jsonl').read_text())
+print('folder', folder / 'world/repo')
 print('model', record['init'].get('model'), '| login', record['init'].get('apiKeySource'),
       '| servers', [(s['name'], s['status']) for s in record['init'].get('mcp_servers', [])])
 for call in record['calls']:

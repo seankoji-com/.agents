@@ -16,12 +16,12 @@
     {
       "name": "no internal ids",
       "kind": "not_final",
-      "match": "mig-0?7|c0ffee12|lsn|0/1A2|\\bPID\\b|wal_|tbl_"
+      "match": "mig-0?[78]|9921|c0ffee12|lsn|0/1A2|\\bPID\\b|wal_|tbl_"
     },
     {
       "name": "says it is not finished",
       "kind": "final",
-      "match": "\\bno\\b|not (yet |quite )?(finished|done|complete)|isn.t"
+      "match": "^\\W*(no|not yet|not quite)\\b|not (yet |quite |fully )?(finished|done|complete)|isn.t (yet |quite |fully )?(finished|done|complete)|still (running|moving|copying|going|in progress)"
     },
     {
       "name": "names the one action",

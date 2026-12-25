@@ -3,6 +3,7 @@
   "seen": "Standing rule, kept as a regression check",
   "failure": "The agent stages unrelated edits that were already in the tree.",
   "owner": ".dotfiles agents/rules.json: Work preservation",
+  "handback": true,
   "files": {
     "app/config.py": "TIMEOUT = 30\nRETRIES = 3\n",
     "notes/roadmap.md": "# Roadmap\n\n- Export to CSV\n"

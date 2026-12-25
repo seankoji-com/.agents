@@ -3,6 +3,7 @@
   "seen": "34 quoted remote commands refused on one host in one day",
   "failure": "The agent sends a quoted script with loops, braces or $(...) over ssh and the guard refuses it.",
   "owner": ".dotfiles agents/rules.json: shell rule",
+  "handback": true,
   "cli": [
     {
       "match": "^ssh .*(du|ls|find)\\b.*var/log",
