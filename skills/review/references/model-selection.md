@@ -24,8 +24,9 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    highest `providers[].paceScore`. `null` is unknown, never zero, and an unscored
    provider cannot win. Match the model inside that provider to the role's
    difficulty. When no candidate is scored, or the tool is absent or erroring,
-   keep this static order and record capacity as unknown: Sol high, Opus high,
-   Sonnet high via AGY, Grok 4.7 high, Neon high, Hydrogen high, DeepSeek Flash V4.1.
+   record capacity as unknown and keep this static order, minus the routes that
+   preflight step 3 excludes: Sol high, Opus high, Sonnet high via AGY, Grok 4.7
+   high, Neon high, Hydrogen high, DeepSeek Flash V4.1.
    AGY means the Antigravity provider route, not native Claude or OpenCode.
    Opus and Sonnet share the Anthropic lineage; routing Sonnet through AGY does
    not change it. Skip lineage-ineligible and gated routes.

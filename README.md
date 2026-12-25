@@ -104,10 +104,12 @@ one app. They use what T3 provides:
   coordinator follows the [dispatch preflight](skills/agent-tuneup/references/t3-dispatch.md).
   It checks LiteLLM's snapshot when available, excludes routes with confirmed
   refusals, ranks eligible providers by quota pace score (`paceScore`) and
-  checks current headroom (`headroomNow`) for long tasks. For the default
-  Antigravity account it also asks `agy usage` whether the chosen model has quota
-  left, so a delegate does not sit in `starting` until a reset. It also checks
-  once that each delegate started, and replaces or reports one that did not.
+  checks current headroom (`headroomNow`) for long tasks. A usage limit that any
+  thread on the host has hit excludes that route for every thread until it
+  resets. For the default Antigravity account it also asks `agy usage` whether
+  the chosen model has quota left, so a delegate does not sit in `starting` until
+  a reset. It also checks once that each delegate started, and replaces or
+  reports one that did not.
 - **PR watching without polling.** `babysitter` uses T3's pull request watch, which
   wakes the agent when checks or reviews change.
 - **Progress and previews you can see.** `ship`, `implement` and `review-loop` show
@@ -800,7 +802,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: db3e423db2569f8da1368d40ca5dcf381bfe99468a6762944235b8baa24de3ba -->
+<!-- skills-review: 301d9f7fc10498eb3ba99893ef28e5278dd269c9ec03d18038480e31ef0c47c0 -->
 
 ### Owner maintenance
 

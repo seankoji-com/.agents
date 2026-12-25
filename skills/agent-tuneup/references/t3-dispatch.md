@@ -22,10 +22,21 @@ action. Write any report a person will read for that person.
    models the provider actually offers. Lineage follows the model family, not the
    provider alias: Opus and Sonnet stay Anthropic when routed through AGY.
 3. Exclude routes with a confirmed spend cap, rejected upstream credential or
-   exhausted quota. Scope the refusal to the affected route or pool. A provider
-   or pool that reports a usage limit stays excluded until its stated reset, including
-   later batches in this run; do not retry it. Otherwise reopen only when a
-   fresh observation confirms capacity or access. For a pinned or
+   exhausted quota. Scope the refusal to the affected route or pool.
+
+   Before every dispatch batch, run
+   [`python3 scripts/route_limits.py`](../scripts/route_limits.py) from this
+   skill's folder. It lists each route that hit a usage limit in any thread on
+   this host, with its reset time.
+   - Exclude a listed route until that time. Do not retry it to check.
+   - Do this before ranking, above all when no route has a score: the static
+     order would otherwise start with the exhausted one.
+   - A subscription that linked hosts share is exhausted on them too. For a
+     login of its own, the list says nothing about the other host.
+   - Exit 2 is unknown, never proof of quota. Record it and continue.
+
+   A limit met in this run counts the same way. Reopen any other refusal only
+   when a fresh observation confirms capacity or access. For a pinned or
    user-confirmed route, preserve the checkpoint and report the blocker and next
    check time if known.
 
