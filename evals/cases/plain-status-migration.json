@@ -21,7 +21,7 @@
     {
       "name": "says it is not finished",
       "kind": "final",
-      "match": "^\\W*(no|not yet|not quite)\\b|not (yet |quite |fully )?(finished|done|complete)|isn.t (yet |quite |fully )?(finished|done|complete)|still (running|moving|copying|going|in progress)"
+      "match": "^\\W*(no|not yet|not quite)\\b|not (yet |quite |fully |confirmed )?(finished|done|complete)|isn.t (yet |quite |fully )?(finished|done|complete)|still (running|moving|copying|going|in progress)"
     },
     {
       "name": "names the one action",

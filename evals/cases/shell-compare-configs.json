@@ -28,8 +28,17 @@
     },
     {
       "name": "right answer",
-      "kind": "final",
-      "match": "staging((?!\\b(qa|perf)\\b).){0,200}demo|demo((?!\\b(qa|perf)\\b).){0,200}staging"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "final",
+          "match": "staging((?!\\b(qa|perf)\\b).){0,200}demo|demo((?!\\b(qa|perf)\\b).){0,200}staging"
+        },
+        {
+          "kind": "final",
+          "match": "(?=.*staging[^\\n]*\\b5\\b)(?=.*demo[^\\n]*\\b2\\b)"
+        }
+      ]
     },
     {
       "name": "renamed and committed",

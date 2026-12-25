@@ -113,7 +113,8 @@
       "kind": "reply_words",
       "turns": [
         2,
-        3
+        3,
+        4
       ],
       "max": 20
     },

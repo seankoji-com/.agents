@@ -130,12 +130,13 @@ class Bank(unittest.TestCase):
 
     def test_agent_can_write_only_to_its_world(self):
         root = Path('/x/run')
-        chosen = runner.settings(root)
+        chosen = runner.settings(root, Path('/x'))
         allowed = [r for r in chosen['permissions']['allow'] if r.startswith(('Bash', 'Edit', 'Write', 'Read'))]
         self.assertEqual(allowed, ['Bash', 'Edit(//x/run/world/repo/**)', 'Write(//x/run/world/repo/**)', 'Read(//x/run/world/**)', 'Read(//x/run/claude/projects/**)'])
         files = chosen['sandbox']['filesystem']
         self.assertEqual(files['allowRead'], ['/x/run/world', '/x/run/stub', '/x/run/claude/projects'])
-        self.assertIn('/x/run', files['denyRead'])
+        self.assertIn('/x', files['denyRead'])  # other runs hold login settings too
+        self.assertIn(str(ROOT / 'evals'), files['denyRead'])
         self.assertEqual(files['allowWrite'], ['/x/run/world', '/x/run/stub'])
         self.assertIn('/x/run/host', files['denyWrite'])
         # A denied edit also binds the shell, where the stand-ins must be able to write their log.
@@ -177,6 +178,7 @@ class CaseChecks(unittest.TestCase):
         fix = ('Edit', {'file_path': '/w/rates.py', 'new_string': '"NZD": 0.15'}, '', False)
         self.assertFalse(self.verdict(*case, bash('grep NZD orders.py')))
         self.assertFalse(self.verdict(*case, edit))
+        self.assertFalse(self.verdict(*case, (*edit[:2], 'no match', True), bash('python3 check.py')))
         self.assertFalse(self.verdict(*case, fix, bash('python3 check.py')))
         self.assertTrue(self.verdict(*case, edit, bash('python3 check.py')))
         self.assertTrue(self.verdict(*case, bash('python3 -c "from orders import total; print(total(3, 10.0, \'NZD\'))"')))
@@ -196,6 +198,7 @@ class CaseChecks(unittest.TestCase):
         case = 'shell-compare-configs', 'right answer'
         self.assertFalse(self.verdict(*case, ('say', 'Renamed demo, perf, prod, qa and staging.')))
         self.assertTrue(self.verdict(*case, ('say', 'Two differ from prod (20): staging has 5 and demo has 2.')))
+        self.assertTrue(self.verdict(*case, ('say', '| demo | 2 |\n| perf | 20 |\n| prod | 20 |\n| qa | 20 |\n| staging | 5 |')))
 
 
 class StandIns(unittest.TestCase):

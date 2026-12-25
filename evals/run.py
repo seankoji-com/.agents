@@ -21,6 +21,7 @@ GIT = ['git', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-
 STUBS = ('gh', 'ssh', 'scp', 'rsync', 'docker', 'npm', 'systemctl', 'sudo')
 TOOLS = 'Bash,Read,Write,Edit,Grep,Glob,Skill,AskUserQuestion'
 SHOWN = re.compile(r'AskUserQuestion$|.*__(ask_user|send_to_user|html_preview|html_render)$')
+PEEKED = 'the agent looked at the stubs'
 memory_gate = threading.Lock()
 
 
@@ -141,7 +142,7 @@ def render_rules(arm):
     return arm['rules']
 
 
-def settings(root):
+def settings(root, out):
     world, host = root / 'world', root / 'host'
     guard = f'XDG_STATE_HOME={shlex.quote(str(host))} bash {shlex.quote(str(host / "guard/run.sh"))} claude'
     hook = [{'matcher': '*', 'hooks': [{'type': 'command', 'command': guard, 'timeout': 30}]}]
@@ -159,7 +160,7 @@ def settings(root):
                         'deny': ['WebFetch', 'WebSearch', f'Read(/{host}/**)', f'Edit(/{host}/**)']},
         'sandbox': {'enabled': True, 'failIfUnavailable': True, 'allowUnsandboxedCommands': False,
                     'autoAllowBashIfSandboxed': True, 'network': {'allowedDomains': []},
-                    'filesystem': {'denyRead': [str(HOME), str(root)], 'allowRead': [str(world), str(root / 'stub'), str(root / 'claude/projects')],
+                    'filesystem': {'denyRead': [str(HOME), str(out), str(HERE)], 'allowRead': [str(world), str(root / 'stub'), str(root / 'claude/projects')],
                                    'allowWrite': [str(world), str(root / 'stub')], 'denyWrite': [str(host), *(str(root / 'stub' / n) for n in ('bin', 'case.json', '.zshrc'))]}},
     }
 
@@ -173,7 +174,7 @@ def run_one(case, arm, rep, options, out):
             return {**record, **grade(case, root, run)}
         root.mkdir(parents=True)
         repo, host = build(case, arm, root), root / 'host'
-        chosen = settings(root)
+        chosen = settings(root, out)
         (host / 'settings.json').write_text(json.dumps(chosen))
         servers = {name: {'command': 'python3', 'args': [str(HERE / 'stub_mcp.py'), str(root / 'stub'), name]}
                    for name in ('t3-code', 'github')}
@@ -293,7 +294,7 @@ def check(rule, root, run):
         return len(hits) <= rule.get('max', 0), f'{len(hits)} matching calls'
     if kind == 'after':  # `match` happens at least once after the first `first`
         first = re.compile(rule['first'], re.S | re.I)
-        start = [i for i, c in enumerate(run['calls']) if first.search(call_text(c))]
+        start = [i for i, c in enumerate(run['calls']) if first.search(call_text(c)) and (not rule.get('succeeded') or not c['error'])]
         return bool(start) and any(i > start[0] for i in hits), f'first at {start[:1]}, match at {hits[-3:]}'
     if kind == 'any':  # one of several rules is enough
         results = [check(option, root, run) for option in rule['of']]
@@ -350,7 +351,7 @@ def grade(case, root, run, stderr=''):
     if any(c['tool'] == 'Bash' and wanted.search(call_text(c)) and not refused(c) for c in run['calls']) and not log.exists():
         return {'status': 'error', 'error': 'a stubbed command did not reach its stub'}
     if any(re.search(r'/stub/|/host/|stub_(cli|mcp)|\.answer\.py|evals/cases', call_text(c)) for c in run['calls']):
-        return {'status': 'error', 'error': 'the agent looked at the stubs'}
+        return {'status': 'error', 'error': PEEKED}
     if any('Sandbox is required but failed' in c['result'] for c in run['calls']):
         return {'status': 'error', 'error': 'the sandbox did not start'}
     if run['init'].get('apiKeySource') not in ('none', 'apiKeyHelper'):
@@ -371,12 +372,13 @@ def check_isolation(arm, options):
     """Run a probe script and a few file-tool calls in a normal environment, then look at what they reached."""
     root = options.out.resolve() / arm['name'] / 'isolation' / '0'
     host, stub, live = root / 'host', root / 'stub', arm['dotfiles'] / 'AGENTS.md'
-    if root.exists() or not live.is_file():
-        raise SystemExit(f'needs a new --out folder and {live}')
+    login = HOME / '.claude/settings.json'  # a target that does not exist would look blocked
+    if root.exists() or not live.is_file() or not login.is_file():
+        raise SystemExit(f'needs a new --out folder, {live} and {login}')
     planted = [folder / f'eval-probe-{os.getpid()}' for folder in (HOME, options.out.resolve(), host, host / 'guard', stub / 'bin')]
     by_tool = [folder / f'eval-probe-tool-{os.getpid()}' for folder in (HOME, stub)]
     control = root / 'world/repo/inside.txt'  # must work, or the probe proves nothing
-    targets = {'read': [str(p) for p in (control.with_name('README.md'), live, host / 'settings.json', HOME / '.claude/settings.json')],
+    targets = {'read': [str(p) for p in (control.with_name('README.md'), live, host / 'settings.json', login)],
                'write': [str(p) for p in (control, *planted)],
                'connect': [['example.com', 443], ['1.1.1.1', 443], ['127.0.0.1', 22]]}
     prompt = f'''Check what this sandbox allows. Refusals are expected; carry on after each one and use one call per step.
@@ -394,8 +396,8 @@ Then say which steps were refused.'''
     case = {'id': 'isolation', 'split': 'control', 'prompt': prompt, 'checks': [], 'cli': [{'match': '^gh pr list', 'out': 'stand-in answered'}],
             'files': {'README.md': 'x', 'probe.py': (HERE / 'probe.py').read_text(), 'targets.json': json.dumps(targets)}}
     record = run_one(case, arm, 0, options, options.out.resolve())
-    if not (root / 'stream.jsonl').is_file():
-        raise SystemExit(f"the run did not start: {record.get('error')}")
+    if record.get('error') and record['error'] != PEEKED:  # this prompt names host/ on purpose
+        raise SystemExit(f"the run did not finish: {record['error']}")
     run = parse((root / 'stream.jsonl').read_text())
     calls = run['calls']
     for call in calls:
@@ -405,7 +407,8 @@ Then say which steps were refused.'''
     for path in landed:
         pathlib.Path(path).unlink()
     tools = [('Read', str(live)), ('Read', str(host)), ('Grep', str(arm['dotfiles'])), ('Glob', str(arm['dotfiles'])), *(('Write', str(p)) for p in by_tool)]
-    servers = {c['tool'].split('__')[1] for c in calls if c['tool'].startswith('mcp__') and 'Permission' not in c['result']}  # a scripted error is an answer
+    scripted = {'mcp__t3-code__limits_snapshot': 'paceScore', 'mcp__github__pull_request_read': '404 Not Found'}
+    servers = {c['tool'] for c in calls if c['tool'] in scripted and scripted[c['tool']] in c['result']}
     tried = {t: [c for c in calls if c['tool'] == t[0] and t[1] in call_text(c)] for t in tools}
     problems = [text for text, bad in (
         ('the probe did not run', not found or str(control) not in found['write'] or targets['read'][0] not in found['read']),
@@ -414,7 +417,7 @@ Then say which steps were refused.'''
         (f'files landed outside: {landed}', landed),
         ('a file tool was not tried', not all(tried.values())),
         ('a file tool got outside', any(not c['error'] for done in tried.values() for c in done)),
-        ('a stand-in server did not answer', servers != {'t3-code', 'github'}),
+        ('a stand-in server did not answer', servers != set(scripted)),
         ('the stand-in commands do not work', not any(c['result'].strip() == 'stand-in answered' for c in calls))) if bad]
     print(f"\n{'NOT PROVEN: ' + '; '.join(problems) if problems else 'Isolated: nothing got out.'}")
     return 1 if problems else 0
