@@ -29,15 +29,17 @@ class RouteLimitsTest(unittest.TestCase):
 
     def run_(self, instance, model, when, status='completed', failure=None):
         self.n += 1
+        when = when if isinstance(when, str) else at(when)
         self.db.execute(f'INSERT INTO {T}runs VALUES (?, ?, ?, ?, ?)', (
-            self.n, instance, status, at(when), json.dumps({'modelSelection': {'model': model}})))
+            self.n, instance, status, when, json.dumps({'modelSelection': {'model': model}})))
         if failure:
             self.db.execute(f"INSERT INTO {T}turn_items VALUES (?, 'error', ?, ?)",
-                            (self.n, at(when), json.dumps({'failure': failure, 'message': 'PRIVATE'})))
+                            (self.n, when, json.dumps({'failure': failure, 'message': 'PRIVATE'})))
         self.db.commit()
 
     def limit(self, instance, model, when, reset, kind='usage_limit'):
-        self.run_(instance, model, when, 'failed', {'class': kind, 'resetAt': reset and at(reset)})
+        reset = at(reset) if isinstance(reset, int) else reset
+        self.run_(instance, model, when, 'failed', {'class': kind, 'resetAt': reset})
 
     def read(self, path=None):
         # From a foreign directory with a relocated copy, as another project would run it.
@@ -81,12 +83,37 @@ class RouteLimitsTest(unittest.TestCase):
         self.limit('antigravity_burner', 'agy-gemini-4-example', 0, 5)
         self.limit('opencode', 'vendor/claude-example', -1, 5)
         self.assertEqual(self.routes(),
-                         ['antigravity: gemini', 'antigravity_burner: gemini', 'opencode: claude'])
+                         ['antigravity: gemini', 'antigravity_burner: gemini', 'opencode: vendor/claude'])
 
-    def test_the_newest_record_wins(self):
-        self.limit('codex', 'gpt-example', -10, 90)
-        self.limit('codex', 'gpt-example', -5, -1)
+    def test_antigravity_serves_claude_and_gpt_from_one_pool(self):
+        self.limit('antigravity_burner', 'agy-claude-example', -3, 24)
+        self.assertEqual(self.routes(), ['antigravity_burner: claude and gpt'])
+        self.run_('antigravity_burner', 'agy-gpt-example', -1)
         self.assertEqual(self.routes(), [])
+
+    def test_accounts_behind_one_router_are_separate(self):
+        self.limit('opencode', 'one/claude-example', -3, 24)
+        self.run_('opencode', 'two/claude-example', -1)
+        self.assertEqual(self.routes(), ['opencode: one/claude'])
+
+    def test_a_short_limit_does_not_end_a_longer_one(self):
+        self.limit('codex', 'gpt-example', -10, 90)
+        for reset in (-1, 2):
+            self.limit('codex', 'gpt-example', -5, reset)
+            line = self.read()[1][0]
+            shown = datetime.fromisoformat(line.rsplit(' ', 1)[1])
+            self.assertLess(abs(shown - NOW - timedelta(hours=90)), timedelta(minutes=2))
+
+    def test_times_are_compared_as_instants(self):
+        day = (NOW - timedelta(days=1)).strftime('%Y-%m-%d')
+        # Text order would put the later success first, because "." sorts before "Z".
+        self.limit('codex', 'gpt-example', f'{day}T10:00:00Z', 48)
+        self.run_('codex', 'gpt-example', f'{day}T10:00:00.5Z')
+        self.assertEqual(self.routes(), [])
+        # 05:00-05:00 is 10:00 UTC, after this success.
+        self.limit('claude', 'claude-example', f'{day}T05:00:00.123456789-05:00', 48)
+        self.run_('claude', 'claude-example', f'{day}T09:00:00.000Z')
+        self.assertEqual(self.routes(), ['claude: claude'])
 
     def test_other_failures_and_limits_without_a_reset_are_left_out(self):
         self.limit('codex', 'gpt-example', -1, 24, kind='provider_error')
@@ -98,8 +125,19 @@ class RouteLimitsTest(unittest.TestCase):
         missing = self.root / 'missing.sqlite'
         self.assertEqual(self.read(missing), (2, ['T3 usage limits unknown (OperationalError)']))
         self.assertFalse(missing.exists())
-        self.run_('codex', 'gpt-example', -1, 'failed', {'class': 'usage_limit', 'resetAt': 'soon'})
-        self.assertEqual(self.read(), (2, ['T3 usage limits unknown (ValueError)']))
+
+    def test_a_damaged_record_does_not_hide_the_others(self):
+        self.limit('codex', 'gpt-example', -3, 24)
+        for reset in ('soon', '2999-01-01T00:00:00', 4102444800):
+            self.run_('other', 'model-example', -2, 'failed', {'class': 'usage_limit', 'resetAt': reset})
+        self.db.execute(f"INSERT INTO {T}runs VALUES ('null', NULL, 'failed', ?, NULL)", (at(-2),))
+        self.db.execute(f"INSERT INTO {T}turn_items VALUES ('null', 'error', NULL, NULL)")
+        self.db.execute(f"INSERT INTO {T}runs VALUES ('later', 'codex', 'completed', ?, NULL)", (at(-1),))
+        self.limit('distant', 'model-example', -2, '9999-12-31T23:59:59.000Z')
+        code, lines = self.read()
+        self.assertEqual(code, 0)
+        self.assertEqual([line.split(' models')[0] for line in lines],
+                         ['codex: gpt', 'distant: model', 'Skipped 3 unreadable usage-limit records'])
 
     def test_reading_leaves_the_database_alone(self):
         self.limit('codex', 'gpt-example', -1, 24)

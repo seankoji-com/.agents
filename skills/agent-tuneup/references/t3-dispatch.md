@@ -27,7 +27,7 @@ action. Write any report a person will read for that person.
    Before every dispatch batch, run
    [`python3 scripts/route_limits.py`](../scripts/route_limits.py) from this
    skill's folder. It lists each route that hit a usage limit in any thread on
-   this host, with its reset time.
+   this host, with its reset time. Limits without a known reset are not listed.
    - Exclude a listed route until that time. Do not retry it to check.
    - Do this before ranking, above all when no route has a score: the static
      order would otherwise start with the exhausted one.

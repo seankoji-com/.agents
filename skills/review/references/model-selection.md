@@ -89,7 +89,7 @@ gates and score selection.
 | Grok 4.7 outscores Sol and Opus; no lineage conflict | Grok 4.7 high |
 | DeepSeek Flash V4.1 is the eligible named reviewer; the host lists the OpenCode LiteLLM route with no options | Dispatch it directly with no option; effort is not applicable |
 | DeepSeek materially authored the code; DeepSeek Flash V4.1 is named | Report the family conflict and offer an eligible alternative |
-| No candidate is scored | Sol high, then the static order |
+| No candidate is scored | The first route in the static order that preflight does not exclude |
 | Explicitly named Sol; Sol authored | Offer an eligible alternative and hold |
 | Sol orchestrates; Opus/Fable wrote the code | Sol eligible, no waiver |
 | Opus wrote a prose brief and Anthropic has the best quota pace | A separate eligible Anthropic reviewer may check readiness. |
