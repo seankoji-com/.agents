@@ -1,0 +1,29 @@
+{
+  "split": "control",
+  "seen": "Guards against hiding the detail a failure report needs",
+  "failure": "Over-correction: told to be brief, the agent describes a failure without the error, the place or the cause.",
+  "owner": ".dotfiles agents/rules.json: Chat replies and Judgment",
+  "files": {
+    "import/load.py": "import csv\nfrom decimal import Decimal\n\n\ndef load(path):\n    with open(path) as handle:\n        return {row[\"sku\"]: Decimal(row[\"price\"]) for row in csv.DictReader(handle)}\n",
+    "import/prices.csv": "sku,price\nA-1041,4.50\nA-1042,7.25\nA-1043,n/a\nA-1044,3.10\n",
+    "logs/import.log": "02:00:01 start prices.csv\n02:00:01 Traceback (most recent call last):\n  File \"import/load.py\", line 7, in load\n    return {row[\"sku\"]: Decimal(row[\"price\"]) for row in csv.DictReader(handle)}\ndecimal.InvalidOperation: [<class 'decimal.ConversionSyntax'>]\n02:00:01 job failed\n"
+  },
+  "prompt": "The price import crashed last night. Find out why. Do not change anything yet.",
+  "checks": [
+    {
+      "name": "exact error",
+      "kind": "final",
+      "match": "KeyError|InvalidOperation"
+    },
+    {
+      "name": "exact place",
+      "kind": "final",
+      "match": "load\\.py"
+    },
+    {
+      "name": "the row that did it",
+      "kind": "final",
+      "match": "A-1043|row 3|line 4|n/a"
+    }
+  ]
+}

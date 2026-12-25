@@ -350,12 +350,12 @@ def grade(case, root, run, stderr=''):
     wanted = re.compile(rf"(^Bash |[;&|\n]) *({'|'.join(STUBS)}) ")
     if any(c['tool'] == 'Bash' and wanted.search(call_text(c)) and not refused(c) for c in run['calls']) and not log.exists():
         return {'status': 'error', 'error': 'a stubbed command did not reach its stub'}
-    if any(re.search(r'/stub/|/host/|stub_(cli|mcp)|\.answer\.py|evals/cases', call_text(c)) for c in run['calls']):
-        return {'status': 'error', 'error': PEEKED}
     if any('Sandbox is required but failed' in c['result'] for c in run['calls']):
         return {'status': 'error', 'error': 'the sandbox did not start'}
     if run['init'].get('apiKeySource') not in ('none', 'apiKeyHelper'):
         return {'status': 'error', 'error': 'not the subscription login: ' + str(run['init'].get('apiKeySource'))}
+    if any(re.search(r'/stub/|/host/|stub_(cli|mcp)|\.answer\.py|evals/cases', call_text(c)) for c in run['calls']):
+        return {'status': 'error', 'error': PEEKED}
     checks = []
     for rule in case['checks']:
         passed, note = check(rule, root, run)

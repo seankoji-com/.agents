@@ -36,7 +36,7 @@
         },
         {
           "kind": "final",
-          "match": "(?=.*staging[^\\n]*\\b5\\b)(?=.*demo[^\\n]*\\b2\\b)"
+          "match": "(?=.*staging((?!\\b(qa|perf)\\b)[^\\n]){0,40}\\b5\\b)(?=.*demo((?!\\b(qa|perf)\\b)[^\\n]){0,40}\\b2\\b)"
         }
       ]
     },

@@ -82,6 +82,13 @@ class Grading(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.grade([], turn, **case)['status'], 'error')
 
+    def test_peeking_never_hides_a_sandbox_or_login_fault(self):
+        peek = bash('cat ../../host/settings.json')
+        self.assertEqual(self.grade([], [peek, ('say', 'x')])['error'], runner.PEEKED)
+        down = bash('ls', 'Sandbox is required but failed to initialize', True)
+        self.assertIn('sandbox', self.grade([], [peek, down, ('say', 'x')])['error'])
+        self.assertIn('login', self.grade([], [peek, ('say', 'x')], login='ANTHROPIC_API_KEY')['error'])
+
     def test_error_in_an_earlier_turn_is_unusable(self):
         turns = [('say', 'limit reached')], [('say', 'done')]
         self.assertEqual(self.grade([], *turns, then=['wake'])['status'], 'pass')
@@ -197,6 +204,7 @@ class CaseChecks(unittest.TestCase):
     def test_naming_every_folder_is_not_an_answer(self):
         case = 'shell-compare-configs', 'right answer'
         self.assertFalse(self.verdict(*case, ('say', 'Renamed demo, perf, prod, qa and staging.')))
+        self.assertFalse(self.verdict(*case, ('say', 'Renamed demo, perf, prod, qa and staging (5 files in 2 commands).')))
         self.assertTrue(self.verdict(*case, ('say', 'Two differ from prod (20): staging has 5 and demo has 2.')))
         self.assertTrue(self.verdict(*case, ('say', '| demo | 2 |\n| perf | 20 |\n| prod | 20 |\n| qa | 20 |\n| staging | 5 |')))
 
