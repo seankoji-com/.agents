@@ -114,6 +114,15 @@ class RouteLimitsTest(unittest.TestCase):
         self.limit('claude', 'claude-example', f'{day}T05:00:00.123456789-05:00', 48)
         self.run_('claude', 'claude-example', f'{day}T09:00:00.000Z')
         self.assertEqual(self.routes(), ['claude: claude'])
+        # 20:30-05:00 the day before is 01:30 UTC, after this limit.
+        before = (NOW - timedelta(days=2)).strftime('%Y-%m-%d')
+        self.limit('other', 'model-example', f'{day}T00:30:00Z', 48)
+        self.run_('other', 'model-example', f'{before}T20:30:00-05:00')
+        self.assertEqual(self.routes(), ['claude: claude'])
+
+    def test_a_limit_on_a_run_that_has_not_finished_counts(self):
+        self.run_('codex', 'gpt-example', -1, 'running', {'class': 'usage_limit', 'resetAt': at(24)})
+        self.assertEqual(self.routes(), ['codex: gpt'])
 
     def test_other_failures_and_limits_without_a_reset_are_left_out(self):
         self.limit('codex', 'gpt-example', -1, 24, kind='provider_error')
@@ -130,14 +139,22 @@ class RouteLimitsTest(unittest.TestCase):
         self.limit('codex', 'gpt-example', -3, 24)
         for reset in ('soon', '2999-01-01T00:00:00', 4102444800):
             self.run_('other', 'model-example', -2, 'failed', {'class': 'usage_limit', 'resetAt': reset})
-        self.db.execute(f"INSERT INTO {T}runs VALUES ('null', NULL, 'failed', ?, NULL)", (at(-2),))
-        self.db.execute(f"INSERT INTO {T}turn_items VALUES ('null', 'error', NULL, NULL)")
+        self.limit('other', '', -2, 24)
+        good = json.dumps({'failure': {'class': 'usage_limit', 'resetAt': at(24)}})
+        run = json.dumps({'modelSelection': {'model': 'model-example'}})
+        for name, updated, item in (('null', None, good), ('naive', '2026-01-01T10:00:00', good),
+                                    ('empty', at(-2), None), ('bytes', at(-2), good.encode())):
+            self.db.execute(f"INSERT INTO {T}runs VALUES (?, 'other', 'failed', ?, ?)", (name, at(-2), run))
+            self.db.execute(f"INSERT INTO {T}turn_items VALUES (?, 'error', ?, ?)", (name, updated, item))
+        # Readable, but far enough back to overflow any date arithmetic.
+        self.db.execute(f"INSERT INTO {T}runs VALUES ('old', 'early', 'failed', ?, ?)", (at(-2), run))
+        self.db.execute(f"INSERT INTO {T}turn_items VALUES ('old', 'error', '0001-01-01T00:00:00+05:00', ?)", (good,))
         self.db.execute(f"INSERT INTO {T}runs VALUES ('later', 'codex', 'completed', ?, NULL)", (at(-1),))
         self.limit('distant', 'model-example', -2, '9999-12-31T23:59:59.000Z')
         code, lines = self.read()
         self.assertEqual(code, 0)
         self.assertEqual([line.split(' models')[0] for line in lines],
-                         ['codex: gpt', 'distant: model', 'Skipped 3 unreadable usage-limit records'])
+                         ['codex: gpt', 'distant: model', 'early: model', 'Skipped 8 unreadable error records'])
 
     def test_reading_leaves_the_database_alone(self):
         self.limit('codex', 'gpt-example', -1, 24)

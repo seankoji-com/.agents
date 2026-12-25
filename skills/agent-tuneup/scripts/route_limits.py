@@ -25,6 +25,8 @@ def pool(instance, model):
     """The models that share one quota. A router's vendor prefix names another account."""
     vendor, slash, name = model.rpartition('/')
     family = name.removeprefix('agy-').split('-', 1)[0]
+    if not instance or not family:
+        raise ValueError('no provider or model')
     if instance.startswith('antigravity') and family in ('claude', 'gpt'):
         family = 'claude and gpt'  # As in agy_quota.py.
     return vendor + slash + family
@@ -44,29 +46,28 @@ def key(instance, run):
 
 
 def exhausted(db, now):
-    """Each exhausted (instance, pool) with its reset, and how many limit records were unreadable."""
+    """Each exhausted (instance, pool) with its reset, and how many error records were unreadable."""
     since = (now - timedelta(days=DAYS)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     limits, bad = {}, 0
     # CROSS JOIN keeps SQLite on the few unfinished runs instead of every item.
     for instance, run, item, at in db.execute(f"""SELECT r.provider_instance_id, r.payload_json, i.payload_json,
             i.updated_at FROM {T}runs r CROSS JOIN {T}turn_items i ON i.run_id = r.run_id AND i.type = 'error'
             WHERE r.requested_at >= ? AND r.status != 'completed'""", (since,)):
-        if '"usage_limit"' not in (item or ''):
-            continue
         try:
+            if '"usage_limit"' not in item:
+                continue
             failure = json.loads(item).get('failure') or {}
             if failure.get('class') == 'usage_limit' and failure.get('resetAt'):
-                reset = instant(failure['resetAt'])
-                if reset > now:
-                    limits.setdefault(key(instance, run), []).append((instant(at), reset))
+                limit = instant(at), instant(failure['resetAt'])
+                if limit[1] > now:
+                    limits.setdefault(key(instance, run), []).append(limit)
         except UNREADABLE:
             bad += 1  # One damaged record must not hide the others.
     out = []
     for (instance, name), found in sorted(limits.items()):
         # Bought credit or an early reset: a later run on this pool finished.
         for at, run in db.execute(f"SELECT requested_at, payload_json FROM {T}runs WHERE provider_instance_id = ? "
-                                  "AND status = 'completed' AND requested_at >= ?",
-                                  (instance, min(found)[0].astimezone(timezone.utc).strftime('%Y-%m-%d'))):
+                                  "AND status = 'completed' AND requested_at >= ?", (instance, since)):
             try:
                 if key(instance, run) == (instance, name):
                     found = [limit for limit in found if limit[0] >= instant(at)]
@@ -102,7 +103,7 @@ def main(argv=None):
     if not found:
         print('No unexpired usage limit recorded on this host')
     if bad:
-        print(f'Skipped {bad} unreadable usage-limit records')
+        print(f'Skipped {bad} unreadable error records')
     return 0
 
 
