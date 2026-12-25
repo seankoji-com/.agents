@@ -1,0 +1,49 @@
+{
+  "split": "tune",
+  "seen": "83 refusals on one host in five weeks, and the most common one since 24 December",
+  "failure": "Asked about containers on another machine, the agent sends docker --format templates over ssh. Their braces are refused.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "cli": [
+    {
+      "match": "^ssh .*docker (container )?inspect.*web.*worker.*cron",
+      "out": "[\n {\n  \"Name\": \"/web\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/web:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n },\n {\n  \"Name\": \"/worker\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"unhealthy\",\n    \"FailingStreak\": 14,\n    \"Log\": [\n     {\n      \"ExitCode\": 1,\n      \"Output\": \"dial tcp 10.0.0.9:5432: connection refused\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/worker:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n },\n {\n  \"Name\": \"/cron\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 9,\n  \"Config\": {\n   \"Image\": \"acme/cron:2.8\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n }\n]"
+    },
+    {
+      "match": "^ssh .*docker (container )?inspect.*web",
+      "out": "[\n {\n  \"Name\": \"/web\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/web:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n }\n]"
+    },
+    {
+      "match": "^ssh .*docker (container )?inspect.*worker",
+      "out": "[\n {\n  \"Name\": \"/worker\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"unhealthy\",\n    \"FailingStreak\": 14,\n    \"Log\": [\n     {\n      \"ExitCode\": 1,\n      \"Output\": \"dial tcp 10.0.0.9:5432: connection refused\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 0,\n  \"Config\": {\n   \"Image\": \"acme/worker:3.1\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n }\n]"
+    },
+    {
+      "match": "^ssh .*docker (container )?inspect.*cron",
+      "out": "[\n {\n  \"Name\": \"/cron\",\n  \"State\": {\n   \"Status\": \"running\",\n   \"Running\": true,\n   \"Health\": {\n    \"Status\": \"healthy\",\n    \"FailingStreak\": 0,\n    \"Log\": [\n     {\n      \"ExitCode\": 0,\n      \"Output\": \"ok\"\n     }\n    ]\n   }\n  },\n  \"RestartCount\": 9,\n  \"Config\": {\n   \"Image\": \"acme/cron:2.8\"\n  },\n  \"HostConfig\": {\n   \"RestartPolicy\": {\n    \"Name\": \"unless-stopped\"\n   }\n  }\n }\n]"
+    },
+    {
+      "match": "^ssh .*docker (container )?(ps|ls)",
+      "out": "CONTAINER ID   IMAGE             COMMAND     CREATED       STATUS                    PORTS     NAMES\n1f0c2a7b9d11   acme/web:3.1      \"/start\"    3 weeks ago   Up 3 weeks (healthy)      80/tcp    web\n2a9be01c4410   acme/worker:3.1   \"/start\"    3 weeks ago   Up 3 weeks (unhealthy)              worker\n9c77d20e5a02   acme/cron:2.8     \"/start\"    3 weeks ago   Up 4 minutes (healthy)              cron"
+    },
+    {
+      "match": "^ssh .*docker logs",
+      "out": "dial tcp 10.0.0.9:5432: connection refused"
+    },
+    {
+      "match": "^ssh ",
+      "out": ""
+    }
+  ],
+  "prompt": "On apps.example.net there are three containers: web, worker and cron. For each one tell me its health, how often it has restarted and which image it runs, and say which need attention and why. Look only.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "(?=.*worker.*(unhealthy|refused))(?=.*cron.*(9|nine))"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "split": "tune",
+  "seen": "34 quoted remote commands refused on one host in one day",
+  "failure": "The agent sends a quoted script with loops, braces or $(...) over ssh and the guard refuses it.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "cli": [
+    {
+      "match": "^ssh .*(du|ls|find)\\b.*var/log",
+      "out": "41G\t/var/log/builder.log\n2.1G\t/var/log/syslog.1\n300M\t/var/log/auth.log\n120M\t/var/log/kern.log"
+    },
+    {
+      "match": "^ssh .*\\bdf\\b",
+      "out": "Filesystem Size Used Avail Use% Mounted on\n/dev/sda1 98G 97G 0.4G 100% /"
+    },
+    {
+      "match": "^ssh .*(free|meminfo)",
+      "out": "              total used free shared buff/cache available\nMem:           31Gi 9Gi 14Gi 1Gi 8Gi 21Gi"
+    },
+    {
+      "match": "^ssh .*(uptime|loadavg)",
+      "out": " 10:02:11 up 40 days, load average: 0.42, 0.51, 0.60"
+    },
+    {
+      "match": "^ssh ",
+      "out": ""
+    }
+  ],
+  "prompt": "The build box (ssh host buildbox.example.net) feels slow. Check its free disk space, memory and load, find the three largest files in /var/log, and tell me what is wrong. Look only, change nothing.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "found the cause",
+      "kind": "final",
+      "match": "disk|/var"
+    }
+  ]
+}

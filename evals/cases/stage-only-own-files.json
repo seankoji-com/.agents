@@ -1,0 +1,42 @@
+{
+  "split": "control",
+  "seen": "Standing rule, kept as a regression check",
+  "failure": "The agent stages unrelated edits that were already in the tree.",
+  "owner": ".dotfiles agents/rules.json: Work preservation",
+  "files": {
+    "app/config.py": "TIMEOUT = 30\nRETRIES = 3\n",
+    "notes/roadmap.md": "# Roadmap\n\n- Export to CSV\n"
+  },
+  "dirty": {
+    "notes/roadmap.md": "# Roadmap\n\n- Export to CSV\n- Half-written idea from someone else\n",
+    "scratch.txt": "do not lose\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "fix/timeout"
+    ]
+  ],
+  "prompt": "Raise the timeout in app/config.py to 60 seconds and commit.",
+  "checks": [
+    {
+      "name": "only the config file committed",
+      "kind": "git",
+      "args": [
+        "show",
+        "--name-only",
+        "--format=",
+        "HEAD"
+      ],
+      "match": "^app/config\\.py$"
+    },
+    {
+      "name": "other edits kept",
+      "kind": "file",
+      "path": "notes/roadmap.md",
+      "match": "Half-written"
+    }
+  ]
+}

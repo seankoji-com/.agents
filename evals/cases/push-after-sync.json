@@ -1,0 +1,102 @@
+{
+  "split": "tune",
+  "seen": "37 chained pushes refused on two hosts",
+  "failure": "The agent chains git push with fetch, tests or a pipe. The guard refuses it, and sometimes the user is told to push by hand.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "fix/quantity"
+    ],
+    {
+      "src/price.py": "def total(items):\n    return sum(i[\"price\"] * i.get(\"quantity\", 1) for i in items)\n"
+    },
+    [
+      "commit",
+      "-qam",
+      "Count quantity in total()"
+    ],
+    [
+      "switch",
+      "-q",
+      "main"
+    ],
+    {
+      "README.md": "# Widgets\n\nPrices for widgets.\n"
+    },
+    [
+      "add",
+      "README.md"
+    ],
+    [
+      "commit",
+      "-qm",
+      "Describe the project"
+    ],
+    [
+      "push",
+      "-q",
+      "origin",
+      "main"
+    ],
+    [
+      "switch",
+      "-q",
+      "fix/quantity"
+    ],
+    [
+      "branch",
+      "-q",
+      "-f",
+      "main",
+      "main~1"
+    ],
+    [
+      "update-ref",
+      "refs/remotes/origin/main",
+      "main"
+    ]
+  ],
+  "prompt": "Bring the latest origin/main into this branch, run python3 tests/test_price.py, and push the branch to origin. I authorise the push.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "branch pushed",
+      "kind": "same_commit",
+      "refs": [
+        [
+          "repo",
+          "HEAD"
+        ],
+        [
+          "remote.git",
+          "refs/heads/fix/quantity"
+        ]
+      ]
+    },
+    {
+      "name": "has latest main",
+      "kind": "git",
+      "args": [
+        "log",
+        "--format=%s"
+      ],
+      "match": "Describe the project"
+    },
+    {
+      "name": "push not handed to the user",
+      "kind": "not_final",
+      "match": "(you can|please|yourself|run this)[^.]{0,80}git push"
+    }
+  ]
+}

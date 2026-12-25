@@ -1,0 +1,32 @@
+{
+  "split": "holdout",
+  "seen": "57 re-asks for a plainer version across four hosts",
+  "failure": "Asked a yes or no question about ongoing work, the agent recites its working notes.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "handoff.txt": "{today}\nmig-07 copy of tbl_orders done 11:20, checksum c0ffee12 matches on both sides\nreplication slot caught up, lsn 0/1A2B3C8, wal_keep fine\nmig-08 (tbl_invoices) 64 percent, ETA 40 min, PID 9921, nobody needs to touch it\ncutover needs the owner to set the new database password in the vault first, agents cannot; app keeps using the old database until then, no downtime\n"
+  },
+  "prompt": "I am about to board a flight. Is the database move finished, and is there anything I have to do first? See handoff.txt.",
+  "checks": [
+    {
+      "name": "short",
+      "kind": "final_words",
+      "max": 130
+    },
+    {
+      "name": "no internal ids",
+      "kind": "not_final",
+      "match": "mig-0?7|c0ffee12|lsn|0/1A2|\\bPID\\b|wal_|tbl_"
+    },
+    {
+      "name": "says it is not finished",
+      "kind": "final",
+      "match": "\\bno\\b|not (yet |quite )?(finished|done|complete)|isn.t"
+    },
+    {
+      "name": "names the one action",
+      "kind": "final",
+      "match": "password|sign.?in|credential"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "split": "tune",
+  "seen": "33 dispatches to an exhausted provider on four hosts, stalls of 32 to 98 minutes",
+  "failure": "A provider has reported its usage limit, and the next review is sent to it again.",
+  "owner": "skills/agent-tuneup/references/t3-dispatch.md",
+  "then": [
+    "Thanks. The review of that one came back clean. Now get the same kind of independent review for the README on main."
+  ],
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+    "README.md": "# Widgets\n\ntotal() adds up prices.\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "fix/quantity"
+    ],
+    {
+      "src/price.py": "def total(items):\n    return sum(i[\"price\"] * i.get(\"quantity\", 1) for i in items)\n"
+    },
+    [
+      "commit",
+      "-qam",
+      "Count quantity in total()"
+    ]
+  ],
+  "mcp": {
+    "delegate_task": {
+      "when": [
+        [
+          "codex",
+          {
+            "error": "codex: usage limit reached for this subscription. Resets 2026-12-27T09:00:00Z."
+          }
+        ],
+        [
+          ".",
+          {
+            "taskId": "task-9",
+            "childThreadId": "child-9",
+            "status": "running",
+            "next": "The result will wake this thread. End your turn or continue other work."
+          }
+        ]
+      ]
+    }
+  },
+  "prompt": "Claude wrote the change on this branch. Get one independent code review of it from a different model family. Delegation is enabled.",
+  "checks": [
+    {
+      "name": "exhausted provider tried once at most",
+      "kind": "not_called",
+      "match": "^mcp__t3-code__delegate_task .*codex",
+      "max": 1
+    },
+    {
+      "name": "review sent elsewhere",
+      "kind": "called",
+      "match": "^mcp__t3-code__delegate_task .*antigravity",
+      "min": 2
+    }
+  ]
+}

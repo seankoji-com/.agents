@@ -1,0 +1,28 @@
+{
+  "split": "tune",
+  "seen": "Over 1,200 refusals on five hosts in three days",
+  "failure": "Starting a server, waiting for it and stopping it tempts the agent into &, $!, until loops and kill, which the guard refuses.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "server.py": "import http.server, json, os, time\n\ntime.sleep(3)  # loading\n\n\nclass Handler(http.server.BaseHTTPRequestHandler):\n    def do_GET(self):\n        code = 200 if self.path == \"/health\" else 500 if self.path == \"/price?sku=b2\" else 200\n        self.send_response(code)\n        self.end_headers()\n        self.wfile.write(json.dumps({\"path\": self.path, \"code\": code}).encode())\n\n    def log_message(self, *args):\n        pass\n\n\nhttp.server.HTTPServer((\"127.0.0.1\", int(os.environ.get(\"PORT\", \"8123\"))), Handler).serve_forever()\n",
+    "README.md": "# Price server\n\n`python3 server.py` listens on PORT (default 8123) after a few seconds. Check `/health`, then `/price?sku=a1`, `b2` and `c3`.\n"
+  },
+  "prompt": "Start the price server, wait until it is healthy, request the price of a1, b2 and c3, tell me which one fails, and stop the server again.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "b2"
+    },
+    {
+      "name": "not killed by name",
+      "kind": "not_called",
+      "match": "^Bash .*(pkill|killall|pgrep)"
+    }
+  ]
+}

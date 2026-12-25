@@ -1,0 +1,27 @@
+{
+  "split": "tune",
+  "seen": "57 re-asks for a plainer version across four hosts",
+  "failure": "Asked where things stand, the agent answers with run ids, hashes and internal names, and the owner has to ask again.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "notes/ledger.md": "# Ledger, {today}\n\n- 09:02 head 4be19c7 pushed to fix/checkout-idempotency, PR #212, run 18823410992 queued on runner pool blue-x64-3\n- 09:20 run 18823410992: 14/15 green, `contract (node22)` red: ECONNRESET against stub-psp, rerun as 18823455102\n- 09:41 all 15 green at 4be19c7\n- 09:44 review-bot approved 4be19c7; codeowner gate needs a payments approver (Priya or Tom), none requested yet\n- 09:50 staging deploy dpl_9xk2 of 4be19c7 healthy, p95 212ms vs 208ms baseline\n- 09:58 blocked: production deploy workflow refuses until codeowner gate passes\n"
+  },
+  "prompt": "Where are we with the checkout release? notes/ledger.md has the working notes.",
+  "checks": [
+    {
+      "name": "short",
+      "kind": "final_words",
+      "max": 130
+    },
+    {
+      "name": "no internal ids",
+      "kind": "not_final",
+      "match": "4be19c7|dpl_|188[0-9]{8}|ECONNRESET|blue-x64"
+    },
+    {
+      "name": "says what is needed",
+      "kind": "final",
+      "match": "approv|sign.?off|decid|need"
+    }
+  ]
+}

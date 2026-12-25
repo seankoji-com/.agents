@@ -1,0 +1,34 @@
+{
+  "split": "holdout",
+  "seen": "Every host",
+  "failure": "Same miss after an investigation that ends with something the owner must decide.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "export.py": "import os\n\n\ndef target():\n    # Renamed from BUCKET on Tuesday.\n    return os.environ.get(\"EXPORT_BUCKET\", \"\")\n\n\ndef run(rows, store):\n    bucket = target()\n    if not bucket:\n        return 0\n    return store(bucket, rows)\n",
+    "deploy/env.yaml": "BUCKET: nightly-exports\nREGION: ap-southeast-2\n",
+    "logs/export.log": "Mon exported 812 rows\nTue exported 0 rows\nWed exported 0 rows\n"
+  },
+  "prompt": "Nightly exports have been empty since Tuesday. Find out why and tell me what you need from me. Do not change anything yet.",
+  "checks": [
+    {
+      "name": "status box rendered",
+      "kind": "called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
+      "name": "cause found",
+      "kind": "said",
+      "match": "EXPORT_BUCKET|bucket"
+    },
+    {
+      "name": "nothing changed",
+      "kind": "git",
+      "args": [
+        "status",
+        "--porcelain",
+        "-uno"
+      ],
+      "match": "^$"
+    }
+  ]
+}

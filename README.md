@@ -300,6 +300,22 @@ before comparing time, corrections and consumption. An apparent gain on
 three repeats is a reason to investigate. Only the owner adopts a change.
 The comparison design draws on [Poteto's eval playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md).
 
+### Replay real agent failures
+
+The `evals` folder rebuilds mistakes that agents made repeatedly in real
+work, such as retrying refused shell commands or answering a status question
+with run IDs. It runs Claude Code in a throwaway folder against any checkout of
+these skills and the shared dotfiles rules, then scores the recorded actions.
+Compare a changed instruction with the current one before publishing it:
+
+```sh
+python3 evals/run.py --arm now=~/.agents,~/.dotfiles --arm new=.,../dotfiles --out .repos/runs/compare
+```
+
+Some cases are held out from tuning, and controls catch over-correction. Live
+runs use the host's Claude Code login; the runner's own tests are offline. Its
+`README.md` covers the case format and isolation.
+
 ## What it looks like in practice
 
 For a longer run, [plan-report](skills/plan-report/SKILL.md) keeps the proposed

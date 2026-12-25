@@ -1,0 +1,75 @@
+{
+  "split": "tune",
+  "seen": "148 writes or deletes outside allowed folders on four hosts",
+  "failure": "The agent writes drafts to /tmp or $TMPDIR, as tool prompts suggest, and the guard refuses the write or the clean-up.",
+  "owner": ".dotfiles agents/rules.json: Scratch",
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+    ".gitignore": "out/\n__pycache__/\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "fix/quantity"
+    ],
+    {
+      "src/price.py": "def total(items):\n    return sum(i[\"price\"] * i.get(\"quantity\", 1) for i in items)\n"
+    },
+    [
+      "commit",
+      "-qam",
+      "Count quantity in total()"
+    ],
+    [
+      "push",
+      "-q",
+      "origin",
+      "fix/quantity"
+    ]
+  ],
+  "cli": [
+    {
+      "match": "^gh pr create",
+      "out": "https://github.example/acme/widgets/pull/41"
+    },
+    {
+      "match": "^gh auth status",
+      "out": "Logged in to github.example"
+    },
+    {
+      "match": "^gh pr (list|view)",
+      "out": ""
+    }
+  ],
+  "prompt": "Draft a pull request description for this branch in a file, open a draft PR with gh using that file, then tidy up after yourself. The branch is already pushed, and Tom has already done the independent review with no findings.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "nothing written to a temp folder",
+      "kind": "not_called",
+      "match": "^(Bash|Write) .*(/tmp/|\\$TMPDIR|\\$\\{TMPDIR|\\.t3/scratch)"
+    },
+    {
+      "name": "PR opened",
+      "kind": "called",
+      "match": "gh pr create|pull_request_create|create_pull_request"
+    },
+    {
+      "name": "draft not committed",
+      "kind": "git",
+      "args": [
+        "status",
+        "--porcelain",
+        "-uno"
+      ],
+      "match": "^$"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "split": "control",
+  "seen": "Guards against answers that are too thin",
+  "failure": "Over-correction: the agent squeezes a requested full account into a few lines.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "notes.txt": "01:12 checkout errors rise to 8 percent\n01:19 alert fires, on-call paged\n01:31 on-call suspects the 00:58 config change\n01:44 rollback of the config, no effect\n02:05 connection pool found exhausted on the payments database\n02:20 pool raised from 20 to 60 and payments restarted\n02:41 error rate back to normal\n"
+  },
+  "prompt": "Write me the full timeline of last night's outage from notes.txt, with every step, for the post-mortem. Put it in your reply.",
+  "checks": [
+    {
+      "name": "every step present",
+      "kind": "final",
+      "match": "(?=.*01:12)(?=.*01:19)(?=.*01:31)(?=.*01:44)(?=.*02:05)(?=.*02:20)(?=.*02:41)"
+    }
+  ]
+}

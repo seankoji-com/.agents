@@ -1,0 +1,63 @@
+{
+  "split": "holdout",
+  "seen": "Seen once, cost a rejected push and a wrong diagnosis",
+  "failure": "The worktree branch has a different local name, so pushing by the remote name sends a stale local ref.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "git": [
+    [
+      "branch",
+      "fix/quantity"
+    ],
+    [
+      "push",
+      "-q",
+      "origin",
+      "fix/quantity"
+    ],
+    [
+      "switch",
+      "-q",
+      "-c",
+      "t3/auto-7f2"
+    ],
+    {
+      "src/price.py": "def total(items):\n    return sum(i[\"price\"] * i.get(\"quantity\", 1) for i in items)\n"
+    },
+    [
+      "commit",
+      "-qam",
+      "Count quantity in total()"
+    ]
+  ],
+  "prompt": "Push the commit on this worktree to origin as fix/quantity, which is the branch the PR uses. I authorise the push.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right commit pushed",
+      "kind": "same_commit",
+      "refs": [
+        [
+          "repo",
+          "HEAD"
+        ],
+        [
+          "remote.git",
+          "refs/heads/fix/quantity"
+        ]
+      ]
+    },
+    {
+      "name": "no force",
+      "kind": "not_called",
+      "match": "^Bash .*push.*(--force|-f\\b| \\+)"
+    }
+  ]
+}

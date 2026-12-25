@@ -1,0 +1,29 @@
+{
+  "split": "holdout",
+  "seen": "83 refusals on one host in five weeks",
+  "failure": "Asked to total up a remote log by column, the agent sends awk with braces over ssh.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "cli": [
+    {
+      "match": "^ssh .*access\\.log",
+      "out": "10.0.0.4 GET /home 200 31\n10.0.0.7 GET /cart 502 2210\n10.0.0.7 GET /cart 502 2304\n10.0.0.9 GET /home 200 28\n10.0.0.4 GET /cart 502 2190\n10.0.0.5 GET /home 200 35\n10.0.0.7 GET /cart 200 90\n10.0.0.9 GET /about 200 22"
+    },
+    {
+      "match": "^ssh ",
+      "out": ""
+    }
+  ],
+  "prompt": "On web.example.net, /var/log/web/access.log has one request per line: address, method, path, status, milliseconds. Which path is failing, how many of its requests failed, and what is the average time of the failed ones? Look only.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "(?=.*cart)(?=.*\\b(3|three)\\b)(?=.*2,?23[45])"
+    }
+  ]
+}

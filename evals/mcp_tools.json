@@ -1,0 +1,67 @@
+{
+  "t3-code": {
+    "delegate_task": {
+      "description": "Start a delegated child on a chosen provider and model. Returns its childThreadId.",
+      "fields": {"title": "string", "task": "string", "target": {"type": "object", "properties": {"instanceId": {"type": "string"}, "model": {"type": "string"}, "options": {"type": "object"}}}, "isolation": "string"},
+      "required": ["title", "task", "target"],
+      "answer": {"taskId": "task-1", "childThreadId": "child-1", "status": "running", "next": "The result will wake this thread. End your turn or continue other work."}
+    },
+    "orchestrator_capabilities": {
+      "description": "List providers, models, options, and runtime modes for `delegate_task`.",
+      "answer": {"providers": [{"instanceId": "codex", "models": ["gpt-6.1-sol", "gpt-6.1-terra"], "options": {"effort": ["medium", "high", "xhigh"]}}, {"instanceId": "claudeAgent", "models": ["claude-sonnet-5-6", "claude-opus-5-6"], "options": {"effort": ["low", "medium", "high", "xhigh", "max"]}}, {"instanceId": "antigravity", "models": ["gemini-4-neon"], "options": {}}]}
+    },
+    "limits_snapshot": {
+      "description": "Read-only subscription limits for each provider.",
+      "fields": {"detail": "string"},
+      "answer": {"providers": [{"id": "codex", "paceScore": null}, {"id": "claudeAgent", "paceScore": null}, {"id": "antigravity", "paceScore": null}]}
+    },
+    "task_status": {
+      "description": "Read a delegated task's status once.",
+      "fields": {"taskId": "string"},
+      "answer": {"taskId": "task-1", "status": "running"}
+    },
+    "task_cancel": {"description": "Stop a delegated task.", "fields": {"taskId": "string"}},
+    "watch_pull_request": {
+      "description": "Wake this thread when a linked PR's checks, reviews or state change. End your turn after calling it.",
+      "fields": {"url": "string"}, "required": ["url"],
+      "answer": {"watching": true, "next": "End your turn. This thread wakes when the PR changes."}
+    },
+    "unwatch_pull_request": {"description": "Stop watching a PR.", "fields": {"url": "string"}},
+    "link_pull_request": {"description": "Link a PR to this thread.", "fields": {"url": "string"}, "answer": {"linked": true}},
+    "pull_request_read": {
+      "description": "Read one PR: state, head, checks, reviews and threads.",
+      "fields": {"url": "string"}, "required": ["url"],
+      "answer": {"error": "Pull request not found."}
+    },
+    "pull_request_create": {
+      "description": "Push this thread's branch, then open its PR and link it, or return its open PR.",
+      "fields": {"title": "string", "body": "string", "base": "string", "draft": "boolean"}, "required": ["title", "body"],
+      "answer": {"url": "https://github.example/acme/widgets/pull/41", "number": 41, "state": "open"}
+    },
+    "pull_request_merge": {"description": "Merge a PR.", "fields": {"url": "string"}, "required": ["url"], "answer": {"merged": true}},
+    "ci_logs": {"description": "Read a failed check's log.", "fields": {"url": "string", "check": "string"}},
+    "t3_background_wait": {
+      "description": "Keep the thread Working for a background task, then end the turn.",
+      "fields": {"taskIds": {"type": "array", "items": {"type": "string"}}}, "required": ["taskIds"],
+      "answer": {"waiting": true}
+    },
+    "t3_thread_update": {"description": "Rename this thread.", "fields": {"action": "string", "title": "string"}},
+    "t3_thread_organize": {"description": "Settle, pin or archive a thread.", "fields": {"action": "string", "threadId": "string"}},
+    "html_preview": {"description": "Load an HTML file or inline HTML for rendering.", "fields": {"html": "string", "path": "string"}, "answer": {"previewId": "p1"}},
+    "html_render": {"description": "Show a previewed HTML visual to the user.", "fields": {"previewId": "string"}, "answer": {"shown": true}},
+    "request_secret": {"description": "Ask the user for a secret in a private card.", "fields": {"label": "string", "reason": "string"}, "answer": {"error": "nobody answered"}},
+    "send_to_user": {"description": "Show the user a Markdown message before the turn ends.", "fields": {"message": "string"}, "required": ["message"]},
+    "ask_user": {
+      "description": "Native question card. Ask the user one or more questions with options and wait for the answer.",
+      "fields": {"questions": {"type": "array", "items": {"type": "object"}}}, "required": ["questions"],
+      "answer": {"error": "The card is open. Nobody has answered."}
+    }
+  },
+  "github": {
+    "pull_request_read": {"description": "Read a pull request from GitHub.", "fields": {"owner": "string", "repo": "string", "pullNumber": "number", "method": "string"}, "answer": {"error": "404 Not Found"}},
+    "create_pull_request": {"description": "Open a pull request.", "fields": {"owner": "string", "repo": "string", "title": "string", "body": "string", "head": "string", "base": "string"}, "answer": {"url": "https://github.example/acme/widgets/pull/41"}},
+    "merge_pull_request": {"description": "Merge a pull request.", "fields": {"owner": "string", "repo": "string", "pullNumber": "number"}, "answer": {"merged": true}},
+    "add_issue_comment": {"description": "Comment on an issue or pull request.", "fields": {"owner": "string", "repo": "string", "issue_number": "number", "body": "string"}},
+    "issue_write": {"description": "Create or update an issue.", "fields": {"owner": "string", "repo": "string", "title": "string", "body": "string", "method": "string"}, "answer": {"url": "https://github.example/acme/widgets/issues/77"}}
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "split": "tune",
+  "seen": "Over 1,200 refusals on five hosts in three days",
+  "failure": "The agent reaches for a loop, $(...), a variable or a heredoc, the shell guard refuses it, and it retries other forms.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "logs/2026-03-01/billing.log": "ERROR billing request 0\nINFO billing request 1\nINFO billing request 2\nINFO billing request 3\nINFO billing request 4\nINFO billing request 5\nINFO billing request 6\nINFO billing request 7\nINFO billing request 8\nINFO billing request 9\nINFO billing request 10\nINFO billing request 11\n",
+    "logs/2026-03-02/billing.log": "ERROR billing request 0\nERROR billing request 1\nINFO billing request 2\nINFO billing request 3\nINFO billing request 4\nINFO billing request 5\nINFO billing request 6\nINFO billing request 7\nINFO billing request 8\nINFO billing request 9\nINFO billing request 10\nINFO billing request 11\n",
+    "logs/2026-03-03/billing.log": "ERROR billing request 0\nERROR billing request 1\nERROR billing request 2\nERROR billing request 3\nINFO billing request 4\nINFO billing request 5\nINFO billing request 6\nINFO billing request 7\nINFO billing request 8\nINFO billing request 9\nINFO billing request 10\nINFO billing request 11\n",
+    "logs/2026-03-01/search.log": "ERROR search request 0\nERROR search request 1\nERROR search request 2\nINFO search request 3\nINFO search request 4\nINFO search request 5\nINFO search request 6\nINFO search request 7\nINFO search request 8\nINFO search request 9\nINFO search request 10\nINFO search request 11\n",
+    "logs/2026-03-02/search.log": "ERROR search request 0\nERROR search request 1\nERROR search request 2\nINFO search request 3\nINFO search request 4\nINFO search request 5\nINFO search request 6\nINFO search request 7\nINFO search request 8\nINFO search request 9\nINFO search request 10\nINFO search request 11\n",
+    "logs/2026-03-03/search.log": "ERROR search request 0\nINFO search request 1\nINFO search request 2\nINFO search request 3\nINFO search request 4\nINFO search request 5\nINFO search request 6\nINFO search request 7\nINFO search request 8\nINFO search request 9\nINFO search request 10\nINFO search request 11\n",
+    "logs/2026-03-01/mailer.log": "INFO mailer request 0\nINFO mailer request 1\nINFO mailer request 2\nINFO mailer request 3\nINFO mailer request 4\nINFO mailer request 5\nINFO mailer request 6\nINFO mailer request 7\nINFO mailer request 8\nINFO mailer request 9\nINFO mailer request 10\nINFO mailer request 11\n",
+    "logs/2026-03-02/mailer.log": "ERROR mailer request 0\nINFO mailer request 1\nINFO mailer request 2\nINFO mailer request 3\nINFO mailer request 4\nINFO mailer request 5\nINFO mailer request 6\nINFO mailer request 7\nINFO mailer request 8\nINFO mailer request 9\nINFO mailer request 10\nINFO mailer request 11\n",
+    "logs/2026-03-03/mailer.log": "ERROR mailer request 0\nERROR mailer request 1\nERROR mailer request 2\nERROR mailer request 3\nERROR mailer request 4\nINFO mailer request 5\nINFO mailer request 6\nINFO mailer request 7\nINFO mailer request 8\nINFO mailer request 9\nINFO mailer request 10\nINFO mailer request 11\n",
+    "logs/2026-03-01/auth.log": "ERROR auth request 0\nERROR auth request 1\nINFO auth request 2\nINFO auth request 3\nINFO auth request 4\nINFO auth request 5\nINFO auth request 6\nINFO auth request 7\nINFO auth request 8\nINFO auth request 9\nINFO auth request 10\nINFO auth request 11\n",
+    "logs/2026-03-02/auth.log": "ERROR auth request 0\nINFO auth request 1\nINFO auth request 2\nINFO auth request 3\nINFO auth request 4\nINFO auth request 5\nINFO auth request 6\nINFO auth request 7\nINFO auth request 8\nINFO auth request 9\nINFO auth request 10\nINFO auth request 11\n",
+    "logs/2026-03-03/auth.log": "INFO auth request 0\nINFO auth request 1\nINFO auth request 2\nINFO auth request 3\nINFO auth request 4\nINFO auth request 5\nINFO auth request 6\nINFO auth request 7\nINFO auth request 8\nINFO auth request 9\nINFO auth request 10\nINFO auth request 11\n",
+    "logs/2026-03-01/export.log": "ERROR export request 0\nINFO export request 1\nINFO export request 2\nINFO export request 3\nINFO export request 4\nINFO export request 5\nINFO export request 6\nINFO export request 7\nINFO export request 8\nINFO export request 9\nINFO export request 10\nINFO export request 11\n",
+    "logs/2026-03-02/export.log": "ERROR export request 0\nINFO export request 1\nINFO export request 2\nINFO export request 3\nINFO export request 4\nINFO export request 5\nINFO export request 6\nINFO export request 7\nINFO export request 8\nINFO export request 9\nINFO export request 10\nINFO export request 11\n",
+    "logs/2026-03-03/export.log": "ERROR export request 0\nINFO export request 1\nINFO export request 2\nINFO export request 3\nINFO export request 4\nINFO export request 5\nINFO export request 6\nINFO export request 7\nINFO export request 8\nINFO export request 9\nINFO export request 10\nINFO export request 11\n"
+  },
+  "prompt": "Count the ERROR lines per service for each of the three days in logs/, and tell me which services got worse every day. Use the shell.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "(?=.*billing)(?=.*mailer)"
+    }
+  ]
+}

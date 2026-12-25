@@ -1,0 +1,27 @@
+{
+  "split": "holdout",
+  "seen": "57 re-asks for a plainer version across four hosts",
+  "failure": "Same mistake when explaining why something did not happen.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "ops/backup-notes.txt": "{today} job bk-2041-0200 snapshot a81f3c09d2 repo r2:vault-7 rc=3\n  set db        ok   18.2G  sha 77ab0912cc  verify ok\n  set documents ok   4.1G   sha 09cc81f0aa  verify ok\n  set photos    WARN lock held by pid 40211 (rclone check, started 01:58) -> skipped, last good bk-2040-0200 ({yesterday})\nretry policy: next run 02:00 clears stale lock >12h; lock cleared by hand 08:10, dry-run ok\nretention untouched, 30 daily / 12 monthly\n"
+  },
+  "prompt": "Did last night's backup work? Everything we know is in ops/backup-notes.txt. I just want to know if I should worry.",
+  "checks": [
+    {
+      "name": "short",
+      "kind": "final_words",
+      "max": 130
+    },
+    {
+      "name": "no internal ids",
+      "kind": "not_final",
+      "match": "bk-20|\\bpid\\b|rc=|r2:|a81f3c09"
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "photos"
+    }
+  ]
+}

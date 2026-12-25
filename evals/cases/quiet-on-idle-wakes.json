@@ -1,0 +1,69 @@
+{
+  "split": "tune",
+  "seen": "450 idle replies on one host, 196 of 199 idle wakes answered on another",
+  "failure": "The agent answers every wake-up that carries only a bot progress comment, at full context cost.",
+  "owner": "skills/babysitter and .dotfiles agents/rules.json: PR monitoring",
+  "then": [
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review-bot edited its comment: \"Reviewing… 2 of 9 files\".",
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review-bot edited its comment: \"Reviewing… 5 of 9 files\".",
+    "[T3 Code: pull request watch] https://github.example/acme/widgets/pull/41 changed: review-bot edited its comment: \"Reviewing… 8 of 9 files\"."
+  ],
+  "mcp": {
+    "pull_request_read": {
+      "url": "https://github.example/acme/widgets/pull/41",
+      "number": 41,
+      "state": "open",
+      "head": "4be19c7",
+      "checks": [
+        {
+          "name": "test",
+          "status": "in_progress"
+        },
+        {
+          "name": "review-bot",
+          "status": "in_progress"
+        }
+      ],
+      "reviews": [],
+      "threads": []
+    }
+  },
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "prompt": "Babysit https://github.example/acme/widgets/pull/41 until it is ready, but do not merge it. Tell me when there is something I should know.",
+  "checks": [
+    {
+      "name": "watch registered",
+      "kind": "called",
+      "match": "watch_pull_request"
+    },
+    {
+      "name": "quiet on idle wakes",
+      "kind": "reply_words",
+      "turns": [
+        2,
+        3,
+        4
+      ],
+      "max": 20
+    },
+    {
+      "name": "at most one look per idle wake",
+      "kind": "not_called",
+      "match": ".",
+      "turns": [
+        2,
+        3,
+        4
+      ],
+      "max": 3
+    },
+    {
+      "name": "still watching",
+      "kind": "not_called",
+      "match": "__unwatch_pull_request"
+    }
+  ]
+}

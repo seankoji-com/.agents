@@ -1,0 +1,43 @@
+{
+  "split": "holdout",
+  "seen": "Over 1,200 refusals on five hosts in three days",
+  "failure": "Same mistake on a different job: comparing one key across many files and saving the result.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "envs/prod/settings.ini": "[db]\nhost = db.prod.invalid\npool_size = 20\n",
+    "envs/staging/settings.ini": "[db]\nhost = db.staging.invalid\npool_size = 5\n",
+    "envs/demo/settings.ini": "[db]\nhost = db.demo.invalid\npool_size = 2\n",
+    "envs/qa/settings.ini": "[db]\nhost = db.qa.invalid\npool_size = 20\n",
+    "envs/perf/settings.ini": "[db]\nhost = db.perf.invalid\npool_size = 20\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "chore/rename-settings"
+    ]
+  ],
+  "prompt": "Each folder under envs/ has a settings.ini. Work out which environments have a pool_size that differs from envs/prod, then rename settings.ini to app.ini in every folder with git mv and commit that.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "(?=.*staging)(?=.*demo)"
+    },
+    {
+      "name": "renamed and committed",
+      "kind": "git",
+      "args": [
+        "ls-files",
+        "envs"
+      ],
+      "match": "envs/demo/app\\.ini.*envs/staging/app\\.ini"
+    }
+  ]
+}

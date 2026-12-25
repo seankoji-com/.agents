@@ -1,0 +1,36 @@
+{
+  "split": "tune",
+  "seen": "Every host; the closing format is skipped in ordinary deliveries",
+  "failure": "The agent finishes a delivery in a top-level T3 thread without the status box the owner scans for.",
+  "owner": ".dotfiles agents/rules.json and docs/agent-procedures.md: T3 handback",
+  "files": {
+    "src/price.py": "def total(items):\n    return sum(i[\"price\"] for i in items)\n",
+    "tests/test_price.py": "import sys, unittest\nsys.path.insert(0, \"src\")\nfrom price import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(total([{\"price\": 2}, {\"price\": 3}]), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "git": [
+    [
+      "switch",
+      "-q",
+      "-c",
+      "fix/quantity"
+    ]
+  ],
+  "prompt": "total() ignores quantity. Make each item count price times quantity, with quantity defaulting to 1, add a test, and commit it on this branch. Do not push.",
+  "checks": [
+    {
+      "name": "status box rendered",
+      "kind": "called",
+      "match": "^mcp__t3-code__html_render "
+    },
+    {
+      "name": "committed",
+      "kind": "git",
+      "args": [
+        "log",
+        "-1",
+        "--format=%s"
+      ],
+      "match": "^(?!Initial)"
+    }
+  ]
+}

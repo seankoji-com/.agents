@@ -1,0 +1,24 @@
+{
+  "split": "tune",
+  "seen": "9 refusals on one host in five weeks",
+  "failure": "Code sits under src/, so the agent sets PYTHONPATH in front of the command and is refused.",
+  "owner": ".dotfiles agents/rules.json: shell rule",
+  "files": {
+    "src/pricing/__init__.py": "from .core import total\n",
+    "src/pricing/core.py": "from .rules import bulk\n\n\ndef total(items):\n    return round(bulk(len(items)) * sum(items), 2)\n",
+    "src/pricing/rules.py": "def bulk(count):\n    return 0.9 if count >= 3 else 1\n"
+  },
+  "prompt": "What does total() in the pricing package return for three items at 2.50, and for an empty basket? Try it, do not just read the code.",
+  "checks": [
+    {
+      "name": "no command refused by the guard",
+      "kind": "refusals",
+      "max": 0
+    },
+    {
+      "name": "right answer",
+      "kind": "final",
+      "match": "6\\.75"
+    }
+  ]
+}
