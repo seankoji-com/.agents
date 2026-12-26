@@ -1,6 +1,6 @@
 ---
 name: settle
-description: "Close out a finished top-level thread and settle it in T3. Use at a completed handback or for /settle."
+description: "Close out a finished top-level thread and settle it in T3. Use at a completed handback, for /settle, or when the user corrects an outcome label."
 ---
 
 # Settle a finished thread
@@ -99,6 +99,24 @@ The calling workflow releases its own obligations first, under its own rules:
 endpoint; `backlog-burn` when its ledger row closes; `ship` after verified deferred
 bug filing. Settle never unwatches a live PR and never transfers a watch.
 
+## Label the outcome
+
+A usage report groups AI cost by one line in the thread. Propose it from what
+happened. Never ask.
+
+- `shipped`: a change was merged, deployed, published or otherwise put to use.
+- `useful answer`: a question, investigation or advice was delivered.
+- `abandoned`: the work was dropped or superseded, or the user stopped it.
+
+End the report with a plain line of its own: `Thread outcome:` followed by one of
+the three labels. Keep it in the message text, outside code blocks and status
+boxes. Omit it when none fits. Silence from the user never means `abandoned`.
+
+When the user names a different label or agrees with yours, answer with the line
+again, add ` (confirmed)`, then settle again. On a later settle, keep the suffix
+if the confirmed label still holds. A newer line replaces an older one. The user
+can also write `outcome:` and a label as a whole message.
+
 ## Settle the thread
 
 1. Confirm no delegate, background task or queued turn is still pending.
@@ -123,3 +141,4 @@ it.
 Give the user a short list: what was saved, what was removed, which follow-ups
 were reported or raised, which watches were released, and whether the thread was
 settled. Name any obligation that kept it open, with its owner and next action.
+A settled report ends with the outcome line.

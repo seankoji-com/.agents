@@ -233,7 +233,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [babysitter](skills/babysitter/SKILL.md): Repair an existing PR, handle checks and review gates, and verify its merge when permitted. Explicit limits such as no-merge still apply.
 - [raise-issue](skills/raise-issue/SKILL.md): Prepare and file a bug, feature, or task asynchronously, preserving the evidence and returning a verified issue URL. Requires T3 delegation.
 - [backlog-burn](skills/backlog-burn/SKILL.md) clears issues and PRs across a repository or organisation with native T3 delegates.
-- [settle](skills/settle/SKILL.md): Close out a finished thread. Save durable decisions, remove only what the session created, report optional ideas without a question, release closed PRs, then settle the thread in T3.
+- [settle](skills/settle/SKILL.md): Close out a finished thread. Save durable decisions, remove only what the session created, report optional ideas without a question, release closed PRs, label the outcome (shipped, useful answer or abandoned), then settle the thread in T3.
 
 ### Writing and conversation
 
@@ -736,7 +736,7 @@ for a human introduction, or open a skill here to read its exact instructions.
 | [reremember](skills/reremember/SKILL.md) | Use when a remembered claim is contradicted by the code, when asked to correct or consolidate what the project remembers, or when a session settles a decision later work depends on. |
 | [review](skills/review/SKILL.md) | Review plans, code, UI, backend or releases independently. Use when asked for a review, or for review-loop rounds and think's readiness check. Pressure-testing an idea belongs to challenge. |
 | [review-loop](skills/review-loop/SKILL.md) | Run independent review and repair rounds. Use when asked to iterate on an implementation, or when think or hillclimb needs review rounds. |
-| [settle](skills/settle/SKILL.md) | Close out a finished top-level thread and settle it in T3. Use at a completed handback or for /settle. |
+| [settle](skills/settle/SKILL.md) | Close out a finished top-level thread and settle it in T3. Use at a completed handback, for /settle, or when the user corrects an outcome label. |
 | [ship](skills/ship/SKILL.md) | Deliver and verify a change when the user explicitly asks to ship or backlog-burn calls for delivery. Show progress and finish with a retrospective. |
 | [test-writer](skills/test-writer/SKILL.md) | Write or review tests, choose regression coverage, or assess test value, reliability and CI runtime. Use when adding tests or judging a suite. |
 | [think](skills/think/SKILL.md) | Help decide, draw out a personal position or prepare a buildable brief. Use when asked to think through an idea, keep thinking, interview the user or stress-test a plan for implementation. |
@@ -819,7 +819,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: c9f2d5a40a2b7f82b8fa62929bef4f7d2bafd321f60137632e091e4ff9420ee6 -->
+<!-- skills-review: f0a703f5d6b2b02d604785242c0da352f5ab00fdcf85dbe98c57538164287147 -->
 
 ### Owner maintenance
 
