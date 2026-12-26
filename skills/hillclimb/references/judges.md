@@ -58,6 +58,12 @@ Each UI route needs direct interaction and fresh captures in the supported
 browser or device. Use isolated sessions and test data wherever possible.
 Confirm all UI routes before editing or entering panel scoring. For a judge
 added at panel entry, verify the replacement's access before it scores.
+Share one capture script. Once a pilot or the implementer has a script that
+opens the candidate and captures the required states, save it with the run's
+evidence and give every later judge its path, or its text on another host.
+Each judge runs it for its own fresh captures and may extend it for a state it
+misses. Share the script only, never another judge's captures, findings or
+scores.
 Record access failures as incomplete evaluations with unavailable scores
 and apply [bounded recovery](rounds.md#failures-and-explicit-limits).
 Record which route, environment and required actions each access pilot proved.

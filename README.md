@@ -108,7 +108,8 @@ one app. They use what T3 provides:
   thread on the host has hit excludes that route for every thread until it
   resets. For the default Antigravity account it also asks `agy usage` whether
   the chosen model has quota left, so a delegate does not sit in `starting` until
-  a reset. It also checks once that each delegate started, and replaces or
+  a reset. When a gateway or burner Gemini login is spent, the same model runs on
+  the default login. It also checks once that each delegate started, and replaces or
   reports one that did not.
 - **PR watching without polling.** `babysitter` uses T3's pull request watch, which
   wakes the agent when checks or reviews change.
@@ -818,7 +819,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 75542369e609232b03fd69a156811b8e8214e38d27b263620a449681e51a6b8b -->
+<!-- skills-review: c9f2d5a40a2b7f82b8fa62929bef4f7d2bafd321f60137632e091e4ff9420ee6 -->
 
 ### Owner maintenance
 

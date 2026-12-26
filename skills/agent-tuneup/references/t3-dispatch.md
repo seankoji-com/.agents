@@ -24,7 +24,7 @@ action. Write any report a person will read for that person.
 3. Exclude routes with a confirmed spend cap, rejected upstream credential or
    exhausted quota. Scope the refusal to the affected route or pool.
 
-   Before every dispatch batch, run
+   Before every delegate or thread launch, a retry or replacement included, run
    [`python3 scripts/route_limits.py`](../scripts/route_limits.py) from this
    skill's folder. It lists each route that hit a usage limit in any thread on
    this host, with its reset time. Limits without a known reset are not listed.
@@ -34,6 +34,11 @@ action. Write any report a person will read for that person.
    - A subscription that linked hosts share is exhausted on them too. For a
      login of its own, the list says nothing about the other host.
    - Exit 2 is unknown, never proof of quota. Record it and continue.
+
+   When a gateway or burner Antigravity login is at its limit, use the same
+   Gemini model on the default `antigravity` login and say so (owner,
+   26 December 2026). Run the check below first. A user who named the burner
+   login keeps it: report the limit and its reset instead.
 
    A limit met in this run counts the same way. Reopen any other refusal only
    when a fresh observation confirms capacity or access. For a pinned or
@@ -71,9 +76,9 @@ action. Write any report a person will read for that person.
    the best usable account's smallest remaining fraction and answers whether a
    long task fits now, which the score does not. `availableAt` gives an exhausted
    provider's return, and a predicted reset alone does not establish capacity.
-8. Quota evidence never authorises paid overage, a mid-task provider switch, a
-   model outside the provider's catalogue, or a threshold you invented. Unknown,
-   stale, unsupported and source-failure states all mean unknown capacity; none
+8. Apart from the burner rule in step 3, quota evidence never authorises paid
+   overage, a mid-task provider switch, a model outside the provider's
+   catalogue, or a threshold you invented. Unknown, stale, unsupported and source-failure states all mean unknown capacity; none
    proves exhaustion or healthy headroom.
 9. Reuse one snapshot for a dispatch batch, and refresh before later batches,
    retries or replacements. Account for running children; a snapshot is not a
