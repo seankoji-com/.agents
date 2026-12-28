@@ -55,9 +55,9 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    - Its place in the order is unchanged, so eligible free routes ranked above
      it go first.
 
-   Neon through LiteLLM (`litellm/*gemini*`) is a different, prepaid route. It is
-   not eligible without the user's say-so for that review. Neon here means the
-   Antigravity login. On a 402, follow the credit rule above.
+   Any Gemini model through LiteLLM (`litellm/*gemini*`) is a different, prepaid
+   route. It is not eligible without the user's say-so for that review. Neon and
+   Hydrogen here mean the Antigravity login. On a 402, follow the credit rule above.
 
    `vote` ballot seats are not reviewers or judges: they follow the fixed roster
    and fallback in its T3 workflow, and this reference does not apply to them.
@@ -99,7 +99,7 @@ gates and score selection.
 | DeepSeek Flash V4.1 is the eligible named reviewer; the host lists the OpenCode LiteLLM route with no options | Dispatch it directly with no option; effort is not applicable |
 | DeepSeek materially authored the code; DeepSeek Flash V4.1 is named | Report the family conflict and offer an eligible alternative |
 | The user said "use Opus for this whole task" and Opus wrote the code | The best eligible provider outside Anthropic; no waiver card |
-| Only Neon's LiteLLM route is left | Report the gate and ask; it spends prepaid credit |
+| Only a Gemini route through LiteLLM is left | Report the gate and ask; it spends prepaid credit |
 | No candidate is scored | The first route in the static order that preflight does not exclude |
 | Explicitly named Sol; Sol authored | Offer an eligible alternative and hold |
 | Sol orchestrates; Opus/Fable wrote the code | Sol eligible, no waiver |
