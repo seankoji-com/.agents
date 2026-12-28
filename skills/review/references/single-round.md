@@ -37,3 +37,19 @@ verified and all other acceptance/release gates pass. Do not assign a repaired
 score. A separate explicit demand for another scored review conflicts with this
 setting; settle that conflict before using the exception. Missing material proof
 or unmet acceptance criteria still keep the task incomplete.
+
+## Minor fixes after the last round
+
+This applies to every review, whatever `review_rounds` says (owner,
+28 December 2026). When the last allowed round leaves only SEV3 findings, the
+repairs need no new reviewer:
+
+1. The coordinator tests each repair as in steps 3 and 4 above.
+2. It reports the reviewed and final revisions with **fixes
+   coordinator-verified, not independently re-reviewed**.
+3. A SEV1 or SEV2 repair, new behavior or a changed interface still needs a
+   review. With no rounds left, report that gate.
+
+Do not send several reviewers after one minor finding. A standing merge rule
+that requires a review of the current head still applies: these repairs do not
+meet it, so ask before merging.

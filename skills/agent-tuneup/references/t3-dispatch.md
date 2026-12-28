@@ -70,7 +70,8 @@ action. Write any report a person will read for that person.
    control nor variant, keep the provider default and record effort as not
    applicable. A smaller model never means lower effort. High stays the
    default: go to xhigh only on the operator's explicit approval, as in
-   Hillclimb's panel-entry upgrade, and never to max.
+   Hillclimb's panel-entry upgrade. Never dispatch a delegate above xhigh. A
+   higher level the operator names for their own thread stays in that thread.
 7. Read `paceBasis` with the number. `upper-bound` comes from a stale reading or a
    missing shorter window, so the true score can only be lower. `headroomNow` is
    the best usable account's smallest remaining fraction and answers whether a

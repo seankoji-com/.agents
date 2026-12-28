@@ -85,6 +85,11 @@ Before removing anything, check for unpushed commits, uncommitted intended work
 and evidence the caller or user still needs. Keep what a configured settle
 script reads.
 
+Before you finish, measure what stays behind with `du -sh`. When task output of
+1 GB or more remains, because a deletion was refused or you do not own it, put
+its size and full path in the status box as an item for the user. A note in the
+message text is not enough: render output has filled a disk that way.
+
 Never delete the thread's own T3-managed worktree. T3's settle hook runs in it,
 and host cleanup owns its removal. Never prune worktrees, and never touch
 unrelated files, agents, servers or another thread's checkout.

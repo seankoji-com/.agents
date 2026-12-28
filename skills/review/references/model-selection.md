@@ -11,6 +11,11 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    If an explicitly named reviewer is lineage-ineligible, report the conflict
    and first eligible alternative; hold dependent review until the user accepts
    it or names another eligible reviewer. Standing defaults are not named overrides.
+   A model the user gives for the whole task ("use Opus for this") picks the
+   workers. It is not a named reviewer and does not limit the review: choose an
+   eligible reviewer from another family as usual, without a waiver card. A
+   reviewer is named only when the user ties the model to the review itself, or
+   says no other model may be used.
    Default unspecified effort to high. With no named reviewer, apply the gates in
    rule 2, then take the highest-scored eligible provider. For written code,
    exclude every material code author's family, including repairers. Count
@@ -49,6 +54,10 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
      switch to another paid route.
    - Its place in the order is unchanged, so eligible free routes ranked above
      it go first.
+
+   Neon through LiteLLM (`litellm/*gemini*`) is a different, prepaid route. It is
+   not eligible without the user's say-so for that review. Neon here means the
+   Antigravity login. On a 402, follow the credit rule above.
 
    `vote` ballot seats are not reviewers or judges: they follow the fixed roster
    and fallback in its T3 workflow, and this reference does not apply to them.
@@ -89,6 +98,8 @@ gates and score selection.
 | Grok 4.7 outscores Sol and Opus; no lineage conflict | Grok 4.7 high |
 | DeepSeek Flash V4.1 is the eligible named reviewer; the host lists the OpenCode LiteLLM route with no options | Dispatch it directly with no option; effort is not applicable |
 | DeepSeek materially authored the code; DeepSeek Flash V4.1 is named | Report the family conflict and offer an eligible alternative |
+| The user said "use Opus for this whole task" and Opus wrote the code | The best eligible provider outside Anthropic; no waiver card |
+| Only Neon's LiteLLM route is left | Report the gate and ask; it spends prepaid credit |
 | No candidate is scored | The first route in the static order that preflight does not exclude |
 | Explicitly named Sol; Sol authored | Offer an eligible alternative and hold |
 | Sol orchestrates; Opus/Fable wrote the code | Sol eligible, no waiver |

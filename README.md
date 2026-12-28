@@ -356,6 +356,7 @@ The project's [Delegation settings](skills/ship/references/project-settings.md)
 can name routes, capacity ceilings, cadence and screenshot commit permission.
 Ready independent work refills available capacity within authority. Routing
 changes preserve checkpoints and checkout ownership; they add a new model segment.
+After the last allowed round, the coordinator checks minor fixes itself and says they were not re-reviewed.
 Opting into `review_rounds: 1` keeps primary coverage and permits coordinator
 verification of that round's repairs, disclosed as not independently re-reviewed.
 The original score stays reported; coordinator verification replaces that score
@@ -819,7 +820,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: f0a703f5d6b2b02d604785242c0da352f5ab00fdcf85dbe98c57538164287147 -->
+<!-- skills-review: bf3fd45137aef57307dcae92152aaf50ac728fe94e4df52025f8b8b40f97c9c6 -->
 
 ### Owner maintenance
 

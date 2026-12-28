@@ -53,6 +53,8 @@ Apply [T3 dispatch preflight](../agent-tuneup/references/t3-dispatch.md) before 
      stop rule. Standalone review allows three rounds, including failures.
      `review-loop` owns iteration, attempt limits and scored-run recovery.
      Hillclimb supplies its scoring roster.
+   - After the last allowed round, SEV3-only repairs follow
+     [last-round fixes](references/single-round.md#minor-fixes-after-the-last-round).
    - Recheck material changes or unresolved findings. Use the
      [budget diagnosis](references/budget-exhaustion.md) when review stalls or
      runs out of attempts. Preserve budgets across reviewers. Do not seek unanimity.
