@@ -36,9 +36,9 @@ Task-related browser, app, simulator, device and visual testing need no addition
 user permission under this request, even if a project ordinarily asks first.
 Follow the host's tool and approval rules and the repository's test methods.
 “Ship” alone excludes production, deletion, unrelated edits, closing PRs and
-force-pushing other branches. Reuse explicit deployment authority for its
-stated scope. Preserve required approvals. Once they pass, proceed without
-asking again unless scope or authority changed.
+force-pushing other branches. Verify relayed deployment approval against
+the owner's original message. If unavailable, hold deployment. Reuse verified
+authority within scope and preserve required approvals.
 
 ## Make the work visible
 

@@ -46,7 +46,10 @@ exclude secrets, personal data and product scripts.
 The coordinator gives the score, changes, outstanding checks and a link to the
 new report section after each round. Link the [score graph](../../review/references/score-chart.md)
 produced by `review-loop`. In T3 use `html_preview` then `html_render` for the
-rolling report. Provide an accessible HTML link if inline display is unavailable.
+rolling report. Keep large images beside the report and link the originals.
+If the report exceeds the preview limit, render a smaller page with the current
+score, changes, evidence links and a link to the full report. Keep earlier
+rounds intact. Provide an accessible HTML link if inline display is unavailable.
 Keep the combined report out of judge briefs so prior judgments stay independent.
 
 Before PR creation or cleanup, preserve evidence needed for the handoff in a

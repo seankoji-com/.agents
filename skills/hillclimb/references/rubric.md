@@ -19,10 +19,18 @@ conditions and limitations alongside results. Use external references when they
 materially establish quality expectations. The UI sections below add live
 interaction, evidence and an optional starting rubric for visible work.
 
+For timed graphics comparisons, record device load and reserve the same GPU
+for baseline and candidate where possible. If another workload overlaps,
+discard the affected timings and repeat when idle. Leave performance unverified
+if a comparable run is unavailable.
+
 ## UI reference anchors
 
 For UI work that benefits from reference research, choose a small set of leading
 products comparable in audience, task and platform.
+For original artwork, compare silhouettes, proportions, detail and degree of
+stylisation against the approved reference at the final display size. Record
+visible mismatches before scoring.
 Record why each qualifies, the source URL, capture date, observed flow/state and
 viewport. Capture relevant interactions as well as polished landing screens.
 Keep reference images in the local report; cite source URLs in the PR. Upload

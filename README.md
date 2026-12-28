@@ -77,9 +77,22 @@ one app. They use what T3 provides:
   registered too. On Tuesdays it can also draft a weekly outcomes report for the
   previous Sydney week, marked as a draft until its coverage checks pass. The
   repositories it routes to and the weekly report brief come from an untracked
-  `~/.config/improve-loop/config.json` on that host. This first stage only
-  reports: it opens no PRs, issues or comments, and writes only its ledger,
-  attention trend and reports under `~/.local/state/improve-loop/`.
+  `~/.config/improve-loop/config.json` on that host. The workflow saves the
+  report, attention trend and ledger under `~/.local/state/improve-loop/`.
+  It then asks Opus 5.6 at high effort to fix up to three problems per
+  repository in fresh local worktrees. Each must still be present, have
+  high confidence, affect at least two threads and need no new authority.
+  Astra 6.3 at medium effort reviews the changes and the local check results.
+  The report lists pending work until the results arrive. Changes stay
+  uncommitted for the owner to inspect and publish.
+
+  Repairs cover `.agents` on `origin/main` and `.dotfiles` on `origin/master`.
+  If the registered dotfiles project differs from the default, set
+  `dotfilesProject` in the private config to `.dotfiles` or `repos/.dotfiles`
+  relative to home. The ledger prevents repeat attempts on the same day.
+  Interrupted, unreviewed or unaddressed work can retry on later days,
+  up to three attempts in total. Policy changes and T3 feedback stay
+  in the report for the owner.
 - **Daily attention targets.** Each improvement report opens with how often agents
   asked you something they already knew. On each host,
   [`attention_kpi.py`](skills/agent-tuneup/scripts/attention_kpi.py) hides your
@@ -820,7 +833,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 6147ed1c187a089e713a049c498c9642f1fb8e844082b12472786c3dc078f76d -->
+<!-- skills-review: b37a18c4c6aafc4ec5ce26761537b65ba1670c754d73f8a7f5c9854cdda8b72b -->
 
 ### Owner maintenance
 

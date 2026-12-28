@@ -1,17 +1,18 @@
 # Assigned reviewer card
 
-This card is complete. Read other skill files only if your brief names them.
+Read only the skills named in your brief.
 
 ## Rules
 
-1. Review directly. Do not dispatch agents, including another reviewer.
+1. Review directly. Never delegate.
 2. Stay read-only. Do not fix code, change branches, remotes, GitHub state or
    live systems, file issues or change labels. Run only permitted checks. Use
    T3 worktree status when exposed. Write in your recorded worktree's ignored
    scratch, registered scratch, or an authorized session fallback. `attached: false`
    grants no scratch path. Report missing scratch separately from check failures.
-   Verify parent access before cleanup. Leave refused deletions and report each
-   exact path once.
+   Verify parent access before cleanup. Report refused paths once.
+   In T3 use literal paths and simple commands. Avoid shell variables,
+   substitutions, loops and heredocs. Stop repeating refused commands.
 3. Review the exact revision or decision brief you were given. Report the
    revision you covered and any HEAD movement you saw.
 4. Compare observed model and effort with the brief's expected settings,
@@ -25,11 +26,9 @@ This card is complete. Read other skill files only if your brief names them.
    stricter owner requirements and approved judging rosters in the brief.
 5. Separate observations from suspicions. Uncertainty is an evidence gap, never
    lower severity.
-6. Flag masked failures or symptom-hiding workarounds only when tied to concrete
-   failing behaviour or risk, never by blanket heuristics against timers,
-   retries, comments or Markdown. Report verified sibling defects with file
-   paths so the parent decides scope without widening small fixes or burning
-   finite repair rounds.
+6. Show the failure or risk before flagging a workaround. Timers, retries,
+   comments and Markdown alone prove nothing. Report verified sibling defects
+   with paths. The parent decides scope.
 
 ## Evidence
 

@@ -40,6 +40,13 @@ for more coverage.
    invariants or state machines). Fix or log seeds, cap case counts and shrinking
    so failures replay deterministically, and count setup and runtime against the
    600-second CI critical-path cap.
+   For PostgreSQL integration tests, reuse the project's disposable database
+   fixture or documented test service. Give each parallel worker its own
+   database or schema. Verify the target belongs to the test run before
+   migrating or cleaning it. If ownership is unclear, stop the database test.
+   For GPU timings, use the host's existing reservation mechanism and run one
+   benchmark at a time per device. Record competing workloads. Discard samples
+   that overlap another run and repeat under comparable conditions.
 3. For defect fixes, follow the offline replay steps below.
    Run required checks and relevant failure cases. Investigate flakes instead of
    hiding them with retries, longer timeouts or weaker assertions. Report verification

@@ -58,8 +58,8 @@ Apply [T3 dispatch preflight](../agent-tuneup/references/t3-dispatch.md) before 
    - Recheck material changes or unresolved findings. Use the
      [budget diagnosis](references/budget-exhaustion.md) when review stalls or
      runs out of attempts. Preserve budgets across reviewers. Do not seek unanimity.
-   - Require the complete report. A timeout, missing reply or task status alone
-     is not a review.
+   - After interruption, recover each assigned review by task ID and reconcile
+     its findings before release. A status alone cannot replace the full report.
 
 If required code-author identities cannot be verified, no eligible reviewer is available, or
 required dispatch is prohibited, report the specific review gate and hold work

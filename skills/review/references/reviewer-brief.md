@@ -25,6 +25,11 @@ operations before alleging a violation.
 
 ## Define permitted checks and scratch writes
 
+For supervised Gemini reviewers, supply the frozen diff, relevant source files
+and check results up front. Give them a files-only brief when Git or shell
+access needs approval. Have them identify missing evidence. If a required
+check needs execution, keep that gate open until an eligible reviewer can run it.
+
 Read-only forbids repairs and changes to reviewed source, branches, remotes,
 GitHub state or live systems. It permits scoped tests, probes and evidence writes
 only within the authority and locations specified in the brief. If tests need
