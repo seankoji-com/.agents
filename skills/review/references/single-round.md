@@ -47,9 +47,29 @@ repairs need no new reviewer:
 1. The coordinator tests each repair as in steps 3 and 4 above.
 2. It reports the reviewed and final revisions with **fixes
    coordinator-verified, not independently re-reviewed**.
-3. A SEV1 or SEV2 repair, new behavior or a changed interface still needs a
-   review. With no rounds left, report that gate.
+3. A SEV1 or SEV2 repair, new behavior or a changed interface still needs
+   review unless covered by the adopted one-round procedure above.
 
 Do not send several reviewers after one minor finding. A standing merge rule
 that requires a review of the current head still applies: these repairs do not
-meet it, so ask before merging.
+meet it. Keep that gate open.
+
+## One scoped recheck
+
+After exhausting the default code review rounds, automatically request one
+independent recheck without asking the owner if material repairs to the last
+round's findings still need review. Use it only after any normal recovery
+is spent. It applies once per change across retries, handoffs and resumes.
+
+1. Verify the repairs locally. Record the last reviewed revision, finding IDs,
+   repair diff, final revision and test results. If the repair changes an
+   interface, shared assumption or intended behaviour, require ordinary review.
+2. Preserve explicit limits, including `review_rounds: 1`, deadlines, cost
+   limits and reviewer eligibility. Do not add spend, another score, a panel
+   round or a readiness review. If a limit prevents the check, report the gate.
+3. Record the attempt before dispatch. Ask one eligible independent reviewer
+   to check only those repairs and their direct regressions. A failed or
+   incomplete attempt consumes the allowance. Do not start another cycle.
+4. Report the findings and coverage. A scoped pass covers only the repairs.
+   Keep existing score, full-review, approval and release requirements intact.
+   Hold any unresolved gate.

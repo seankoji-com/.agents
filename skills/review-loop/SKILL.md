@@ -72,7 +72,7 @@ through each step and return the result to the caller.
      default, including the first evaluation. If the last round misses the
      target or required gates, return a failed invocation. The one recovery
      has at most two more rounds. Record rounds across both invocations.
-     When only SEV3 findings remain after the last round, follow
+     After the final invocation, apply the minor repair and scoped recheck rules in
      [last-round fixes](../review/references/single-round.md#minor-fixes-after-the-last-round).
    - Hillclimb has no default round cap. Only two consecutive complete scores
      strictly below the comparable phase high fail the invocation. A tie or

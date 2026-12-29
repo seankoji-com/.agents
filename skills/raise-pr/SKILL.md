@@ -84,8 +84,9 @@ it wrote code; plans, prose and visual judgments have no lineage exclusion.
 Give the reviewer the diff, relevant context and acceptance
 criteria and require it to read review's
 [assigned-reviewer card](../review/references/assigned-reviewer.md). Bound a
-standalone review/repair cycle to three rounds; report unresolved gates when
-exhausted. Honour explicit model choices. If an
+standalone review/repair cycle to three rounds. Afterward apply the
+[scoped recheck](../review/references/single-round.md#one-scoped-recheck)
+for final repairs and report unresolved gates. Honour explicit model choices. If an
 eligible reviewer is unavailable or delegation is prohibited, finish independent
 preparation and report the blocker; do not create the PR, including a draft.
 An explicit user waiver, in the original request or later, can override this

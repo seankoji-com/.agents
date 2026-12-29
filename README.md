@@ -370,6 +370,9 @@ can name routes, capacity ceilings, cadence and screenshot commit permission.
 Ready independent work refills available capacity within authority. Routing
 changes preserve checkpoints and checkout ownership; they add a new model segment.
 After the last allowed round, the coordinator checks minor fixes itself and says they were not re-reviewed.
+When material fixes from the last round still need review, one independent
+reviewer automatically checks those fixes and their direct effects. Explicit
+limits still apply. This check cannot replace a required full review or score.
 Opting into `review_rounds: 1` keeps primary coverage and permits coordinator
 verification of that round's repairs, disclosed as not independently re-reviewed.
 The original score stays reported; coordinator verification replaces that score
@@ -833,7 +836,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: b37a18c4c6aafc4ec5ce26761537b65ba1670c754d73f8a7f5c9854cdda8b72b -->
+<!-- skills-review: 825d8b47f4cdd3003cd9b0c98fdba804f5ce7aa1c5166b652d5e00d0fbd0d589 -->
 
 ### Owner maintenance
 
