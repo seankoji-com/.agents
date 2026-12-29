@@ -73,7 +73,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div>
           <h3>Verify delivery</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">ship</a> hands the pull request to <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md">babysitter</a>, which handles CI, review threads and merge verification. It works through actionable failures before registering a T3 pull request watch. A request to deploy stands once the required approvals pass. Check deployment and live behaviour separately when the task requires them.</p>
+          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">ship</a> hands the pull request to <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md">babysitter</a>, which handles CI, review threads and merge verification. It works through actionable failures before registering a T3 pull request watch. The coordinator checks automatic deployment effects before merging. With standing or explicit authority, it can follow a documented manual rollout after verifying rollback and health checks. It verifies the deployed revision and live behaviour separately.</p>
         </div>
         <div>
           <h3>Decide how to handle findings</h3>

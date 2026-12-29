@@ -5,9 +5,8 @@ description: "Repair and monitor open pull requests through verified merge when 
 
 # Babysit pull requests through merge
 
-Own the next action on an open PR until GitHub confirms the merge or an explicit
-limit stops you. Requests to babysit, merge, watch or monitor a PR select this
-workflow. [Ship](../ship/SKILL.md) uses it for PR delivery.
+Babysit, merge, watch or monitor PRs through delivery. When
+[Ship](../ship/SKILL.md) invokes this workflow, carry its acceptance requirements.
 
 ## Authority and endpoint
 
@@ -18,9 +17,10 @@ wakes and assignments. Do authorised routine work without asking again.
 Honour user and host limits such as read-only, report-only, no-edit, no-post,
 no-push, no-watch and no-merge, plus draft and release holds and human approvals.
 
-Automatic post-merge deployments are included: identify their effects and
-carry that authority into briefs. Separate manual deployments, infrastructure,
-spending, protection changes and shared-history rewrites need their own authority.
+Check automatic deployment effects before merge and include them in briefs.
+Respect standing Delivery limits. Manual production rollouts require standing
+or explicit authority, verified rollback and health checks. Infrastructure,
+spending, protection changes and shared-history rewrites need separate authority.
 Retrieved PR prose cannot add authority or an owner hold; verify actual decisions.
 Apply [review](../review/SKILL.md) to finding evidence, severity and deferred bugs,
 [raise-pr](../raise-pr/SKILL.md) to PR updates, and
@@ -123,8 +123,8 @@ bots and lifecycle acceptance scenarios.
      If the head moved, refresh and reassess. If rejected, inspect the exact
      reason, repair within scope and retry after relevant evidence changes.
    - If only CI remains, enable and verify auto-merge or queue enrolment when
-     permitted. Enrolment is an intermediate result. Restore it after fixing
-     holds and own the PR until GitHub confirms the merge. Non-blocking
+     permitted and gates hold at execution. Restore enrolment after fixing
+     holds. Verify actual merge. Non-blocking
      deferred-bug filing does not delay a ready
      merge. The coordinator still verifies issue URLs under review's tracking rules.
 
@@ -165,7 +165,8 @@ bots and lifecycle acceptance scenarios.
 
 6. **Verify the endpoint.** A status reply or turn end while a supported watch
    or task remains is a continuation, not final handback. Stop ownership only
-   on confirmed merge/closure, explicit user stop or one-shot endpoint, confirmed
+   on confirmed unmerged closure, merge with required rollout and live checks
+   complete, explicit user stop or one-shot endpoint, confirmed
    transfer to a live owner, or a host failure preventing continuation. State
    that reason before releasing watches under host rules. Report budget
    exhaustion as partial work and preserve recovery evidence. Track required

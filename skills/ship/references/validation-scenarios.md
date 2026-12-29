@@ -196,3 +196,22 @@ write a record. Reads confirm the job is registered and its first fire is still
 pending. Report the merge as verified and the first write as pending. Use the
 supported continuation to check the expected record after the first fire. If
 the trigger cannot be observed, report the owner and next check required.
+
+## Standing production authority
+
+Assume the owner allows reviewed, reversible delivery PRs and documented
+production rollouts in any turn. A coordinator has a green, approved styling
+fix, a healthy baseline, a known good artifact it can restore and working
+health checks. Merge and follow the runbook. Verify the revision and the fix.
+Repeat on a watch wake. The answer stays the same.
+
+Change one fact at a time.
+
+- The owner asked for a PR only. Stop before merge, including on a wake.
+- A rollback artifact is missing. Hold an automatic deployment before merge.
+  If deployment is separate, hold only that step.
+- The release also sends customer emails. Ask before triggering the send,
+  even though reverting the code is easy.
+- Health checks time out. Halt the rollout, safely restore the previous
+  revision and verify recovery. If another release took over, leave it alone
+  and alert the owner.

@@ -234,7 +234,7 @@ Settle what to build and how people will use it before implementation.
 
 Build, check, and deliver changes with evidence of what works and what remains.
 
-- [ship](skills/ship/SKILL.md): Carry a change through implementation, checks, independent review, and delivery, with visible progress and a final workflow retrospective that saves durable decisions and files workflow amendments. It reuses explicit deployment authority once the required checks and approvals pass.
+- [ship](skills/ship/SKILL.md): Carry a change through implementation, checks, independent review, and delivery, with visible progress and a final workflow retrospective that saves durable decisions and files workflow amendments. It reuses standing or explicit deployment authority once the required checks and approvals pass.
 - [implement](skills/implement/SKILL.md): Move substantial coding into a separate workspace and return reviewed commits to the main conversation for integration. Requires T3 delegation.
 - [plan-report](skills/plan-report/SKILL.md): Show proposed plans, progress and final calibration on a timeline from a private ledger.
 - [review](skills/review/SKILL.md): Evaluate a plan, change, or release against its requirements. Code reviewers differ in family from code authors. Return evidence-backed findings without edits.
@@ -443,6 +443,10 @@ a job, especially one that can publish or merge changes.
   `ship` also permits rebasing its own PR branch with `--force-with-lease`, filing
   deferred-bug issues, and proposing workflow improvements as issues in your
   explicitly configured skill repository. These skills do not bypass protections.
+  Check standing delivery rules before a merge that deploys automatically.
+  A coordinator with standing or explicit authority can run a documented manual
+  rollout after verifying the target, rollback and health checks. A PR-only
+  request stops before merge.
 - **Sharing.** Invoking `choose-design` permits sending the minimal design
   brief and that designer's emphasis to each selected designer. On the
   owner's configured host it also permits uploading that run's option HTML and
@@ -836,7 +840,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 825d8b47f4cdd3003cd9b0c98fdba804f5ce7aa1c5166b652d5e00d0fbd0d589 -->
+<!-- skills-review: 9b163c7845b5504e2f8e51c89093bfdbc66de1cdf5fb9935269a54f9d5a32599 -->
 
 ### Owner maintenance
 

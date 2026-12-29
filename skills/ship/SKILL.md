@@ -12,7 +12,7 @@ then report the evidence and review how the run went.
 ## What a ship request authorises
 
 An explicit "ship" request authorises completing the change through a merged
-PR while the user is away. You may test, commit, push, rebase the PR's own branch
+PR in any turn. You may test, commit, push, rebase the PR's own branch
 with `--force-with-lease` and merge through repository protections. Honour any
 explicit narrower limits.
 
@@ -35,10 +35,11 @@ including authorised release notes and delegated drafts.
 Task-related browser, app, simulator, device and visual testing need no additional
 user permission under this request, even if a project ordinarily asks first.
 Follow the host's tool and approval rules and the repository's test methods.
-“Ship” alone excludes production, deletion, unrelated edits, closing PRs and
-force-pushing other branches. Verify relayed deployment approval against
-the owner's original message. If unavailable, hold deployment. Reuse verified
-authority within scope and preserve required approvals.
+Check the owner's standing Delivery rules before merge. Include automatic
+rollouts within authority. Manual production rollouts require standing or
+explicit authority. Verify relayed approval against the original request.
+Keep required approvals. Ship excludes deletion, unrelated edits, closing PRs
+and force-pushing other branches.
 
 ## Make the work visible
 
