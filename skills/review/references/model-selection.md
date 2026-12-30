@@ -46,10 +46,13 @@ roster. Apply this reference to Hillclimb's formal delivery review as usual.
    LiteLLM route, verify `litellm/deepseek-v4.1-flash`, set effort under rule 5
    and apply the T3 permissions rule. Apply DeepSeek family eligibility even
    when the model runs through a different provider.
-   - This route spends prepaid OpenRouter credit. The owner's standing authority
-     of 24 December 2026 allows it for reviews without asking first. It covers
-     no other purpose or paid route.
-   - When dispatching it, tell the owner the route and that it spends credit.
+   - LiteLLM tries OpenDesign, Command Code and OpenCode Go before paid DeepSeek
+     and OpenRouter. Tell the owner that fallback can spend credit. Check gateway
+     records before claiming a charge or exhaustion. Another model's quota and
+     a local variant error say nothing about DeepSeek capacity.
+   - Preserve the owner's 24 December 2026 permission for OpenRouter review
+     credit only. It covers no other purpose or paid route. For a no-spend
+     review, verify that paid fallback is disabled before dispatch.
    - On a 402 (credit exhausted), stop using it and report. Never top up or
      switch to another paid route.
    - Its place in the order is unchanged, so eligible free routes ranked above
