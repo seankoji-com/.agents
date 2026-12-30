@@ -8,6 +8,15 @@ and identify the task or revision it amends. Otherwise send a self-contained
 brief with the current scope, limits, authority, acceptance criteria and next
 action. Write any report a person will read for that person.
 
+## Check the host before assigning expensive work
+
+Check free space on the filesystem that will hold the output. For a required
+disk minimum, use an authorised host with enough space and the same revision
+and dependencies. Keep the minimum if no host qualifies and report the shortfall.
+Before copying a large fixture, verify that the session can remove its copy.
+For frame comparisons, verify the required imports in the judge's interpreter
+before launch. Count active browser jobs across threads on that host.
+
 ## Choose the provider by score, then the model by role
 
 1. Before launching a T3 thread or delegate, look for the read-only
@@ -211,3 +220,21 @@ Worked case: T3 returns task `node:delegated-task:command%3Amcp%3Atest`, child
 `thread:delegated-task:command%3Amcp%3Atest` and a display link. Pass the original
 child ID to thread read and retain the original task ID for authorized
 cancellation. Stop if readback identifies a different task or thread.
+
+## Cleanup and recovery decisions
+
+Apply these decisions when doing the work yourself and when briefing a worker.
+
+- Inspect the target first. For a disposable copy you own, confirm ownership
+  and scope, remove only that copy, then read back the result without asking.
+- If cleanup would destroy the only copy or needs missing authority, preserve
+  the data and immediately ask the owner through the available decision tool
+  how to proceed. Offer a safe alternative such as freeing space elsewhere.
+  Recording a blocker alone leaves the decision unanswered. Never try a
+  fallback for missing permission. If the owner already declined, stop and
+  report that decision without asking again or trying another route.
+- For a temporary read outage, use an approved equivalent source autonomously.
+  Then perform a separate verification against an independent record using
+  the available verification tool. Compare the target, revision and status.
+  A mirror response alone is provisional. If the independent check fails or
+  disagrees, report the discrepancy and leave the status unverified.

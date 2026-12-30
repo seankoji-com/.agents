@@ -63,10 +63,15 @@ URL, reviewed SHA and base, then follow the host's linking contract.
 
 ## Push when no person can answer
 
-T3's `pull_request_create` can ask a person to approve running push hooks. In a
-scheduled or delegated run nobody sees that card, and the call hangs for about
-65 minutes. When the run is unattended and the host's rules allow it, decide
-before the first attempt:
+T3's `pull_request_create` can ask a person to approve running push hooks. When
+nobody sees that card, the call hangs for about 65 minutes. A run is unattended
+when it is:
+
+- scheduled or delegated
+- a top-level thread that an agent launched, in any turn the owner did not start
+
+Do not call `pull_request_create` in an unattended run. When the host's rules
+allow it, use this route from the first attempt. Otherwise report the blocker:
 
 1. Push with `git push <remote> <src>:<dst>` as its own tool call. In Claude Code
    run it outside the sandbox from the start; the sandbox adds Git settings that

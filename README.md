@@ -113,6 +113,9 @@ one app. They use what T3 provides:
   main conversation stays free for decisions and reviews.
 - **Background tasks.** `raise-issue` files issues in a background T3 task while
   delivery carries on.
+- **Cleanup and recovery.** The coordinator preserves sole copies and asks
+  for missing authority. After a read outage it checks the alternate source
+  against an independent record before reporting a verified result.
 - **Subscription checks.** Before starting T3 threads or delegates, the
   coordinator follows the [dispatch preflight](skills/agent-tuneup/references/t3-dispatch.md).
   It checks LiteLLM's snapshot when available, excludes routes with confirmed
@@ -840,7 +843,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 9b163c7845b5504e2f8e51c89093bfdbc66de1cdf5fb9935269a54f9d5a32599 -->
+<!-- skills-review: f86791b771eff704865106d72561d6214d5d72f09f26f16526480c6a948b0e3e -->
 
 ### Owner maintenance
 
