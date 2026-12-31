@@ -67,7 +67,14 @@ one app. They use what T3 provides:
   seat's recorded model, and tallies the 2/3 choice or the split. Without T3
   Workflows, `vote` reports what is missing and stops.
 - **A daily improvement report on T3 Workflows.** `workflows/improve-loop.ts`
-  runs at 06:30 Sydney time on the trigger host. A Claude coordinator reads
+  runs at 06:30 Sydney time on the trigger host. Daily and weekly reports use
+  Sonnet 5.6 at high effort. If Sonnet hits a quota or rate limit, the affected
+  step retries once with Astra 6.3 at low effort. Linked hosts follow the same
+  rule. The workflow skips subscriptions with a recorded active quota limit.
+  When Claude is already exhausted, reporting starts on Astra and Opus
+  repairs wait without consuming an attempt. If daily mining switches to
+  Astra, the weekly draft uses Astra too.
+  The coordinator reads
   the last day of T3 history on each linked host, read-only, and keeps only
   findings that would change what a future agent does. Each finding names the
   file that owns it and whether it needs a PR, an owner decision or T3

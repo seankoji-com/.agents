@@ -33,8 +33,8 @@ const TREND_DAYS = 14;
 // The owner's daily targets, set on 24 December 2026. Only the owner changes them.
 const TARGETS = { needless: 5, nextNeedless: 2, reversibleWrong: 1, irreversibleWrong: 0, sureRightPercent: 90 };
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-// Mining is Claude only: the Codex subscription is the fleet's scarcest quota.
 const MODEL = { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "high" }] };
+const FALLBACK = { instanceId: "codex", model: "gpt-6.3-astra", options: [{ id: "reasoningEffort", value: "low" }] };
 const WORKSPACE = { type: "worktree", baseRef: "origin/main", startFromOrigin: true };
 const OWN = ["Improvement report ", "Improve-loop miner ", "Weekly outcomes report", "Improvement repair ", "Improvement review "];
 const REPAIR_MODEL = { instanceId: "claudeAgent", model: "claude-opus-5-6", options: [{ id: "effort", value: "high" }] };
@@ -159,7 +159,7 @@ const limits = [
   "using literal absolute paths. Never use shell redirects or rm outside them.",
   "Never commit, push, create branches, open PRs or issues, comment, message, schedule tasks, request secrets or sudo passwords,",
   "send t3_feedback, launch or message threads, call paid or API-credit routes, or change T3, systemd, container or database state.",
-  "Use Claude models only. Never Codex or ChatGPT.",
+  "Report only with Sonnet 5.6 high or, when Sonnet is out of quota, Astra 6.3 low. Use subscriptions only.",
   "The t3-guard rejects Bash with shell variables, $?, $(...), ( ), loops or heredocs: write a python3 script there and run it",
   "with python3 -B by absolute path. Quote at most 200 characters per excerpt. Redact tokens, keys, passwords, emails and",
   "credentialed URLs. Never paste transcripts.",
@@ -171,10 +171,13 @@ const leaf = "You are a delegated child. Start no subagents and call no delegate
 function delegation(title) {
   return [
     "Call t3_environment_links. For each environment you need, call orchestrator_capabilities and t3_project_list with its",
-    "environmentId and find the project whose workspace root is ~/.agents. If it is unreachable, lacks Claude Sonnet or has",
-    "no ~/.agents project, skip it and record why; never fall back to another project. Otherwise call delegate_task once with",
-    "isolation \"worktree\", title \"" + title + "\", and target { environmentId, projectId, providerInstanceId: \"claudeAgent\",",
-    "model: \"claude-sonnet-5-6\", options: { effort: \"high\" } }. Its task must start with the full limits above and the line",
+    "environmentId and find the project whose workspace root is ~/.agents. Skip unreachable hosts, missing projects or unavailable",
+    "required routes and record why. Never switch projects. Call delegate_task with isolation \"worktree\", title \"" + title + "\",",
+    "and target { environmentId, projectId, providerInstanceId: \"claudeAgent\", model: \"claude-sonnet-5-6\", options: { effort: \"high\" } }.",
+    "If this coordinator is on Astra or Sonnet quota is exhausted, use { environmentId, projectId, providerInstanceId: \"codex\",",
+    "model: \"gpt-6.3-astra\", options: { reasoningEffort: \"low\" } } instead. If a Sonnet child fails explicitly on quota or rate",
+    "limit, retry it once on that Astra route. Never switch for other errors. Verify model and effort before dispatch.",
+    "Its task must start with the full limits above and the line",
     JSON.stringify(leaf) + ". Follow the delegate's `next`; do not poll it.",
     "A dispatch receipt, or a child still working or waiting for its own children, is not a result. Never call",
     "t3_submit_output, post your report or record a host as skipped while any delegate is unfinished: wait as `next` says until",
@@ -603,8 +606,27 @@ const repairProject = (project, dir, findings, dayName, since, coordinator) => E
   return end("passed local review");
 });
 
+// T3 can prefix the provider error with "the agent's turn was cut short: failed:".
+function sonnetExhausted(reason) {
+  const message = String(reason).replace(/^.*?\bfailed:\s*/i, "").trim();
+  const detail = message.replace(/^(?:Claude|Sonnet|Anthropic)(?: API)?\s+/i, "");
+  return /^(?:(?:rate|usage|session|weekly) limit (?:reached|exceeded)|quota (?:exhausted|exceeded)|out of quota|(?:you[\x27’]ve )?hit your (?:usage )?limit)\b/i.test(detail);
+}
+
+// Keep separate durable step names and avoid retrying exhausted Sonnet for the weekly draft.
+const reportAgent = (key, request, useAstra = false, astraLimited = false) => Effect.gen(function* () {
+  if (!useAstra) {
+    const first = yield* T3.agent.try(key, { ...request, model: MODEL });
+    if (first.outcome !== "failed" || astraLimited || !sonnetExhausted(first.reason)) {
+      return { result: first, usedAstra: false };
+    }
+  }
+  const result = yield* T3.agent.try(key + "/astra", { ...request, model: FALLBACK });
+  return { result, usedAstra: true };
+});
+
 export default T3.workflow("improve-loop", {
-  version: 4, payload: Schema.Struct({ scheduledAt: Schema.String }), triggers: [T3.daily("06:30")], concurrency: 1,
+  version: 5, payload: Schema.Struct({ scheduledAt: Schema.String }), triggers: [T3.daily("06:30")], concurrency: 1,
 }, ({ scheduledAt }) => Effect.gen(function* () {
   const at = Date.parse(scheduledAt);
   if (!Number.isFinite(at)) return yield* T3.stop("Unreadable schedule time.");
@@ -621,23 +643,29 @@ export default T3.workflow("improve-loop", {
   yield* T3.title(dailyTitle);
 
   const setup = yield* T3.step.try("setup", { returns: Schema.Struct({
-    ledger: Schema.String, attention: Schema.String, repos: Schema.String, weekly: Schema.String, dotfiles: Schema.String }) },
+    ledger: Schema.String, attention: Schema.String, repos: Schema.String, weekly: Schema.String, dotfiles: Schema.String,
+    claudeLimited: Schema.Boolean, astraLimited: Schema.Boolean }) },
     Effect.try(() => {
       const config = readObject(CONFIG, "config.json");
-      return { ledger: recent("ledger.json", day, KEEP_DAYS, (_, v) => v.last), attention: recent("attention.json", day, TREND_DAYS, k => k),
+      const limits = execFileSync("python3", ["-B", HOME + "/.agents/skills/agent-tuneup/scripts/route_limits.py"],
+        { encoding: "utf8", timeout: 30000 });
+      return { claudeLimited: /^claudeAgent: claude models exhausted until /m.test(limits),
+        astraLimited: /^codex: gpt models exhausted until /m.test(limits),
+        ledger: recent("ledger.json", day, KEEP_DAYS, (_, v) => v.last), attention: recent("attention.json", day, TREND_DAYS, k => k),
         repos: text(config, "repos", "~/.agents and ~/.dotfiles"), weekly: text(config, "weekly", ""),
         dotfiles: dotfilesProject(config) };
     }));
   if (setup.outcome !== "done") {
     return yield* T3.stop("Setup failed: " + String(setup.reason ?? "unknown").slice(0, 160) + ". Check " + CONFIG + " and " + STATE + ".");
   }
-  const { ledger, attention, repos, weekly: spec, dotfiles } = setup.value;
+  const { ledger, attention, repos, weekly: spec, dotfiles, claudeLimited, astraLimited } = setup.value;
+  if (claudeLimited && astraLimited) return yield* T3.stop("Both report subscriptions are out of quota.");
 
-  const mined = yield* T3.agent.try("mine", {
-    project: HOME + "/.agents", workspace: WORKSPACE, model: MODEL, runtimeMode: "auto",
+  const { result: mined, usedAstra } = yield* reportAgent("mine", {
+    project: HOME + "/.agents", workspace: WORKSPACE, runtimeMode: "auto",
     title: dailyTitle, brief: mineBrief(from, to, ledger, attention, repos),
     returns: Daily, timeout: "90 minutes",
-  });
+  }, claudeLimited, astraLimited);
   if (mined.outcome !== "done") return yield* T3.stop("Mining failed. Check the \"" + dailyTitle + "\" thread.");
 
   let weekly = null;
@@ -645,11 +673,11 @@ export default T3.workflow("improve-loop", {
     // The previous Monday-to-Monday Sydney week; Monday's nightly ingest has finished by now.
     const weekEnd = iso(sydney(y, m, d - 1, 0, 0));
     const weekStart = iso(sydney(y, m, d - 8, 0, 0));
-    const drafted = yield* T3.agent.try("weekly", {
-      project: HOME + "/.agents", workspace: WORKSPACE, model: MODEL, runtimeMode: "auto",
+    const { result: drafted } = yield* reportAgent("weekly", {
+      project: HOME + "/.agents", workspace: WORKSPACE, runtimeMode: "auto",
       title: weeklyTitle, brief: weeklyBrief(weekStart, weekEnd, spec),
       returns: Weekly, timeout: "60 minutes",
-    });
+    }, usedAstra, astraLimited);
     weekly = drafted.outcome === "done" ? drafted.value
       : { verdict: "unavailable", gatesPassed: false, report: "Weekly report failed. Check the \"" + weeklyTitle + "\" thread." };
   }
@@ -666,6 +694,10 @@ export default T3.workflow("improve-loop", {
     picked: Schema.Array(Finding), skipped: Schema.Array(Schema.Struct({ id: Schema.String, reason: Schema.String })) }) },
     Effect.try(() => {
       const chosen = select(findings, readObject(STATE + "/ledger.json", "ledger.json"), day, dotfiles);
+      if (claudeLimited) {
+        return { picked: [], skipped: chosen.skipped.concat(chosen.picked.map(f =>
+          ({ id: f.id, reason: "Claude quota exhausted for Opus repairs" }))) };
+      }
       mark(day, chosen.picked.map(f => f.id), "claimed", 1);
       return chosen;
     }));
