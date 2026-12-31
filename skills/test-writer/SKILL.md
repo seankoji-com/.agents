@@ -67,6 +67,33 @@ When assessing CI runtime, the optional
 [timing helper](scripts/summarize_timings.py) summarizes observations,
 not elapsed CI time or causal speedup.
 
+## Verify each change
+
+1. Name the user outcome at risk. Run the smallest check that can catch a
+   regression after each edit. Read local scripts first. Where available, run
+   `lint:fast` and pass changed source paths to `test:related` using the
+   project's package manager. For example, run `npm run test:related -- src/cart.ts`.
+   Elsewhere select a Go package, a pytest node or a named shell spec.
+   If selection finds nothing, imports are dynamic, or shared configuration
+   changed, run the affected suite in full. Run all required checks before handoff.
+2. When improving speed, time the same revision cold and warm. Change one
+   thing at a time. Check that editing an input invalidates the cache. For
+   parallel jobs compare wall time, peak memory and runner minutes at the
+   same workload. Keep typed lint and cross-file checks in the full run.
+3. For critical UI changes, use the project's browser suite or give an
+   authorised QA agent a clean local build, synthetic account, starting state
+   and expected outcome. Exercise the main path and one refusal or recovery
+   through the UI. Check the resulting state after reload where it should persist.
+   Record the revision, browser, steps, expected and observed results and
+   sanitised evidence. Label mocked services. Keep private evidence local.
+   Use staging only when authorised, with isolated test data and external
+   effects disabled. Verify the deployed revision first. Report a blocker and
+   a reproducible case if the flow breaks. Follow the project's rollback rules.
+4. For races or retries, enumerate small event sequences against the real
+   transition function or a bounded model. State the invariant, bounds and a
+   failing trace. Replay model counterexamples against the implementation.
+   Explain what lies outside those bounds.
+
 ## Replay a reported defect
 
 Use this for a reported failure or a regression fix. New features without a

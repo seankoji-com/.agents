@@ -91,7 +91,8 @@ workers. Every reviewer, recheck and additional opinion uses
    commits into the lead's worktree through the repository's permitted method,
    preserving other work. Evaluate the integrated result, not just each worker's
    report. Keep one writer per owned scope.
-3. For defect fixes, prepare an [offline replay](../test-writer/SKILL.md#replay-a-reported-defect)
+3. Follow [focused verification](../test-writer/SKILL.md#verify-each-change) after each change.
+   For defect fixes, prepare an [offline replay](../test-writer/SKILL.md#replay-a-reported-defect)
    before repair. Supply one command, fixed dependencies, the smallest failing
    input, a nearby valid control and independent expectations versus observations
    before repair, after repair and with the fault restored.
