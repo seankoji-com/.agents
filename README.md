@@ -81,12 +81,15 @@ one app. They use what T3 provides:
   feedback, or only goes in the ledger. Each run opens a new thread that ends
   with the report. The trigger host must run T3 in Sydney time with `~/.agents`
   registered as a project; other hosts are mined only where `~/.agents` is
-  registered too. On Tuesdays it can also draft a weekly outcomes report for the
+  registered too. The coordinator follows every project cursor through the
+  last page and reports incomplete scans separately from missing projects.
+  On Tuesdays it can also draft a weekly outcomes report for the
   previous Sydney week, marked as a draft until its coverage checks pass. The
   repositories it routes to and the weekly report brief come from an untracked
   `~/.config/improve-loop/config.json` on that host. The workflow saves the
   report, attention trend and ledger under `~/.local/state/improve-loop/`.
-  It then asks Opus 5.6 at high effort to fix up to three problems per
+  After saving the report, it runs [idle host maintenance](#idle-host-maintenance)
+  if enabled. It then asks Opus 5.6 at high effort to fix up to three problems per
   repository in fresh local worktrees. Each must still be present, have
   high confidence, affect at least two threads and need no new authority.
   Astra 6.3 at medium effort reviews the changes and the local check results.
@@ -851,6 +854,34 @@ installed skill discovery and deployment success each need their own evidence.
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
 <!-- skills-review: 06893460f8692025fb5ac8eee40b2d931a1867c72e7a5c61c3ce3ae41ee74eae -->
+
+### Idle host maintenance
+
+To enrol machines, put their verified T3 environment IDs in a private file on
+the trigger host at `~/.config/improve-loop/maintenance.json`. Include the
+trigger host itself. For example, the file for one machine looks like this
+
+```json
+{"environmentIds":["00000000-0000-4000-8000-000000000001"]}
+```
+
+Remove a machine's ID to stop future maintenance there. An absent, empty,
+duplicate or malformed list disables updates. Linking a machine alone never
+enrols it. Each Sydney day has one attempt. If a run stops midway, inspect
+its maintenance thread for partial changes before intervening.
+
+Maintenance uses high effort on Sonnet or Astra. For remote shell access,
+define a single-host alias in `~/.ssh/config` matching the T3 label. The
+coordinator checks the target's T3 environment ID before proceeding.
+The coordinator checks installed packages, provider CLIs, runtimes, dotfiles,
+MCP servers and T3 settings. It needs a verified route to each host. It reports
+busy hosts, missing access, stale metadata and checks it could not complete.
+On idle machines it applies reversible updates on existing channels, respects
+pins and keeps project dependencies intact. It backs up dotfiles and settings
+before syncing clean checkouts or aligning non-sensitive preferences with
+the owner's tracked configuration. It leaves credentials, permissions,
+restarts and disruptive upgrades for the owner. The saved report lists the
+changes, checks, holds and rollback steps for each machine.
 
 ### Owner maintenance
 
