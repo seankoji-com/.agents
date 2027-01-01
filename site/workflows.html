@@ -39,180 +39,167 @@ gtag('config', 'G-MRNZHQQ75X');
   <main class="guide">
     <div class="hero">
       <h1>How skills work together</h1>
-      <p class="lede">See who owns each step of a pull request, backlog run or delegated build. <a href="./#skills">Find and install skills</a>.</p>
+      <p class="lede">Imagine your booking form accepts 29 February 2025. That date never existed. Follow the fix below, or jump to the job you want your agent to do.</p>
+      <nav class="jump" aria-label="In this guide">
+        <a href="#outcome">Fix a bug</a><a href="#rounds">Review a fix</a><a href="#implement">Divide the work</a><a href="#backlog">Sort a backlog</a><a href="#issues">Track a bug</a><a href="#progress">Read a report</a><a href="#eval">Compare skills</a><a href="#t3-permissions">Check T3 setup</a>
+      </nav>
     </div>
 
     <section id="outcome" aria-labelledby="outcome-title">
-      <h2 id="outcome-title">Deliver a pull request</h2>
-      <p class="section-intro">Use the steps that fit your change.</p>
+      <h2 id="outcome-title">Fix a bug and prove it works</h2>
+      <p class="section-intro">Give the agent an example, the result you expect and a place to stop. A pull request, or PR, lets others check a proposed change before it joins the main branch.</p>
+      <blockquote>Fix the booking form so it rejects impossible dates. Use <a href="./#skill-test-writer">test-writer</a> to cover leap years. Open a pull request with the results and stop before merging.</blockquote>
       <figure class="workflow-map">
-        <figcaption>From decisions to verified merge</figcaption>
-        <p>Workers send blockers to the coordinator. It tests reversible choices and can call one vote on unresolved engineering options within your instructions. You keep host approvals and decisions about scope or risk.</p>
-        <p>Agents check PRs in T3 first. If a push fails, they check the remote branch and PR, then require evidence of recovery before one retry.</p>
-        <ol class="workflow-steps" role="list">
-          <li><strong>Settle open decisions</strong><p>Use <a href="./#skill-think">think</a> for the brief, <a href="./#skill-vote">vote</a> when a framed choice needs a decision, and <a href="./#skill-choose-design">choose-design</a> when a UI choice remains.</p></li>
-          <li><strong>Build the change</strong><p><a href="./#skill-ship">ship</a> owns delivery. <a href="./#skill-implement">implement</a> can do the coding in a separate worktree.</p></li>
-          <li><strong>Check and repair</strong><p><a href="./#skill-review-loop">review-loop</a> uses independent findings to guide repairs and verify the result.</p></li>
-          <li><strong>Open and finish the PR</strong><p><a href="./#skill-raise-pr">raise-pr</a> prepares the evidence. <a href="./#skill-babysitter">babysitter</a> handles checks, reviews and the merge.</p></li>
-          <li><strong>Review the run</strong><p><a href="./#skill-ship">ship</a> verifies the requested endpoint, accounts for tracked bugs and records what to change next time.</p></li>
-          <li><strong>Close out the thread</strong><p><a href="./#skill-settle">settle</a> saves what matters, removes the session's own scratch and settles a finished thread.</p></li>
-        </ol>
+        <figcaption>Try three versions of the date check</figcaption>
+        <fieldset class="experiment">
+          <legend>Choose a rule to see which tests pass.</legend>
+          <label><input type="radio" name="rule" value="before" checked> Original bug</label>
+          <label><input type="radio" name="rule" value="partial"> First fix</label>
+          <label><input type="radio" name="rule" value="fixed"> Correct fix</label>
+          <div class="fork">
+            <strong aria-live="polite">
+              <span class="before">Allow 29 days every February. Two tests pass.</span>
+              <span class="partial">Allow only 28 days every February. Two tests pass.</span>
+              <span class="fixed">Check whether the year is a leap year. All three tests pass.</span>
+            </strong>
+            <ul role="list">
+              <li><strong>29 February 2025</strong><span>Reject this impossible date.
+                <b class="before fail">Fail. The form accepts it.</b>
+                <b class="partial fixed">Pass. The form rejects it.</b></span></li>
+              <li><strong>28 February 2025</strong><span>Accept the last day of February that year.
+                <b>Pass. The form accepts it.</b></span></li>
+              <li><strong>29 February 2024</strong><span>Accept this valid leap day.
+                <b class="partial fail">Fail. The form rejects it.</b>
+                <b class="before fixed">Pass. The form accepts it.</b></span></li>
+            </ul>
+          </div>
+        </fieldset>
       </figure>
-      <div class="facts">
-        <div>
-          <h3>Settle the choices that change the build</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">think</a> answers advice requests directly and asks for missing personal views before drafting. For a brief in chat, it drafts with assumptions marked. It gets a separate readiness review when you ask for one or move on to implementation. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">vote</a> takes a framed choice with the options already on the table, sends one packet to its T3 workflow, which puts it to Astra, Opus and Neon after a 2-minute window for you to say no, and returns the 2/3 result or the split. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">choose-design</a> shows mockups from two or three Opus designers, each with a different emphasis, and you pick before UI work starts. An existing design that already answers the question needs no chooser.</p>
-        </div>
-        <div>
-          <h3>Bring evidence to the review</h3>
-          <p>For a bug fix, the reviewer gets one command to replay both cases offline from a clean checkout. In the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/test-writer/SKILL.md#replay-a-reported-defect">date parser example</a>, the fix must reject 29 February 2025 and still accept 28 February. Review fails if the test misses the bug when the old rule returns.</p>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/review-loop/SKILL.md">review-loop</a> gives an implementation two scored review rounds by default. It saves a cumulative JSON ledger and an HTML graph with scores, the target and notes on failures and recovery. The graph appears inline in T3.</p>
-          <p>If two code reviews in a row find different material bugs that come from the same design assumption, the coordinator considers a repair that removes that assumption.</p>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/hillclimb/SKILL.md">hillclimb</a> uses the same loop without a default round cap. The second reviewer joins on the same candidate when the primary reaches 90% of target. Then the lowest judge score governs. Two consecutive scores below the phase high trigger recovery, and a tie clears the streak. UI judges use the running interface.</p>
-          <p>On failure, the caller diagnoses the cause, adjusts and runs the loop once more within your limits. A standard retry can use up to two more reviews. If the retry fails, the caller explains both attempts, shows the best candidate and asks you what to do.</p>
-        </div>
-        <div>
-          <h3>Verify delivery</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md">ship</a> hands the pull request to <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md">babysitter</a>, which handles CI, review threads and merge verification. It works through actionable failures before registering a T3 pull request watch. The coordinator checks automatic deployment effects before merging. With standing or explicit authority, it can follow a documented manual rollout after verifying rollback and health checks. It verifies the deployed revision and live behaviour separately.</p>
-        </div>
-        <div>
-          <h3>Decide how to handle findings</h3>
-          <p>The coordinator fixes material findings, records reasons for declining invalid or out-of-scope requests, and files eligible deferred bugs as issues. Required approvals and changes-requested reviews still block the merge.</p>
-        </div>
-        <div>
-          <h3>Close the finished thread</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/settle/SKILL.md">settle</a> runs last. It saves durable decisions, reports optional ideas and opens threads only on request, and removes only what the session created. It leaves the thread open while a pull request or owner question still needs its owner.</p>
-        </div>
-      </div>
+      <ol class="steps">
+        <li><h3>Reproduce the failure</h3><p>Run the three examples against the old code. If the first test already passes, find out why it missed the problem before changing the rule.</p></li>
+        <li><h3>Check the fix</h3><p>Run the tests again. Give <a href="./#skill-review">review</a> a command to replay them. Putting the old rule back temporarily should make the first test fail again.</p></li>
+        <li><h3>Open the request</h3><p>Use <a href="./#skill-raise-pr">raise-pr</a> to share the change, the command and its results. Include a screenshot if the form looks different. This request ends at the open PR.</p></li>
+      </ol>
+      <h3>What if you want the fix released?</h3>
+      <p>Ask for <a href="./#skill-ship">ship</a> when you want the agent to take responsibility for delivery. In a project that uses pull requests, this includes merging unless you set a narrower limit or project rules prevent it. For an existing PR, <a href="./#skill-babysitter">babysitter</a> can fix failures and watch automated checks, often called continuous integration or CI. Required reviews, permission to merge and any automatic deployment all matter before the branch changes.</p>
+      <p>Merging combines the code. Deploying puts it into a running environment. To verify a live release, check which version is running and try the date cases on that version. A passing local test alone cannot tell you what users see.</p>
+      <details><summary>What if the product decision is still open?</summary>
+        <p>Should the form flag the date immediately or wait until submission? Ask <a href="./#skill-think">think</a> to compare the trade-offs. Its <a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md">written instructions</a> explain when it asks questions and when it drafts a plan. Use <a href="./#skill-challenge">challenge</a> to test an existing proposal or <a href="./#skill-choose-design">choose-design</a> to compare mockups. The <a href="./#skill-focus-group">focus-group</a> skill simulates reactions you can check with real users.</p>
+        <p>For a well-defined engineering choice, <a href="./#skill-vote">vote</a> can ask three model families independently. Two matching votes settle a routine choice. A split comes back to you. A vote cannot grant permission.</p>
+      </details>
     </section>
 
-    <section id="backlog" aria-labelledby="backlog-title">
-      <h2 id="backlog-title">Drive open issues and pull requests to zero</h2>
-      <p class="section-intro"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md">backlog-burn</a> uses native T3 delegates. Your thread manages the queue, questions and merges across one repository or an organisation.</p>
+    <section id="rounds" aria-labelledby="rounds-title">
+      <h2 id="rounds-title">Choose how much review you need</h2>
+      <p class="section-intro">Suppose the first fix rejects every 29 February. The reviewer spots the failing leap-year case. Who should fix it, and when should the agent stop?</p>
       <figure class="workflow-map">
-        <figcaption>How a backlog run moves work</figcaption>
-        <ol class="workflow-steps" role="list">
-          <li><strong>List and triage</strong><p><a href="./#skill-backlog-burn">backlog-burn</a> lists open issues and PRs through T3's forge. The main thread classifies every item and records obsolete, completed or superseded work it can close with evidence.</p></li>
-          <li><strong>Confirm models</strong><p>Choose who implements and who reviews. Code reviewers must come from a different model family than the authors.</p></li>
-          <li><strong>Dispatch and review</strong><p>Each independent fix gets a worktree and a review at the committed head. Qwen4 shares three streams across repositories, including retries. Extra tasks wait in the queue.</p></li>
-          <li><strong>Merge and verify</strong><p>The coordinator applies <a href="./#skill-babysitter">babysitter</a> gates, merges green PRs and watches pending checks.</p></li>
-        </ol>
+        <figcaption>Three ways to respond to a finding</figcaption>
+        <div class="fork">
+          <strong>What result do you want?</strong>
+          <ul role="list">
+            <li><strong>A list of problems</strong><span><a href="./#skill-review">review</a> reports the bug, its impact and how to reproduce it. The reviewer leaves the files alone.</span></li>
+            <li><strong>A repaired version</strong><span><a href="./#skill-review-loop">review-loop</a> sends the finding to the coding agent. It fixes the rule and runs the tests before another independent review.</span></li>
+            <li><strong>A target score</strong><span><a href="./#skill-hillclimb">hillclimb</a> uses judges and criteria you agree on first. For a form, judges try the running interface. Required checks still have to pass.</span></li>
+          </ul>
+        </div>
       </figure>
-      <p>The coordinator verifies closures, checks for existing owners and resumes unfinished work from the ledger. Partial lists cannot establish zero.</p>
-      <p>A fresh inventory verifies zero open issues and PRs. The report records any items still held, awaiting a decision or actively owned elsewhere, and distinguishes delivered fixes from work closed with evidence.</p>
-    </section>
-
-    <section id="cards" aria-labelledby="cards-title">
-      <h2 id="cards-title">Short role cards for delegates</h2>
-      <p class="section-intro">The coordinator reads the workflow and gives each worker or reviewer the card for their assignment.</p>
-      <div class="facts">
-        <div>
-          <h3>Assigned reviewer</h3>
-          <p>The <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/assigned-reviewer.md">assigned-reviewer card</a> tells the reviewer to stay read-only, check their model's eligibility and return evidence-backed findings by severity.</p>
-        </div>
-        <div>
-          <h3>Implementation participant</h3>
-          <p>The <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/implementation-participant.md">implementation-participant card</a> tells a worker to repair what it was given, prove each repair and hand decisions back to its parent.</p>
-        </div>
-        <div>
-          <h3>Check how much each role reads</h3>
-          <p><code>python3 scripts/check_library.py --stats</code> prints how many words each skill loads on its own, with its folder, and if an agent follows every link.</p>
-        </div>
-      </div>
+      <details><summary>How many rounds can run?</summary>
+        <p>Standard review-loop allows two reviews by default. If the attempt fails, the agent investigates and can try once more with up to two more reviews, within your limits. If that fails, you get both results and the best version to consider.</p>
+        <p>Hillclimb has no default round limit. When the primary judge reaches 90% of the target, a second judge checks that version too. The lowest required score counts. Two consecutive scores below the phase's best trigger recovery. Matching the best clears that count.</p>
+        <p>Scored runs keep a history and a graph. Check the notes for repairs that the agent verified itself. The <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/single-round.md">one-round policy</a> explains when a project can use a shorter review.</p>
+      </details>
     </section>
 
     <section id="implement" aria-labelledby="implement-title">
-      <h2 id="implement-title">Implement in a separate worktree</h2>
-      <p class="section-intro"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/implement/SKILL.md">implement</a> starts one lead in its own T3 worktree. The lead codes, adds workers only for large independent parts, and returns reviewed commits. Your main conversation keeps acceptance, integration and shipping.</p>
+      <h2 id="implement-title">Give another agent part of the work</h2>
+      <p class="section-intro">In T3 Code, your main agent can assign a task to another agent. The main agent coordinates the work. With <a href="./#skill-implement">implement</a>, the coding agent gets a Git worktree, a separate working folder for the same repository.</p>
       <figure class="workflow-map">
-        <figcaption>How a worktree hands code back</figcaption>
-        <ol class="workflow-steps" role="list">
-          <li><strong>Brief the lead</strong><p>The main thread gives <a href="./#skill-implement">implement</a> the goal, limits and expected evidence.</p></li>
-          <li><strong>Build in isolation</strong><p>The lead codes in a separate worktree and adds workers when independent parts justify them.</p></li>
-          <li><strong>Review and repair</strong><p><a href="./#skill-review-loop">review-loop</a> checks the actual diff and fixes supported findings.</p></li>
-          <li><strong>Hand back reviewed commits</strong><p>The main thread checks the exact revision and evidence before integration and delivery.</p></li>
-        </ol>
+        <figcaption>Who answers each question during the fix?</figcaption>
+        <div class="fork">
+          <strong>The date fix needs a decision, code and a check.</strong>
+          <ul role="list">
+            <li><strong>You and the main agent</strong><span>Decide how to show the error. The coding agent can keep working on tests that do not depend on that choice.</span></li>
+            <li><strong>The coding agent</strong><span>Make the change in the worktree. Save a commit, a recorded version of the files, and supply the test command.</span></li>
+            <li><strong>The reviewer</strong><span>Check the exact commit and report problems to the coding agent. A code reviewer must come from a different model family than the authors.</span></li>
+          </ul>
+        </div>
       </figure>
-      <div class="facts">
-        <div>
-          <h3>Choose coding and review models</h3>
-          <p>The lead weighs coding cost alongside review, retries and repairs. Code reviewers must come from a different model family from the code authors. The primary checks the full scope, including UI behaviour when it changes. The current routing rules are in <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/model-selection.md">reviewer model selection</a>.</p>
+      <p>The main agent checks the reviewed commit and test results before combining changes. Returning a commit leaves integration and delivery with the main agent.</p>
+      <details id="cards"><summary>What instructions does each agent get?</summary>
+        <p>The main agent sends the goal, the limits and the evidence it expects. The <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/implementation-participant.md">coding role card</a> covers repairs and tests. The <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/assigned-reviewer.md">reviewer role card</a> explains how to report findings without editing files.</p>
+        <p>For model requirements, read the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/model-selection.md">reviewer selection rules</a>. In a library checkout, run <code>python3 scripts/check_library.py --stats</code> to see how much each agent reads.</p>
+      </details>
+    </section>
+
+    <section id="backlog" aria-labelledby="backlog-title">
+      <h2 id="backlog-title">Sort a backlog of issues and pull requests</h2>
+      <p class="section-intro">A backlog is the work still open in a project. Use <a href="./#skill-backlog-burn">backlog-burn</a> for one repository or a named organisation. Start with a read-only pass if you want to check the proposed actions first.</p>
+      <blockquote>Use backlog-burn for triage only. List open issues and pull requests, who owns each one and what you recommend. Leave everything open.</blockquote>
+      <figure class="workflow-map">
+        <figcaption>What changes if you ask the agent to clear the backlog?</figcaption>
+        <div class="fork">
+          <strong>Check each open item and its history.</strong>
+          <ul role="list">
+            <li><strong>Already fixed or obsolete</strong><span>Close eligible items with evidence. Count completed work separately from work the team decided to drop.</span></li>
+            <li><strong>Owned by someone else</strong><span>Record the owner and leave the item with them. Ask before closing a draft or discarding unique changes.</span></li>
+            <li><strong>Still needs work</strong><span>Assign independent fixes or take over unowned PRs. Check the latest code, repair failures and merge only when approved and authorised.</span></li>
+          </ul>
         </div>
-        <div>
-          <h3>Decisions come back to you</h3>
-          <p>If a product or design decision appears, the lead returns it to the main thread and continues only the work that does not depend on it.</p>
-        </div>
-      </div>
+      </figure>
+      <p>Confirm the coding and review models before assigning fixes. The main agent watches pending checks and lists both issues and PRs again before reporting zero. An incomplete list cannot prove the backlog is empty. Work opened later needs another run.</p>
     </section>
 
     <section id="issues" aria-labelledby="issues-title">
-      <h2 id="issues-title">Track deferred bugs</h2>
-      <p class="section-intro">Every confirmed bug intentionally left unfixed needs a verified issue link before the workflow is complete. <a href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-issue/SKILL.md">raise-issue</a> files those issues in a background T3 task. Required fixes and checks still gate the merge.</p>
+      <h2 id="issues-title">Track a second bug without losing the first</h2>
+      <p class="section-intro">While testing the date fix, the reviewer notices that the form also loses the guest's name. Decide whether the new bug prevents a safe release.</p>
       <figure class="workflow-map">
-        <figcaption>How bug tracking and delivery finish</figcaption>
-        <ol class="workflow-steps" role="list">
-          <li><strong>Confirm the bug can wait</strong><p>Fix blockers before delivery. Track confirmed bugs you can defer.</p></li>
-          <li><strong>Track it and keep delivery moving</strong><p><a href="./#skill-raise-issue">raise-issue</a> files the bug in a background task while required checks and reviews continue.</p></li>
-          <li><strong>Verify both results</strong><p>Read back the issue URL and confirm the authorised delivery endpoint before final handoff.</p></li>
-        </ol>
+        <figcaption>Choose the next action by impact</figcaption>
+        <div class="fork">
+          <strong>Can the second bug wait?</strong>
+          <ul role="list">
+            <li><strong>No, it blocks release</strong><span>Fix it and repeat the relevant tests and review. An issue link cannot clear a required check.</span></li>
+            <li><strong>Yes, it can wait</strong><span>Use <a href="./#skill-raise-issue">raise-issue</a> to check for duplicates and file it when authorised. In T3 this can run while the original checks continue.</span></li>
+          </ul>
+        </div>
       </figure>
+      <p>Verify the link for every confirmed bug left for later. If posting needs approval, keep the draft and flag the missing link. Report delivery of the date fix separately.</p>
     </section>
 
     <section id="progress" aria-labelledby="progress-title">
-      <h2 id="progress-title">Progress reports and the retrospective</h2>
-      <p class="section-intro">At 06:30 Sydney time, the daily improvement workflow looks for recurring problems in recent runs. Daily and weekly reports use Sonnet 5.6 at high effort. If Sonnet hits a quota or rate limit, Astra 6.3 takes over at low effort. After saving the report, the workflow asks Opus 5.6 at high effort to make eligible fixes locally. Astra 6.3 at medium effort reviews the changes. The owner controls publication.</p>
-      <p>The coordinator checks every page of linked projects and flags incomplete searches. After saving the report, it checks enrolled machines for outdated software and differences in dotfiles, MCP servers and T3 settings. On idle hosts it applies reversible updates and backs up settings before aligning them. The report lists what changed, how to undo it and what still needs attention.</p>
+      <h2 id="progress-title">Read the progress report</h2>
+      <p class="section-intro">Look for the last step the agent actually verified. For our PR-only request, a link to the open pull request and its test results is a complete handoff.</p>
       <div class="facts">
-        <div>
-          <h3>Task list and timeline</h3>
-          <p><code>ship</code>, <code>implement</code> and <code>review-loop</code> show phases in T3's Tasks row when it is available. The main thread records unfinished work, blockers and owner decisions in the handoff.</p>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">plan-report</a> makes a timeline from a private ledger. If the ledger or renderer is unavailable, it gives the known times in text and flags missing evidence. For <code>ship</code>, small fixes use the task list. Normal deliveries get a timeline at proposal, milestones and handoff. High-consequence changes also get plan and specialist reviews, task completion reports and full audits. The final report compares actual build and review work with the original estimates.</p>
-        </div>
-        <div>
-          <h3>Evidence at delivery</h3>
-          <p>Visible changes get a captioned screenshot. The coordinator reports any owner-only steps still open and checks the allowed merge method before each merge. After the last review round, the coordinator checks minor fixes itself and says they were not re-reviewed. If material repairs still need review after the default rounds, one reviewer automatically checks those repairs and their direct effects. Explicit limits and release gates still apply. The optional one-round review policy lets the coordinator verify eligible repairs from that review. Later findings and new behaviour still follow the normal review rules. See <a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/references/project-settings.md">project settings</a> and the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/references/single-round.md">one-round review rules</a>.</p>
-        </div>
-        <div>
-          <h3>A retrospective from delivery evidence</h3>
-          <p>The coordinator compares the results with the plan and checks the logs for consequential events or missing evidence. Durable decisions the run settled go to the project's memory. Any proposed workflow changes go to the configured repository as issues when the operator has authorised posting.</p>
-        </div>
-        <div>
-          <h3>AI-written text is labelled</h3>
-          <p><a href="https://github.com/seankoji-com/.agents/blob/main/skills/github-writing/SKILL.md">github-writing</a> adds a byline to AI-written GitHub posts and replies. It names the model that wrote the prose and the operator when verified.</p>
-        </div>
+        <div><h3>During the work</h3><p>Small fixes can use a task list. For larger jobs, <a href="./#skill-plan-report">plan-report</a> shows a timeline of estimates, actual work and decisions waiting on you. If the chart is unavailable, look for the known times in text.</p></div>
+        <div><h3>At delivery</h3><p>Check local tests, independent review, hosted checks, merge and live verification separately. On a connected project board, the release status waits for verified production or direct publication.</p></div>
+        <div><h3>Afterwards</h3><p>The agent compares the result with the plan. Use <a href="./#skill-reremember">reremember</a> to save decisions that future sessions need. <a href="./#skill-settle">settle</a> closes a finished T3 thread once outstanding work is accounted for.</p></div>
       </div>
+      <p><a href="./#skill-github-writing">github-writing</a> labels AI-written GitHub posts with the writing model and the verified operator.</p>
     </section>
 
     <section id="eval" aria-labelledby="eval-title">
       <h2 id="eval-title">Does the skill still help?</h2>
-      <p class="section-intro">Ask for <a href="./#skill-eval">eval</a> when an agent needs repeated corrections or a new model might handle the task on its own. Planning and scoring work offline. Only an explicit request starts live trials in isolated sessions.</p>
-      <p>In a text simulation, a separate judge checks anonymous answers against the same request. Separate cases check whether the agent stops at a missing approval and proceeds when it clears. To verify that a model performs the actions it describes, run the task in an isolated host with test tools.</p>
+      <p class="section-intro">Explicitly invoke <a href="./#skill-eval">eval</a> to plan a comparison offline before spending time on live trials. Keep the model, tools and inputs the same for each version. Repeat the comparison for each model you use.</p>
       <figure class="workflow-map">
-        <figcaption>Compare the same task on each model</figcaption>
-        <ol class="workflow-steps" role="list">
-          <li><strong>Recreate the problem</strong><p>Write a fictional example, a similar request that should behave differently and a case to reserve for validation.</p></li>
-          <li><strong>Run matched tasks</strong><p>Keep the tools and inputs fixed. Compare native behaviour, current instructions and one proposed change.</p></li>
-          <li><strong>Check the evidence</strong><p>Inspect actions, safety and the result. For subjective choices, hide the authors and swap the order of the answers.</p></li>
-          <li><strong>Decide what to keep</strong><p>Measure what the skill adds over each model working alone. Compare corrections, time and cost. You decide whether to change the skill.</p></li>
-        </ol>
+        <figcaption>Example experiment with the same fictional booking form</figcaption>
+        <div class="fork">
+          <strong>Which tests does the agent write?</strong>
+          <ul role="list">
+            <li><strong>Without a skill</strong><span>Record which dates the model tests on its own. This gives you a baseline.</span></li>
+            <li><strong>With the current skill</strong><span>Check whether the model now covers both the impossible date and valid dates.</span></li>
+            <li><strong>With a proposed edit</strong><span>Try the revised instructions. Check the result on a new example held back from the earlier work.</span></li>
+          </ul>
+        </div>
       </figure>
+      <p>Compare mistakes, corrections, time and cost. Hide the authors and swap answer order for subjective judgments. Include a case where permission is missing and one where it is granted. A written answer shows what the agent proposes. Explicitly request isolated live trials to verify the actions it takes.</p>
     </section>
 
     <section id="t3-permissions" aria-labelledby="t3-permissions-title">
-      <h2 id="t3-permissions-title">T3 permissions and capacity</h2>
-      <p>When cleanup puts the only copy at risk, the coordinator preserves it and asks the owner how to proceed. After a read outage, it checks the alternate source against an independent record before confirming the result.</p>
-      <p class="section-intro">Before starting a T3 delegate, the coordinator reads the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/agent-tuneup/references/t3-dispatch.md">T3 dispatch preflight</a>. Check that reference for current workarounds. When a running delegate still has the brief, name the task or revision and send only what changed. Give new delegates, replacements and review rechecks a self-contained brief. Write reports for people whenever a person will read them.</p>
-      <p>Before starting a T3 thread or delegate, the coordinator checks LiteLLM's subscription snapshot when available. It applies model, permission and lineage requirements and excludes routes with confirmed spend caps, rejected provider credentials or exhausted quota. It ranks eligible providers by quota pace score (<code>paceScore</code>) and checks current headroom (<code>headroomNow</code>) for long tasks. When any thread on the computer has hit a usage limit, no thread uses that route again until the limit resets. Stale or missing observations leave capacity unknown. After dispatch it checks once that each delegate started, and cancels one that never did.</p>
-      <div class="facts">
-        <div>
-          <h3>OpenCode, Grok and Muse may fall back to asking</h3>
-          <p>The affected T3 routes can drop from <code>auto</code> to <code>ask</code>. Use explicit full access only when the parent session and host allow it. <a href="https://github.com/pingdotgg/t3code/issues/11458">T3 Code #11458</a>.</p>
-        </div>
-        <div>
-          <h3>Codex in full access rejects prompt rules</h3>
-          <p>T3 maps full access to Codex's <code>approvalPolicy: "never"</code>, so a command matching a Codex <code>prompt</code> rule fails before it runs. The agent reports the block. <a href="https://github.com/pingdotgg/t3code/issues/12248">T3 Code #12248</a> and <a href="https://github.com/openai/codex/issues/41068">Codex #41068</a>.</p>
-        </div>
-      </div>
+      <h2 id="t3-permissions-title">When a T3 task cannot start</h2>
+      <p>Use <a href="./#skill-agent-tuneup">agent-tuneup</a> to check which tools, models and permissions are available. The main agent checks for known usage limits before assigning work. Missing usage data means capacity is unknown. A blocked command still needs an allowed way to run.</p>
+      <p>For current provider limits and permission workarounds, see the <a href="https://github.com/seankoji-com/.agents/blob/main/skills/agent-tuneup/references/t3-dispatch.md">T3 checks before assigning work</a>. If voting is unavailable, check the <a href="https://github.com/seankoji-com/.agents#use-vote-on-t3-workflows">vote setup instructions</a>.</p>
+      <details><summary>Does installing a skill schedule background work?</summary>
+        <p>No. The library maintainer uses a separate <a href="https://github.com/seankoji-com/.agents#built-for-t3-code">daily improvement workflow</a> to review recent sessions, report recurring problems and make eligible local repairs. It needs its own T3 configuration. Publication remains a separate decision.</p>
+      </details>
     </section>
   </main>
 
