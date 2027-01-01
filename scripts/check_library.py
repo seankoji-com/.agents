@@ -328,8 +328,14 @@ def site_contract(root):
             errors.append(f'site/index.html: missing GitHub definition link: {name}')
         if f'#install-{name}' not in hrefs or f'id="install-{name}"' not in row:
             errors.append(f'site/index.html: missing install link or target: {name}')
+        if f'data-command="cmd-{name}"' not in row or f'id="cmd-{name}"' not in row:
+            errors.append(f'site/index.html: incorrect copy target: {name}')
+        dialog = re.search(rf'<dialog class="lightbox" id="lb-{name}"[^>]*>(.*?)</dialog>', text, re.S)
+        if (f'data-lightbox="lb-{name}"' not in row or not dialog
+                or '<figure class="workflow-map">' not in dialog[1]):
+            errors.append(f'site/index.html: missing diagram or trigger: {name}')
         command = re.search(r'<pre class="cmd"[^>]*>(.*?)</pre>', row, re.S)
-        expected = f'npx skills add seankoji-com/.agents --skill {name}'
+        expected = f'npx skills add seankoji-com/.agents --skill {name} --global'
         if not command or html.unescape(re.sub(r'<[^>]+>', '', command[1])) != expected:
             errors.append(f'site/index.html: incorrect install command: {name}')
     for name in re.findall(r'--skill ([a-z0-9-]+)', text):

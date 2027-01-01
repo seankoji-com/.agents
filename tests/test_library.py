@@ -1149,6 +1149,10 @@ class Documentation(unittest.TestCase):
                 original.replace('/skills/think/SKILL.md', '/skills/review/SKILL.md', 1),
             'missing install link or target: think':
                 original.replace('href="#install-think"', 'href="#install-review"', 1),
+            'incorrect copy target: think':
+                original.replace('data-command="cmd-think"', 'data-command="cmd-review"', 1),
+            'missing diagram or trigger: think':
+                original.replace('id="lb-think"', 'id="lb-missing"', 1),
             'incorrect install command: think':
                 original.replace('<span class="skill-arg">think</span>',
                                  '<span class="skill-arg">review</span>', 1),

@@ -499,16 +499,16 @@ it started on.
 
 Pick the skills you need. You can install one or more through
 [skills.sh](https://skills.sh/seankoji-com/.agents) without adopting this owner's
-whole setup. Run this from your project and choose the skills and agents:
+whole setup. To use skills across projects, run this in a terminal and choose the skills and agents:
 
 ```sh
-npx skills add seankoji-com/.agents
+npx skills add seankoji-com/.agents --global
 ```
 
 Or select a single skill:
 
 ```sh
-npx skills add seankoji-com/.agents --skill think
+npx skills add seankoji-com/.agents --skill think --global
 ```
 
 The [Skills CLI](https://github.com/vercel-labs/skills#install-a-skill) requires
@@ -801,7 +801,7 @@ The same checks run in CI and before owner publication. They enforce:
   its current description. New source skills must be registered.
 - Local Markdown links resolve, and annotated Mermaid skill nodes name real skills.
 - The [skills site](site/index.html) lists every registered skill once, and its
-  install commands, picker and related-skill lists name only registered skills.
+  global install commands, diagrams and source links match each skill.
   Its [workflow guide](site/workflows.html) links and diagrams name only
   registered skills. Pushes to `main` that change `site/` deploy it to GitHub
   Pages through `pages.yml`, the only Pages workflow.

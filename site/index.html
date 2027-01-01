@@ -24,7 +24,10 @@ gtag('js', new Date());
 gtag('config', 'G-MRNZHQQ75X');
 </script>
 </head>
-<body>
+<body class="home">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+</svg>
 <a class="skip" href="#catalogue">Skip to the skill list</a>
 <div class="wrap">
   <header class="top">
@@ -40,45 +43,40 @@ gtag('config', 'G-MRNZHQQ75X');
 
   <main>
     <section class="library" id="skills" aria-labelledby="skills-title">
-      <div class="intro">
+      <div class="hero">
         <div>
-          <h1 id="skills-title">Skills for coding agents</h1>
-          <p class="lede"><code>.agents/skills/</code> is a folder in your project where you can keep instructions for your coding agent. Each skill teaches it how to do one job, like checking a code change or writing a test.</p>
-          <p>Give each skill its own folder. Inside, a file called <code>SKILL.md</code> describes when to use the skill and what steps to follow. Your coding tool can match that description to your request, or you can ask for a skill by name.</p>
-          <p><a href="#first-task">Try your first skill</a> &nbsp;·&nbsp; <a href="#catalogue">Browse the library</a></p>
+          <small>Global skills　 /　 23 entries</small>
+          <h1 id="skills-title">One folder.<br>Every project.</h1>
+          <p>Install a skill once and use it across projects. Each skill gives your coding agent instructions for a job, like reviewing code or writing tests.</p>
+          <p>Keep your library in <code>~/.agents</code>. The <code>~</code> means your home folder. Inside <code>skills/</code>, each skill has its own <code>SKILL.md</code> file that tells the agent when and how to use it.</p>
+          <div class="buttons"><a class="install-action" href="#how" data-command="cmd-library">Install</a>
+            <a href="#catalogue">All 23 skills ↓</a></div>
         </div>
-        <figure class="readers">
-          <figcaption>Where does your tool look?</figcaption>
-          <div class="location">
-            <code>.agents/skills/</code>
-            <div class="tools">
-              <a href="https://developers.openai.com/codex/skills/"><img src="media/tools/codex-color.svg" alt="" width="32" height="32">Codex</a>
-              <a href="https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"><img src="media/tools/githubcopilot.svg" alt="" width="32" height="32">GitHub Copilot</a>
-              <a href="https://geminicli.com/docs/cli/skills/"><img src="media/tools/gemini-color.svg" alt="" width="32" height="32">Gemini CLI</a>
-              <a href="https://opencode.ai/docs/skills/"><img src="media/tools/opencode.svg" alt="" width="32" height="32">OpenCode</a>
-            </div>
-          </div>
-          <div class="location">
-            <code>.claude/skills/</code>
-            <div class="tools">
-              <a href="https://code.claude.com/docs/en/skills"><img src="media/tools/claude-color.svg" alt="" width="32" height="32">Claude Code</a>
-            </div>
-          </div>
-          <p>Choose a tool for its setup guide. If you use <a href="#t3">T3 Code</a>, follow the guide for the agent you run inside it.</p>
-        </figure>
+        <img src="media/library.svg" alt="">
       </div>
+      <nav class="readers" aria-label="Global skill setup guides">
+        <a href="https://developers.openai.com/codex/skills/"><img src="media/tools/codex-color.svg" alt="" width="32" height="32">Codex</a>
+        <a href="https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"><img src="media/tools/githubcopilot.svg" alt="" width="32" height="32">GitHub Copilot</a>
+        <a href="https://geminicli.com/docs/cli/skills/"><img src="media/tools/gemini-color.svg" alt="" width="32" height="32">Gemini CLI</a>
+        <a href="https://opencode.ai/docs/skills/"><img src="media/tools/opencode.svg" alt="" width="32" height="32">OpenCode</a>
+        <a href="https://code.claude.com/docs/en/skills"><img src="media/tools/claude-color.svg" alt="" width="32" height="32">Claude Code</a>
+      </nav>
+      <p class="locations">Codex, GitHub Copilot, Gemini CLI and OpenCode read <code>~/.agents/skills/</code>. Claude Code looks in <code>~/.claude/skills/</code>. Choose your tool above for its setup guide.</p>
       <div class="first-task split" id="first-task">
         <div>
           <h2>Try your first skill</h2>
-          <p>With <a href="#needs">Node.js and a coding agent</a> installed, run this in your project's terminal. Choose your agent if prompted.</p>
-          <div class="term" data-copy><pre class="cmd" id="cmd-start">npx skills add seankoji-com/.agents <span class="skill-flag">--skill</span> think</pre></div>
+          <p>With <a href="#needs">Node.js and a coding agent</a> installed, run this in a terminal. Choose your agent if prompted.</p>
+          <div class="term" data-copy><pre class="cmd" id="cmd-start">npx skills add seankoji-com/.agents <span class="skill-flag">--skill</span> think --global</pre></div>
         </div>
         <div>
-          <p>Open the project in your agent and ask for advice.</p>
-          <blockquote>Use think to help me decide whether to save drafts automatically. What could go wrong? Leave the files unchanged.</blockquote>
+          <p>Open any project in your agent and ask for advice.</p>
+          <blockquote>Use think to help me check dates. Is it enough to accept days 1 to 31? Leave my code alone.</blockquote>
+          <p><strong>Sample answer</strong>　31 February would pass. Check the month and year too.</p>
           <a href="workflows.html">Follow a bug fix through review and release</a>
         </div>
       </div>
+      <h2 id="browse">What do you need to do?</h2>
+      <p>Hover over Copy or focus it to see the command. Diagram shows how the skill works. <a href="#t3">Check which skills need T3 Code</a>.</p>
       <nav class="jump" aria-label="Skill groups">
         <a href="#group-decide">Plan and design</a>
         <a href="#group-build">Build and deliver</a>
@@ -86,24 +84,26 @@ gtag('config', 'G-MRNZHQQ75X');
         <a href="#group-write">Write on GitHub</a>
         <a href="#group-setup">Fix agent setup</a>
       </nav>
-      <p>Choose <strong>Install</strong> for a command and example, or <strong>Source</strong> to read the instructions. <a href="#t3">Check which skills need T3 Code</a>.</p>
       <div id="catalogue">
       <div class="group" id="group-decide">
-        <h2>Plan and design</h2>
+        <div class="band">
+          <div><small>01　/　5 skills</small><h2>Plan and design</h2></div>
+          <img src="media/plan.svg" alt="">
+        </div>
         <ul class="skills">
           <li class="skill" id="skill-think" tabindex="-1">
-            <div class="skill-heading" id="install-think" tabindex="-1">
-              <h3>think</h3>
+            <div class="skill-heading">
+              <h3 id="install-think" tabindex="-1">think</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-think" href="#install-think" aria-label="Install instructions for think">Install</a>
+                <a class="diagram" href="workflows.html#outcome" data-lightbox="lb-think" aria-label="Workflow diagram for think" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Talk through a decision, work out what you want to say or turn an idea into a plan someone can build.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-think" aria-label="Install instructions for think">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#outcome" data-lightbox="lb-think" aria-label="Workflow diagram for think" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md" aria-label="Source for think on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/think/SKILL.md" aria-label="Source for think on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-think">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">think</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-think">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">think</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use think to compare saving a replay after every game with saving only when asked.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>, <a href="#skill-choose-design">choose-design</a>, and <a href="#skill-raise-issue">raise-issue</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -111,18 +111,19 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-vote" tabindex="-1">
-            <div class="skill-heading" id="install-vote" tabindex="-1">
-              <h3>vote</h3>
+            <div class="skill-heading">
+              <h3 id="install-vote" tabindex="-1">vote</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-vote" href="#install-vote" aria-label="Install instructions for vote">Install</a>
+                <a class="diagram" href="#install-vote" data-lightbox="lb-vote" aria-label="Workflow diagram for vote" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Ask three AI model families to consider a choice independently. Two matching votes decide a routine question. You resolve a split and keep control of risky decisions.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-vote" aria-label="Install instructions for vote">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md" aria-label="Source for vote on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md" aria-label="Source for vote on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-vote">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">vote</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-vote">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">vote</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>We're stuck between two approaches. Vote on it with three models.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-think">think</a>.</p>
               <p class="t3-preflight">Before the first vote, enable Workflows in T3 and follow the <a href="https://github.com/seankoji-com/.agents#use-vote-on-t3-workflows">vote setup instructions</a> to install the workflow and connect it to the skill.</p>
@@ -130,52 +131,54 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-challenge" tabindex="-1">
-            <div class="skill-heading" id="install-challenge" tabindex="-1">
-              <h3>challenge</h3>
+            <div class="skill-heading">
+              <h3 id="install-challenge" tabindex="-1">challenge</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-challenge" href="#install-challenge" aria-label="Install instructions for challenge">Install</a>
+                <a class="diagram" href="#install-challenge" data-lightbox="lb-challenge" aria-label="Workflow diagram for challenge" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Get a second opinion on a proposal. The reviewer looks for weak assumptions and simpler options without editing files.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-challenge" aria-label="Install instructions for challenge">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/challenge/SKILL.md" aria-label="Source for challenge on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/challenge/SKILL.md" aria-label="Source for challenge on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-challenge">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">challenge</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-challenge">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">challenge</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Challenge this plan to split checkout into its own service.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>.</p>
               <a href="#skill-challenge">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-choose-design" tabindex="-1">
-            <div class="skill-heading" id="install-choose-design" tabindex="-1">
-              <h3>choose-design</h3>
+            <div class="skill-heading">
+              <h3 id="install-choose-design" tabindex="-1">choose-design</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-choose-design" href="#install-choose-design" aria-label="Install instructions for choose-design">Install</a>
+                <a class="diagram" href="#install-choose-design" data-lightbox="lb-choose-design" aria-label="Workflow diagram for choose-design" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Compare mockups before building a screen. Pick a layout or interaction after seeing the options side by side.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-choose-design" aria-label="Install instructions for choose-design">Install</a>
-              <a class="demo-action" data-kind="shot" href="media/choose-design.png" data-lightbox="lb-choose-design" aria-label="Screenshot of a choose-design comparison" aria-haspopup="dialog">Screenshot</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md" aria-label="Source for choose-design on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md" aria-label="Source for choose-design on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-choose-design">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">choose-design</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-choose-design">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">choose-design</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Show me design options for the new settings page.</q></p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
               <a href="#skill-choose-design">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-focus-group" tabindex="-1">
-            <div class="skill-heading" id="install-focus-group" tabindex="-1">
-              <h3>focus-group</h3>
+            <div class="skill-heading">
+              <h3 id="install-focus-group" tabindex="-1">focus-group</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-focus-group" href="#install-focus-group" aria-label="Install instructions for focus-group">Install</a>
+                <a class="diagram" href="#install-focus-group" data-lightbox="lb-focus-group" aria-label="Workflow diagram for focus-group" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Explore how fictional participants might respond to your product. Use their simulated feedback to plan questions for real users.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-focus-group" aria-label="Install instructions for focus-group">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/focus-group/SKILL.md" aria-label="Source for focus-group on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/focus-group/SKILL.md" aria-label="Source for focus-group on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-focus-group">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">focus-group</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-focus-group">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">focus-group</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>/focus-group on our pricing page with five first-time visitors.</q></p>
               <p>Invoke this skill explicitly, for example with <code>/focus-group</code>.</p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>.</p>
@@ -186,21 +189,24 @@ gtag('config', 'G-MRNZHQQ75X');
         </ul>
       </div>
       <div class="group" id="group-build">
-        <h2>Build and deliver</h2>
+        <div class="band">
+          <div><small>02　/　8 skills</small><h2>Build and deliver</h2></div>
+          <img src="media/build.svg" alt="">
+        </div>
         <ul class="skills">
           <li class="skill" id="skill-ship" tabindex="-1">
-            <div class="skill-heading" id="install-ship" tabindex="-1">
-              <h3>ship</h3>
+            <div class="skill-heading">
+              <h3 id="install-ship" tabindex="-1">ship</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-ship" href="#install-ship" aria-label="Install instructions for ship">Install</a>
+                <a class="diagram" href="workflows.html#outcome" data-lightbox="lb-ship" aria-label="Workflow diagram for ship" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Ask the agent to build, test and deliver an agreed change. A ship request includes merging the pull request unless you set a narrower limit or project rules prevent it.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-ship" aria-label="Install instructions for ship">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#outcome" data-lightbox="lb-ship" aria-label="Workflow diagram for ship" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md" aria-label="Source for ship on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/ship/SKILL.md" aria-label="Source for ship on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-ship">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">ship</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-ship">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">ship</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Ship the agreed replay feature. Verify it in the browser first.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-think">think</a>, <a href="#skill-choose-design">choose-design</a>, <a href="#skill-plan-report">plan-report</a>, <a href="#skill-implement">implement</a>, <a href="#skill-review-loop">review-loop</a>, <a href="#skill-review">review</a>, <a href="#skill-raise-pr">raise-pr</a>, <a href="#skill-babysitter">babysitter</a>, <a href="#skill-raise-issue">raise-issue</a>, and <a href="#skill-github-writing">github-writing</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -208,36 +214,36 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-plan-report" tabindex="-1">
-            <div class="skill-heading" id="install-plan-report" tabindex="-1">
-              <h3>plan-report</h3>
+            <div class="skill-heading">
+              <h3 id="install-plan-report" tabindex="-1">plan-report</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-plan-report" href="#install-plan-report" aria-label="Install instructions for plan-report">Install</a>
+                <a class="diagram" href="#install-plan-report" data-lightbox="lb-plan-report" aria-label="Workflow diagram for plan-report" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">See a timeline of work in progress, decisions waiting on you and how long each step took compared with the estimate.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-plan-report" aria-label="Install instructions for plan-report">Install</a>
-              <a class="demo-action" data-kind="shot" href="media/plan-report.png" data-lightbox="lb-plan-report" aria-label="Screenshot of a plan-report timeline" aria-haspopup="dialog">Screenshot</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md" aria-label="Source for plan-report on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md" aria-label="Source for plan-report on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-plan-report">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">plan-report</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-plan-report">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">plan-report</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use plan-report to show what is done and which decisions need my input.</q></p>
               <a href="#skill-plan-report">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-implement" tabindex="-1">
-            <div class="skill-heading" id="install-implement" tabindex="-1">
-              <h3>implement</h3>
+            <div class="skill-heading">
+              <h3 id="install-implement" tabindex="-1">implement</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-implement" href="#install-implement" aria-label="Install instructions for implement">Install</a>
+                <a class="diagram" href="workflows.html#implement" data-lightbox="lb-implement" aria-label="Workflow diagram for implement" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Have another agent build and test a change in a separate working copy of your project. It returns reviewed commits to your main conversation.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-implement" aria-label="Install instructions for implement">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#implement" data-lightbox="lb-implement" aria-label="Workflow diagram for implement" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/implement/SKILL.md" aria-label="Source for implement on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/implement/SKILL.md" aria-label="Source for implement on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-implement">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">implement</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-implement">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">implement</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Implement the export feature from this brief.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-plan-report">plan-report</a>, <a href="#skill-review-loop">review-loop</a>, <a href="#skill-review">review</a>, and <a href="#skill-raise-issue">raise-issue</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -245,35 +251,36 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-raise-pr" tabindex="-1">
-            <div class="skill-heading" id="install-raise-pr" tabindex="-1">
-              <h3>raise-pr</h3>
+            <div class="skill-heading">
+              <h3 id="install-raise-pr" tabindex="-1">raise-pr</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-raise-pr" href="#install-raise-pr" aria-label="Install instructions for raise-pr">Install</a>
+                <a class="diagram" href="#install-raise-pr" data-lightbox="lb-raise-pr" aria-label="Workflow diagram for raise-pr" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Open or update a pull request (PR), a proposal to merge code into a branch. Include test results, review findings and screenshots where useful.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-raise-pr" aria-label="Install instructions for raise-pr">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-pr/SKILL.md" aria-label="Source for raise-pr on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-pr/SKILL.md" aria-label="Source for raise-pr on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-raise-pr">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">raise-pr</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-raise-pr">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">raise-pr</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Open a PR for this branch.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a> and <a href="#skill-github-writing">github-writing</a>.</p>
               <a href="#skill-raise-pr">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-babysitter" tabindex="-1">
-            <div class="skill-heading" id="install-babysitter" tabindex="-1">
-              <h3>babysitter</h3>
+            <div class="skill-heading">
+              <h3 id="install-babysitter" tabindex="-1">babysitter</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-babysitter" href="#install-babysitter" aria-label="Install instructions for babysitter">Install</a>
+                <a class="diagram" href="workflows.html#outcome" data-lightbox="lb-babysitter" aria-label="Workflow diagram for babysitter" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Watch a pull request, fix failures and merge when allowed. Ask for read-only monitoring if you just want updates.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-babysitter" aria-label="Install instructions for babysitter">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#outcome" data-lightbox="lb-babysitter" aria-label="Workflow diagram for babysitter" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md" aria-label="Source for babysitter on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/babysitter/SKILL.md" aria-label="Source for babysitter on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-babysitter">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">babysitter</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-babysitter">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">babysitter</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Babysit PR 42 through to merge.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>, <a href="#skill-raise-pr">raise-pr</a>, and <a href="#skill-github-writing">github-writing</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -281,19 +288,19 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-backlog-burn" tabindex="-1">
-            <div class="skill-heading" id="install-backlog-burn" tabindex="-1">
-              <h3>backlog-burn</h3>
+            <div class="skill-heading">
+              <h3 id="install-backlog-burn" tabindex="-1">backlog-burn</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-backlog-burn" href="#install-backlog-burn" aria-label="Install instructions for backlog-burn">Install</a>
+                <a class="diagram" href="workflows.html#backlog" data-lightbox="lb-backlog-burn" aria-label="Workflow diagram for backlog-burn" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Work through open issues and pull requests together. Ask for triage only to see recommendations before anyone edits code or closes issues.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-backlog-burn" aria-label="Install instructions for backlog-burn">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#backlog" data-lightbox="lb-backlog-burn" aria-label="Workflow diagram for backlog-burn" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md" aria-label="Source for backlog-burn on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/backlog-burn/SKILL.md" aria-label="Source for backlog-burn on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-backlog-burn">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">backlog-burn</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-backlog-burn">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">backlog-burn</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use backlog-burn for triage only. Tell me which issues are already fixed and which pull requests need review.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-ship">ship</a>, <a href="#skill-plan-report">plan-report</a>, <a href="#skill-babysitter">babysitter</a>, and <a href="#skill-implement">implement</a>.</p>
               <p class="t3-preflight">Use T3 with native delegation and access to the target projects. See the <a href="https://github.com/seankoji-com/.agents#use-backlog-burn-with-native-t3-delegates">README</a> for model selection.</p>
@@ -301,18 +308,19 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-settle" tabindex="-1">
-            <div class="skill-heading" id="install-settle" tabindex="-1">
-              <h3>settle</h3>
+            <div class="skill-heading">
+              <h3 id="install-settle" tabindex="-1">settle</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-settle" href="#install-settle" aria-label="Install instructions for settle">Install</a>
+                <a class="diagram" href="#install-settle" data-lightbox="lb-settle" aria-label="Workflow diagram for settle" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">T3 for thread closure</span>
             </div>
             <p class="skill-description">Save decisions, clean up temporary files and close a finished T3 conversation. Unresolved work stays open.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-settle" aria-label="Install instructions for settle">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/settle/SKILL.md" aria-label="Source for settle on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/settle/SKILL.md" aria-label="Source for settle on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-settle">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">settle</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-settle">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">settle</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Settle this thread and save the decisions we made.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-reremember">reremember</a> and <a href="#skill-ship">ship</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -320,18 +328,19 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-raise-issue" tabindex="-1">
-            <div class="skill-heading" id="install-raise-issue" tabindex="-1">
-              <h3>raise-issue</h3>
+            <div class="skill-heading">
+              <h3 id="install-raise-issue" tabindex="-1">raise-issue</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-raise-issue" href="#install-raise-issue" aria-label="Install instructions for raise-issue">Install</a>
+                <a class="diagram" href="#install-raise-issue" data-lightbox="lb-raise-issue" aria-label="Workflow diagram for raise-issue" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">T3 for background work</span>
             </div>
             <p class="skill-description">Check for duplicates, then draft or file a GitHub issue. Background filing needs T3. Ask explicitly to work in the current conversation instead.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-raise-issue" aria-label="Install instructions for raise-issue">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-issue/SKILL.md" aria-label="Source for raise-issue on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-issue/SKILL.md" aria-label="Source for raise-issue on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-raise-issue">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">raise-issue</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-raise-issue">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">raise-issue</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Raise an issue for the flaky login test with the failing logs.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-github-writing">github-writing</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -341,20 +350,24 @@ gtag('config', 'G-MRNZHQQ75X');
         </ul>
       </div>
       <div class="group" id="group-review">
-        <h2>Review and improve</h2>
+        <div class="band">
+          <div><small>03　/　5 skills</small><h2>Review and improve</h2></div>
+          <img src="media/review.svg" alt="">
+        </div>
         <ul class="skills">
           <li class="skill" id="skill-review" tabindex="-1">
-            <div class="skill-heading" id="install-review" tabindex="-1">
-              <h3>review</h3>
+            <div class="skill-heading">
+              <h3 id="install-review" tabindex="-1">review</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-review" href="#install-review" aria-label="Install instructions for review">Install</a>
+                <a class="diagram" href="#install-review" data-lightbox="lb-review" aria-label="Workflow diagram for review" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Ask a separate reviewer to check a plan, code change or release. Get findings in order of severity, with evidence and no edits.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-review" aria-label="Install instructions for review">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/SKILL.md" aria-label="Source for review on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/review/SKILL.md" aria-label="Source for review on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-review">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">review</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-review">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">review</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use review to check this branch against the brief. Do not edit files.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-implement">implement</a>, <a href="#skill-raise-issue">raise-issue</a>, and <a href="#skill-github-writing">github-writing</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -362,18 +375,19 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-ocr" tabindex="-1">
-            <div class="skill-heading" id="install-ocr" tabindex="-1">
-              <h3>ocr</h3>
+            <div class="skill-heading">
+              <h3 id="install-ocr" tabindex="-1">ocr</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-ocr" href="#install-ocr" aria-label="Install instructions for ocr">Install</a>
+                <a class="diagram" href="#install-ocr" data-lightbox="lb-ocr" aria-label="Workflow diagram for ocr" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Run OpenCodeReview on a fixed set of code changes. Get one grouped report, separate from the formal review.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-ocr" aria-label="Install instructions for ocr">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/ocr/SKILL.md" aria-label="Source for ocr on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/ocr/SKILL.md" aria-label="Source for ocr on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-ocr">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">ocr</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-ocr">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">ocr</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Run OCR on the changes in this commit. Opus wrote them. Ask before sharing code.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>.</p>
               <p class="t3-preflight">On T3 Code, also install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -381,38 +395,38 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-review-loop" tabindex="-1">
-            <div class="skill-heading" id="install-review-loop" tabindex="-1">
-              <h3>review-loop</h3>
+            <div class="skill-heading">
+              <h3 id="install-review-loop" tabindex="-1">review-loop</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-review-loop" href="#install-review-loop" aria-label="Install instructions for review-loop">Install</a>
+                <a class="diagram" href="workflows.html#rounds" data-lightbox="lb-review-loop" aria-label="Workflow diagram for review-loop" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Have a reviewer score the change, then let the coding agent fix problems and request another check. The score chart shows progress across rounds.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-review-loop" aria-label="Install instructions for review-loop">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#rounds" data-lightbox="lb-review-loop" aria-label="Workflow diagram for review-loop" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/review-loop/SKILL.md" aria-label="Source for review-loop on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/review-loop/SKILL.md" aria-label="Source for review-loop on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-review-loop">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">review-loop</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-review-loop">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">review-loop</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use review-loop on the search fix until review scores it 9 or higher.</q></p>
               <p class="helpers">Supporting skills include <a href="#skill-review">review</a>, <a href="#skill-implement">implement</a>, and <a href="#skill-raise-pr">raise-pr</a>.</p>
               <a href="#skill-review-loop">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-hillclimb" tabindex="-1">
-            <div class="skill-heading" id="install-hillclimb" tabindex="-1">
-              <h3>hillclimb</h3>
+            <div class="skill-heading">
+              <h3 id="install-hillclimb" tabindex="-1">hillclimb</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-hillclimb" href="#install-hillclimb" aria-label="Install instructions for hillclimb">Install</a>
+                <a class="diagram" href="workflows.html#rounds" data-lightbox="lb-hillclimb" aria-label="Workflow diagram for hillclimb" aria-haspopup="dialog">Diagram</a>
+              </div>
               <span class="tag">Requires T3 Code</span>
             </div>
             <p class="skill-description">Agree on a target score and judges, then improve the work over repeated rounds. For a screen, judges try the running interface.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-hillclimb" aria-label="Install instructions for hillclimb">Install</a>
-              <a class="demo-action" data-kind="flow" href="workflows.html#rounds" data-lightbox="lb-hillclimb" aria-label="Workflow diagram for hillclimb" aria-haspopup="dialog">Diagram</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/hillclimb/SKILL.md" aria-label="Source for hillclimb on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/hillclimb/SKILL.md" aria-label="Source for hillclimb on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-hillclimb">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">hillclimb</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-hillclimb">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">hillclimb</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Run hillclimb on the onboarding flow until it scores 8 out of 10.</q></p>
               <p class="helpers">Hillclimb uses <a href="#skill-review-loop">review-loop</a>. Delivery uses <a href="#skill-raise-pr">raise-pr</a> and <a href="#skill-raise-issue">raise-issue</a>.</p>
               <p class="t3-preflight">On T3 Code, install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
@@ -420,17 +434,18 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-test-writer" tabindex="-1">
-            <div class="skill-heading" id="install-test-writer" tabindex="-1">
-              <h3>test-writer</h3>
+            <div class="skill-heading">
+              <h3 id="install-test-writer" tabindex="-1">test-writer</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-test-writer" href="#install-test-writer" aria-label="Install instructions for test-writer">Install</a>
+                <a class="diagram" href="#install-test-writer" data-lightbox="lb-test-writer" aria-label="Workflow diagram for test-writer" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Write a test that fails when a bug returns. Check that valid inputs still work, or review existing tests for gaps and unreliable results.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-test-writer" aria-label="Install instructions for test-writer">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/test-writer/SKILL.md" aria-label="Source for test-writer on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/test-writer/SKILL.md" aria-label="Source for test-writer on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-test-writer">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">test-writer</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-test-writer">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">test-writer</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use test-writer to add regression tests for the date parsing bug.</q></p>
               <a href="#skill-test-writer">Close install instructions</a>
             </div>
@@ -438,20 +453,24 @@ gtag('config', 'G-MRNZHQQ75X');
         </ul>
       </div>
       <div class="group" id="group-write">
-        <h2>Write on GitHub</h2>
+        <div class="band">
+          <div><small>04　/　1 skill</small><h2>Write on GitHub</h2></div>
+          <img src="media/write.svg" alt="">
+        </div>
         <ul class="skills">
           <li class="skill" id="skill-github-writing" tabindex="-1">
-            <div class="skill-heading" id="install-github-writing" tabindex="-1">
-              <h3>github-writing</h3>
+            <div class="skill-heading">
+              <h3 id="install-github-writing" tabindex="-1">github-writing</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-github-writing" href="#install-github-writing" aria-label="Install instructions for github-writing">Install</a>
+                <a class="diagram" href="#install-github-writing" data-lightbox="lb-github-writing" aria-label="Workflow diagram for github-writing" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Credit the AI model that wrote a GitHub post and the person it represents in a visible byline.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-github-writing" aria-label="Install instructions for github-writing">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/github-writing/SKILL.md" aria-label="Source for github-writing on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/github-writing/SKILL.md" aria-label="Source for github-writing on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-github-writing">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">github-writing</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-github-writing">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">github-writing</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use github-writing to draft the release notes.</q></p>
               <a href="#skill-github-writing">Close install instructions</a>
             </div>
@@ -459,52 +478,58 @@ gtag('config', 'G-MRNZHQQ75X');
         </ul>
       </div>
       <div class="group" id="group-setup">
-        <h2>Fix agent setup</h2>
+        <div class="band">
+          <div><small>05　/　4 skills</small><h2>Fix agent setup</h2></div>
+          <img src="media/setup.svg" alt="">
+        </div>
         <ul class="skills">
           <li class="skill" id="skill-agent-tuneup" tabindex="-1">
-            <div class="skill-heading" id="install-agent-tuneup" tabindex="-1">
-              <h3>agent-tuneup</h3>
+            <div class="skill-heading">
+              <h3 id="install-agent-tuneup" tabindex="-1">agent-tuneup</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-agent-tuneup" href="#install-agent-tuneup" aria-label="Install instructions for agent-tuneup">Install</a>
+                <a class="diagram" href="#install-agent-tuneup" data-lightbox="lb-agent-tuneup" aria-label="Workflow diagram for agent-tuneup" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Find out why a skill is missing, a command needs approval or a tool cannot connect. Trace the problem to the setting that controls it.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-agent-tuneup" aria-label="Install instructions for agent-tuneup">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/agent-tuneup/SKILL.md" aria-label="Source for agent-tuneup on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/agent-tuneup/SKILL.md" aria-label="Source for agent-tuneup on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-agent-tuneup">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">agent-tuneup</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-agent-tuneup">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">agent-tuneup</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use agent-tuneup to find out why my agent cannot see the review skill.</q></p>
               <a href="#skill-agent-tuneup">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-reremember" tabindex="-1">
-            <div class="skill-heading" id="install-reremember" tabindex="-1">
-              <h3>reremember</h3>
+            <div class="skill-heading">
+              <h3 id="install-reremember" tabindex="-1">reremember</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-reremember" href="#install-reremember" aria-label="Install instructions for reremember">Install</a>
+                <a class="diagram" href="#install-reremember" data-lightbox="lb-reremember" aria-label="Workflow diagram for reremember" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Correct outdated project notes. Check a remembered claim against the code and record the evidence for future sessions.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-reremember" aria-label="Install instructions for reremember">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/reremember/SKILL.md" aria-label="Source for reremember on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/reremember/SKILL.md" aria-label="Source for reremember on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-reremember">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">reremember</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-reremember">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">reremember</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>Use reremember to correct the retry policy. The code no longer retries HTTP 408.</q></p>
               <a href="#skill-reremember">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-eval" tabindex="-1">
-            <div class="skill-heading" id="install-eval" tabindex="-1">
-              <h3>eval</h3>
+            <div class="skill-heading">
+              <h3 id="install-eval" tabindex="-1">eval</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-eval" href="#install-eval" aria-label="Install instructions for eval">Install</a>
+                <a class="diagram" href="#install-eval" data-lightbox="lb-eval" aria-label="Workflow diagram for eval" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Compare the same task with and without a skill. See whether a proposed rewrite improves the result on each model.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-eval" aria-label="Install instructions for eval">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/eval/SKILL.md" aria-label="Source for eval on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/eval/SKILL.md" aria-label="Source for eval on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-eval">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">eval</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-eval">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">eval</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>/eval Plan a comparison of two versions of think. Keep it offline.</q></p>
               <p><a href="workflows.html#eval">See how to compare model upgrades</a> or <a href="https://github.com/seankoji-com/.agents/blob/main/skills/eval/references/evidence.md#replay-the-editing-trials">replay an editing example offline</a>. Live runs require isolated sessions.</p>
               <p>Invoke this skill explicitly, for example with <code>/eval</code> in Claude Code or <code>$eval</code> in Codex. Agents do not pick it up on their own.</p>
@@ -512,17 +537,18 @@ gtag('config', 'G-MRNZHQQ75X');
             </div>
           </li>
           <li class="skill" id="skill-new-skill" tabindex="-1">
-            <div class="skill-heading" id="install-new-skill" tabindex="-1">
-              <h3>new-skill</h3>
+            <div class="skill-heading">
+              <h3 id="install-new-skill" tabindex="-1">new-skill</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-new-skill" href="#install-new-skill" aria-label="Install instructions for new-skill">Install</a>
+                <a class="diagram" href="#install-new-skill" data-lightbox="lb-new-skill" aria-label="Workflow diagram for new-skill" aria-haspopup="dialog">Diagram</a>
+              </div>
             </div>
             <p class="skill-description">Add a skill to this library. Write its instructions, test which requests should trigger it and register it in the catalogue.</p>
-            <div class="skill-actions">
-              <a class="install-action" href="#install-new-skill" aria-label="Install instructions for new-skill">Install</a>
-              <a href="https://github.com/seankoji-com/.agents/blob/main/skills/new-skill/SKILL.md" aria-label="Source for new-skill on GitHub (SKILL.md)">Source</a>
-            </div>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/new-skill/SKILL.md" aria-label="Source for new-skill on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
             <div class="skill-install">
-              <div class="term"><pre class="cmd" id="cmd-new-skill">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">new-skill</span></pre></div>
-              <p>Run this in your project folder and choose your agent if prompted.</p>
+              <div class="term"><pre class="cmd" id="cmd-new-skill">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">new-skill</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
               <p>Try asking <q>/new-skill for drafting weekly status updates.</q></p>
               <p>Invoke this skill explicitly, for example with <code>/new-skill</code> in Claude Code or <code>$new-skill</code> in Codex. Agents do not pick it up on their own.</p>
               <a href="#skill-new-skill">Close install instructions</a>
@@ -534,20 +560,20 @@ gtag('config', 'G-MRNZHQQ75X');
     </section>
 
     <section id="how" aria-labelledby="how-title">
-      <h2 id="how-title">Install a skill in your project</h2>
+      <h2 id="how-title">Install a skill for all your projects</h2>
       <ol class="steps">
-        <li><h3>Read the instructions</h3><p>Open Source next to a skill. Check its <code>SKILL.md</code> file and any scripts it runs. Your agent still needs access to the tools the skill uses.</p></li>
-        <li><h3>Choose what to install</h3><p>Open Install for one skill. <span id="multi-install-hint" hidden>For several, tick their boxes. Include helpers adds the supporting skills listed for your choices, one level deep.</span></p></li>
-        <li><h3>Run the command</h3><p>Paste the command into a terminal in your project folder. <code>npx</code> runs the <a href="https://github.com/vercel-labs/skills">Skills CLI</a>, which installs the skill for your chosen agents. Add <code>-g</code> to use it across projects.</p></li>
+        <li><h3>Read the instructions</h3><p>Choose the GitHub icon at the end of a row. Check its <code>SKILL.md</code> file and any scripts it runs. Your agent still needs access to the tools the skill uses.</p></li>
+        <li><h3>Choose what to install</h3><p>Use Diagram to see the steps and supporting skills. Choose Copy for the global install command.</p></li>
+        <li><h3>Run the command</h3><p>Paste the command into a terminal from any folder. <code>npx</code> runs the <a href="https://github.com/vercel-labs/skills">Skills CLI</a>, which installs the skill for your chosen agents. The <code>--global</code> flag makes the skill available across projects for your user account.</p></li>
       </ol>
       <div class="cli-panel">
         <h3>Commands you will use</h3>
         <dl class="cli">
-          <div><dt><code>npx skills add seankoji-com/.agents</code></dt><dd>Pick skills from this library in the terminal.</dd></div>
-          <div><dt><code>npx skills add seankoji-com/.agents --skill think -g</code></dt><dd>Install one skill for every project.</dd></div>
-          <div><dt><code>npx skills list</code></dt><dd>Show what is installed.</dd></div>
+          <div><dt><code id="cmd-library">npx skills add seankoji-com/.agents --global</code></dt><dd>Pick skills from this library in the terminal.</dd></div>
+          <div><dt><code>npx skills add seankoji-com/.agents --skill think --global</code></dt><dd>Install one skill for every project.</dd></div>
+          <div><dt><code>npx skills list --global</code></dt><dd>Show what is installed.</dd></div>
           <div><dt><code>npx skills check</code> then <code>npx skills update</code></dt><dd>Look for newer versions, then install them.</dd></div>
-          <div><dt><code>npx skills remove think</code></dt><dd>Uninstall a skill.</dd></div>
+          <div><dt><code>npx skills remove think --global</code></dt><dd>Uninstall a skill.</dd></div>
         </dl>
         <p>Find skills from other authors at <a href="https://skills.sh/">skills.sh</a>, or see <a href="https://skills.sh/seankoji-com/.agents">this library's page</a> there. The CLI's <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">command reference</a> lists every flag.</p>
       </div>
@@ -555,10 +581,10 @@ gtag('config', 'G-MRNZHQQ75X');
     </section>
 
     <section id="agents-folder" aria-labelledby="agents-folder-title">
-      <h2 id="agents-folder-title">Project skills and personal skills</h2>
+      <h2 id="agents-folder-title">Find your global skills</h2>
       <div class="split">
         <div class="split-text">
-          <p>The folder tells you where a skill is available. Codex looks in <code>.agents/skills/</code> inside a project and <code>~/.agents/skills/</code> in your home folder. The <code>~</code> stands for home. Claude Code uses <code>.claude/skills/</code>.</p>
+          <p>Codex reads <code>~/.agents/skills/think/SKILL.md</code> across all your projects. Claude Code looks in <code>~/.claude/skills/</code>, so select Claude Code when you install.</p>
           <p>To edit the whole library, you can use Git to copy it to your computer. The command shown here puts the skills in Codex's personal folder. Skip this step if you used the installer.</p>
           <p class="note">If <code>~/.agents</code> already exists, leave it in place. Follow the <a href="https://github.com/seankoji-com/.agents#work-from-a-clone">instructions for a separate copy</a>.</p>
         </div>
@@ -637,49 +663,11 @@ gtag('config', 'G-MRNZHQQ75X');
   </main>
 
   <footer>
-    <p>To choose skills in the terminal, run <code>npx skills add seankoji-com/.agents</code>.</p>
+    <p>To choose skills in the terminal, run <code>npx skills add seankoji-com/.agents --global</code>.</p>
     <p>Tool logos from <a href="https://github.com/lobehub/lobe-icons">Lobe Icons</a> under the <a href="media/tools/LICENSE.txt">MIT licence</a>.</p>
     <p>Source, issues and the full documentation are on <a href="https://github.com/seankoji-com/.agents">GitHub</a>. MIT licensed.</p>
   </footer>
 </div>
-
-<div class="tray" id="tray" hidden>
-  <details class="wrap" id="tray-details">
-    <summary><strong id="tray-count">0 selected</strong><span>Install</span></summary>
-    <div class="tray-inner">
-      <div class="term"><pre class="cmd" id="tray-cmd" tabindex="0" aria-label="Selected skills install command"></pre><button type="button" class="copy" data-copy-target="tray-cmd" aria-label="Copy install command for selected skills">Copy</button></div>
-      <p class="tray-t3" id="tray-t3" hidden><button type="button" class="linkish" id="add-tuneup">Add agent-tuneup</button> to check model availability in T3.</p>
-      <div class="tray-controls">
-        <label class="pick"><input type="checkbox" id="with-helpers" aria-label="Include helpers called directly by the selected skills" checked> Include helpers</label>
-        <button type="button" class="linkish" id="clear">Clear selection</button>
-      </div>
-    </div>
-  </details>
-</div>
-
-<dialog class="lightbox" id="lb-plan-report" aria-labelledby="lb-plan-report-title">
-  <div class="lb-inner">
-    <header class="lb-head">
-      <div><p class="eyebrow">plan-report · screenshot</p><h2 id="lb-plan-report-title">A progress report mid-run</h2></div>
-      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
-    </header>
-    <a class="lb-shot" href="media/plan-report.png"><img src="media/plan-report.png" width="2560" height="2000" loading="lazy" alt="A plan-report page: a decision awaiting the owner, 67% of estimated work done, and a timeline of the remaining tasks with build, review and forecast bars against a now line."></a>
-    <p class="lb-caption">This example uses fictional tasks and times. The report shows decisions waiting on you, progress against the approved estimate, the critical path and each remaining task's build and review time. The final report compares actual work with the original estimates.</p>
-    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">Read plan-report's SKILL.md</a> · <a href="media/plan-report.png">Open full size</a></p>
-  </div>
-</dialog>
-
-<dialog class="lightbox" id="lb-choose-design" aria-labelledby="lb-choose-design-title">
-  <div class="lb-inner">
-    <header class="lb-head">
-      <div><p class="eyebrow">choose-design · screenshot</p><h2 id="lb-choose-design-title">Two options, side by side</h2></div>
-      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
-    </header>
-    <a class="lb-shot" href="media/choose-design.png"><img src="media/choose-design.png" width="2480" height="1490" loading="lazy" alt="Two settings-page mockups in separate frames. Option A uses a sidebar and toggles, option B uses pill tabs, cards and a sticky save bar. Numbered markers such as A-F1 point to decisions explained in a legend under each mockup."></a>
-    <p class="lb-caption">Two designers worked from the same brief. Compare the layouts and use the labels to describe which parts you want to keep. For example, ask for layout A with the save bar from B.</p>
-    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">Read choose-design's SKILL.md</a> · <a href="media/choose-design.png">Open full size</a></p>
-  </div>
-</dialog>
 
 <dialog class="lightbox" id="lb-ship" aria-labelledby="lb-ship-title">
   <div class="lb-inner">
@@ -828,20 +816,318 @@ gtag('config', 'G-MRNZHQQ75X');
   </div>
 </dialog>
 
+<dialog class="lightbox" id="lb-vote" aria-labelledby="lb-vote-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">vote · workflow</p><h2 id="lb-vote-title">Three models consider the same choice.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Do their answers agree?</strong>
+        <ul role="list">
+          <li><strong>Two agree</strong><span>Use the majority for a routine, reversible decision.</span></li>
+          <li><strong>Split or high stakes</strong><span>Bring the decision to the owner. A vote cannot grant permission.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/vote/SKILL.md">Read vote's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-challenge" aria-labelledby="lb-challenge-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">challenge · workflow</p><h2 id="lb-challenge-title">Give a reviewer your proposal.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Does the approach hold up?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Keep the proposal and record the assumptions.</span></li>
+          <li><strong>Concerns remain</strong><span>Compare the risks with a simpler alternative before editing.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/challenge/SKILL.md">Read challenge's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-choose-design" aria-labelledby="lb-choose-design-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">choose-design · workflow</p><h2 id="lb-choose-design-title">Describe the page and its audience.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Compare the mockups.</strong>
+        <ul role="list">
+          <li><strong>One stands out</strong><span>Choose the design and specify any refinements.</span></li>
+          <li><strong>None fit</strong><span>Explain what needs to change and compare another round.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <a class="lb-shot" href="media/choose-design.png"><img src="media/choose-design.png" width="2480" height="1490" loading="lazy" alt="Two settings-page mockups in separate frames. Option A uses a sidebar and toggles, option B uses pill tabs, cards and a sticky save bar. Numbered markers such as A-F1 point to decisions explained in a legend under each mockup."></a>
+    <p class="lb-caption">Two designers worked from the same brief. Compare the layouts and use the labels to describe which parts you want to keep. For example, ask for layout A with the save bar from B.</p>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/choose-design/SKILL.md">Read choose-design's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-focus-group" aria-labelledby="lb-focus-group-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">focus-group · workflow</p><h2 id="lb-focus-group-title">Describe the product and audience.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Compare simulated reactions.</strong>
+        <ul role="list">
+          <li><strong>Common response</strong><span>Turn a pattern into a question for real users.</span></li>
+          <li><strong>Different reactions</strong><span>Identify who to interview. Simulated reactions are not user research.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/focus-group/SKILL.md">Read focus-group's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-plan-report" aria-labelledby="lb-plan-report-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">plan-report · workflow</p><h2 id="lb-plan-report-title">Bring together the plan and progress so far.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is a decision holding up work?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Show the choice and who needs to make it.</span></li>
+          <li><strong>No</strong><span>Compare the timeline with the original estimate.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <a class="lb-shot" href="media/plan-report.png"><img src="media/plan-report.png" width="2560" height="2000" loading="lazy" alt="A plan-report page: a decision awaiting the owner, 67% of estimated work done, and a timeline of the remaining tasks with build, review and forecast bars against a now line."></a>
+    <p class="lb-caption">This example uses fictional tasks and times. The report shows decisions waiting on you, progress against the approved estimate, the critical path and each remaining task's build and review time. The final report compares actual work with the original estimates.</p>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/plan-report/SKILL.md">Read plan-report's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-raise-pr" aria-labelledby="lb-raise-pr-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">raise-pr · workflow</p><h2 id="lb-raise-pr-title">Gather the diff, checks and review notes.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is there an existing pull request?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Update its description and evidence.</span></li>
+          <li><strong>No</strong><span>Open a pull request when authorised. Include any verification gaps.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-pr/SKILL.md">Read raise-pr's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-settle" aria-labelledby="lb-settle-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">settle · workflow</p><h2 id="lb-settle-title">Check the requested outcome and saved work.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is anything unfinished or at risk?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Keep the thread open. Preserve the work and explain the blocker.</span></li>
+          <li><strong>No</strong><span>Request settlement and verify the thread state.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/settle/SKILL.md">Read settle's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-raise-issue" aria-labelledby="lb-raise-issue-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">raise-issue · workflow</p><h2 id="lb-raise-issue-title">Describe the problem and search existing issues.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is it already tracked?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Link the existing issue and identify new evidence.</span></li>
+          <li><strong>No</strong><span>Draft the report. File it when authorised.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/raise-issue/SKILL.md">Read raise-issue's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-review" aria-labelledby="lb-review-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">review · workflow</p><h2 id="lb-review-title">Give an independent reviewer the exact change.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Are there actionable findings?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Rank findings by severity and include evidence.</span></li>
+          <li><strong>No</strong><span>Report what passed and what remains untested.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/review/SKILL.md">Read review's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-ocr" aria-labelledby="lb-ocr-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">ocr · workflow</p><h2 id="lb-ocr-title">Choose the exact changes for OpenCodeReview.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is an appropriate reviewer available and authorised?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Run the review and group related findings.</span></li>
+          <li><strong>No</strong><span>Report the missing access or permission before sharing code.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/ocr/SKILL.md">Read ocr's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-test-writer" aria-labelledby="lb-test-writer-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">test-writer · workflow</p><h2 id="lb-test-writer-title">Describe the bug and a valid example.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Does the new test catch the original bug?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Verify the fix passes and valid inputs still work.</span></li>
+          <li><strong>No</strong><span>Revisit the example and assertion before trusting the test.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/test-writer/SKILL.md">Read test-writer's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-github-writing" aria-labelledby="lb-github-writing-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">github-writing · workflow</p><h2 id="lb-github-writing-title">Identify the author and who they represent.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Is the byline accurate?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Include it with the GitHub draft.</span></li>
+          <li><strong>No</strong><span>Confirm the missing attribution before posting.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/github-writing/SKILL.md">Read github-writing's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-agent-tuneup" aria-labelledby="lb-agent-tuneup-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">agent-tuneup · workflow</p><h2 id="lb-agent-tuneup-title">Reproduce a missing skill or tool failure.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Which setting controls it?</strong>
+        <ul role="list">
+          <li><strong>Source identified</strong><span>Correct the authorised setting and verify it in a fresh session.</span></li>
+          <li><strong>Still unclear</strong><span>Compare installed settings with the source before making changes.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/agent-tuneup/SKILL.md">Read agent-tuneup's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-reremember" aria-labelledby="lb-reremember-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">reremember · workflow</p><h2 id="lb-reremember-title">Compare a remembered claim with current evidence.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Does the claim still hold?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Keep the verified decision and supporting evidence.</span></li>
+          <li><strong>No</strong><span>Record the correction and supersede the outdated note.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/reremember/SKILL.md">Read reremember's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-eval" aria-labelledby="lb-eval-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">eval · workflow</p><h2 id="lb-eval-title">Run the same tasks with and without the skill.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>How do the results compare?</strong>
+        <ul role="list">
+          <li><strong>Consistent improvement</strong><span>Report the gains for each model and task.</span></li>
+          <li><strong>Mixed results</strong><span>Inspect regressions and refine the skill before adopting it.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/eval/SKILL.md">Read eval's SKILL.md</a></p>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lb-new-skill" aria-labelledby="lb-new-skill-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">new-skill · workflow</p><h2 id="lb-new-skill-title">Describe the job and write SKILL.md.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>Does the skill trigger on the right requests?</strong>
+        <ul role="list">
+          <li><strong>Yes</strong><span>Register it in the library and check the catalogue.</span></li>
+          <li><strong>No</strong><span>Adjust its description and retry positive and negative examples.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/new-skill/SKILL.md">Read new-skill's SKILL.md</a></p>
+  </div>
+</dialog>
+
 <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
 
 <script>
-const REPO = "seankoji-com/.agents";
-
 const catalogue = document.getElementById("catalogue");
-const skills = Array.from(catalogue.querySelectorAll(".skill"), row => ({
-  name: row.querySelector("h3").textContent,
-  row,
-  install: row.querySelector(".skill-install"),
-  t3prep: Boolean(row.querySelector(".t3-preflight")),
-  uses: Array.from(row.querySelectorAll(".helpers a"), link => link.hash.slice("#skill-".length)),
-}));
-const byName = Object.fromEntries(skills.map(skill => [skill.name, skill]));
 const el = (tag, props = {}, ...kids) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids.filter(k => k !== null && k !== undefined));
@@ -865,28 +1151,31 @@ function anchorFor(id, label) {
   return link;
 }
 document.querySelectorAll("main section[id] > h2, main aside[id] > h2").forEach(h => {
-  h.append(anchorFor(h.parentElement.id, h.textContent));
+  h.append(anchorFor(h.id || h.parentElement.id, h.textContent));
 });
-catalogue.querySelectorAll(".group > h2").forEach(h => {
-  h.append(anchorFor(h.parentElement.id, h.textContent));
+catalogue.querySelectorAll(".group").forEach(group => {
+  const h = group.querySelector("h2");
+  h.append(anchorFor(group.id, h.textContent));
 });
 
-// Add copy and multi-skill selection over the HTML catalog.
-const picked = new Set();
-for (const { name, row, install } of skills) {
-  const box = el("input", { type: "checkbox", value: name });
-  box.setAttribute("aria-label", `Select ${name}`);
-  box.setAttribute("aria-controls", "tray");
-  box.addEventListener("change", () => {
-    if (box.checked) picked.add(name);
-    else picked.delete(name);
-    renderTray();
-  });
-  row.querySelector(".skill-heading").prepend(box);
-  row.querySelector("h3").append(anchorFor(row.id, name));
-  install.querySelector(".term").append(copyButton(`cmd-${name}`, `Copy install command for ${name}`));
+// Leave the install anchors usable when scripts are disabled.
+for (const link of document.querySelectorAll("[data-command]")) {
+  const id = link.dataset.command;
+  const command = document.getElementById(id).textContent;
+  const button = copyButton(id, "Copy " + command);
+  button.dataset.preview = command;
+  link.replaceWith(button);
 }
-document.getElementById("multi-install-hint").hidden = false;
+for (const row of catalogue.querySelectorAll(".skill")) {
+  const heading = row.querySelector("h3");
+  heading.append(anchorFor(row.id, heading.textContent));
+  const dialog = document.getElementById(row.querySelector("[data-lightbox]").dataset.lightbox);
+  dialog.style.setProperty("--chapter", getComputedStyle(row).getPropertyValue("--chapter"));
+  const links = dialog.querySelector(".lb-links");
+  for (const note of row.querySelectorAll(".skill-install > p:not(:first-of-type)")) {
+    links.before(note.cloneNode(true));
+  }
+}
 document.querySelectorAll(".term[data-copy]").forEach(term => {
   const command = term.querySelector(".cmd");
   term.append(copyButton(command.id, `Copy command: ${command.textContent}`));
@@ -902,53 +1191,7 @@ document.addEventListener("click", e => {
 });
 document.querySelectorAll("dialog.lightbox").forEach(dialog => {
   // A click on the dialog element itself lands on the backdrop; content sits in .lb-inner.
-  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
-});
-
-// Tray
-const tray = document.getElementById("tray");
-const trayDetails = document.getElementById("tray-details");
-const withHelpers = document.getElementById("with-helpers");
-const trayCommand = document.getElementById("tray-cmd");
-new ResizeObserver(() => {
-  document.documentElement.style.setProperty("--tray-height", `${tray.offsetHeight}px`);
-}).observe(tray);
-// Direct helpers only: following links transitively pulls in most of the library.
-function withDirectHelpers(names) {
-  const out = new Set(names);
-  names.forEach(n => byName[n].uses.forEach(u => out.add(u)));
-  return skills.map(s => s.name).filter(n => out.has(n));
-}
-function renderTray() {
-  tray.hidden = picked.size === 0;
-  if (!picked.size) {
-    trayDetails.open = false;
-    return;
-  }
-  const chosen = skills.map(s => s.name).filter(n => picked.has(n));
-  const names = withHelpers.checked ? withDirectHelpers(chosen) : chosen;
-  const extra = names.length - chosen.length;
-  document.getElementById("tray-count").textContent =
-    `${chosen.length} selected` + (extra ? ` + ${extra} helpers` : "");
-  document.getElementById("tray-t3").hidden =
-    names.includes("agent-tuneup") || !names.some(n => byName[n].t3prep);
-  const skillArgs = names.flatMap(name => [" ", el("span", { className: "skill-arg", textContent: name })]);
-  trayCommand.replaceChildren(
-    "npx skills add ", el("span", { className: "cmd-repo", textContent: REPO }), " ",
-    el("span", { className: "skill-flag", textContent: "--skill" }), ...skillArgs,
-  );
-}
-withHelpers.addEventListener("change", renderTray);
-document.getElementById("add-tuneup").addEventListener("click", () => {
-  catalogue.querySelector('input[type=checkbox][value="agent-tuneup"]').click();
-  tray.querySelector("[data-copy-target]").focus();
-});
-document.getElementById("clear").addEventListener("click", () => {
-  const boxes = catalogue.querySelectorAll("input:checked");
-  picked.clear();
-  boxes.forEach(box => { box.checked = false; });
-  renderTray();
-  boxes[0]?.focus();
+  dialog.addEventListener("click", e => { if (e.target === dialog || e.target.closest('a[href^="#"]')) dialog.close(); });
 });
 
 // Anchor copy: let the link navigate, and put the full URL on the clipboard.
@@ -979,13 +1222,19 @@ document.addEventListener("click", async e => {
     await navigator.clipboard.writeText(command.textContent);
     copied = true;
   } catch {
+    let target = command;
+    const row = button.closest(".skill");
+    if (row) {
+      row.querySelector(".manual")?.remove();
+      target = el("code", { className: "manual", textContent: command.textContent });
+      row.append(target);
+    }
     const range = document.createRange();
-    range.selectNodeContents(command);
+    range.selectNodeContents(target);
     const selection = getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    copied = document.execCommand("copy");
-    if (copied) selection.removeAllRanges();
+    target.scrollIntoView({block: "nearest"});
   }
   status.textContent = copied ? "Command copied." : "Copy the selected command manually.";
   button.textContent = copied ? "Copied" : "Copy";
