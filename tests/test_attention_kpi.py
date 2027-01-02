@@ -192,6 +192,7 @@ class AttentionTest(unittest.TestCase):
         result = self.submit('judged', judgments)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)['needless'], 0)
+        self.assertEqual(self.submit('judged', [dict(id='q001', match='yes')]).returncode, 2)
         self.assertEqual(result.stdout, self.run_cli('score')[1])
         for name in ('predictions.json', 'judged.json'):
             self.assertEqual((self.out / name).stat().st_mode & 0o777, 0o600)
@@ -205,6 +206,9 @@ class AttentionTest(unittest.TestCase):
         result = self.submit('predictions', rows)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)['scored'], 35)
+        self.assertEqual(self.submit('predictions', [dict(row, pick=2) for row in rows]).returncode, 2)
+        self.assertEqual(json.loads((self.out / 'predictions.json').read_text()), rows)
+        self.assertEqual(result.stdout, self.run_cli('score')[1])
 
     def test_a_new_window_drops_old_predictions(self):
         self.card(YES)

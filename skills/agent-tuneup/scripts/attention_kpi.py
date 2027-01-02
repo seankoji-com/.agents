@@ -181,9 +181,14 @@ def render(questions):
     return '\n'.join(lines)
 
 
-def write(path, text):
-    path.unlink(missing_ok=True)
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as stream:
+def write(path, text, *, replace=True):
+    if replace:
+        path.unlink(missing_ok=True)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        fail(f'{path.name} already exists; rerun score without --stdin')
+    with os.fdopen(fd, 'w', encoding='utf-8') as stream:
         stream.write(text)
 
 
@@ -256,7 +261,7 @@ def score(folder, submitted=None):
         else:
             unresolved.append(i)
     if submitted == 'predictions':
-        write(folder / 'predictions.json', json.dumps(list(predictions.values())))
+        write(folder / 'predictions.json', json.dumps(list(predictions.values())), replace=False)
     if unresolved:
         if submitted != 'judged' and not (folder / 'judged.json').is_file():
             lines = [JUDGE, '']
@@ -276,7 +281,7 @@ def score(folder, submitted=None):
             if row['match'] != 'unclear':
                 right[i] = row['match'] == 'yes'
         if submitted == 'judged':
-            write(folder / 'judged.json', json.dumps(list(judgments.values())))
+            write(folder / 'judged.json', json.dumps(list(judgments.values())), replace=False)
     sure = [i for i in right if predictions[i]['p'] >= SURE]
     alone = [i for i in sure if predictions[i]['never'] == 'none']
     needless = [i for i in alone if right[i]]
