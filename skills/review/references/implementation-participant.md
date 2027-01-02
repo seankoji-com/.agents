@@ -24,6 +24,11 @@ files unless your brief names them.
    Report missing proof.
    For visible behaviour, take a fresh screenshot of the affected state on the
    repaired revision.
+   Keep tests on the requested hosts and devices. Report unavailable targets.
+   For complete removals, check for leftover imports, assets, generated data
+   and dependencies. Preserve anything still used elsewhere.
+   Quote search patterns so the shell leaves matching to the search tool.
+   For example, `rg --files -g '*renderer*'` exits 1 on an empty directory.
 6. Return a product, design or scope decision to your parent with your
    recommendation. Do not ask the user directly or widen scope to settle it.
 7. Return a complete plain-text report: commits, base and head revisions,

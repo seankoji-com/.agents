@@ -106,7 +106,9 @@ one app. They use what T3 provides:
 - **Daily attention targets.** Each improvement report opens with how often agents
   asked you something they already knew. On each host,
   [`attention_kpi.py`](skills/agent-tuneup/scripts/attention_kpi.py) hides your
-  answers while a model predicts them. A question counts as needless when the
+  answers while a model predicts them. Miners without a file editor can submit
+  predictions and judgments through standard input. The helper checks every
+  prediction before revealing replies for judging. A question counts as needless when the
   model was at least 90% sure, a wrong call could be put right, and you agreed.
   The report compares that with a target of 5 a day, no irreversible wrong calls
   and at most one reversible one, then proposes one change. Agents still ask
@@ -853,7 +855,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 06893460f8692025fb5ac8eee40b2d931a1867c72e7a5c61c3ce3ae41ee74eae -->
+<!-- skills-review: 4d4bbcd1c0e8c7c44dcfd933c194c9a24547275ccf1652858f428294adb157b1 -->
 
 ### Idle host maintenance
 

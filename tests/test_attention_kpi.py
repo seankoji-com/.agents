@@ -169,6 +169,43 @@ class AttentionTest(unittest.TestCase):
                 self.assertEqual((code, out), (2, ''))
                 self.assertIn('predictions.json', err)
 
+    def submit(self, stage, rows):
+        return subprocess.run([sys.executable, '-B', str(SCRIPT), 'score', '--out', str(self.out),
+                               '--stdin', stage], cwd=self.root, input=json.dumps(rows),
+                              text=True, capture_output=True)
+
+    def test_stdin_without_an_editor(self):
+        self.card('only tomorrow')
+        self.questions()
+        row = dict(id='q001', pick=1, say='', p=95, kind='small_permission', never='none')
+        judgments = [dict(id='q001', match='no')]
+        self.assertEqual(self.submit('judged', judgments).returncode, 2)
+        for invalid in ([], [row, row], [dict(row, p=100)], [dict(row, id=None)], {}):
+            self.assertEqual(self.submit('predictions', invalid).returncode, 2)
+            self.assertFalse((self.out / 'predictions.json').exists())
+            self.assertFalse((self.out / 'judge.md').exists())
+        self.assertEqual(self.submit('predictions', [row]).returncode, 3)
+        self.assertEqual(self.submit('predictions', [dict(row, pick=2)]).returncode, 2)
+        self.assertEqual(json.loads((self.out / 'predictions.json').read_text()), [row])
+        self.assertEqual(self.submit('judged', [dict(id='q001', match='maybe')]).returncode, 2)
+        self.assertFalse((self.out / 'judged.json').exists())
+        result = self.submit('judged', judgments)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['needless'], 0)
+        self.assertEqual(result.stdout, self.run_cli('score')[1])
+        for name in ('predictions.json', 'judged.json'):
+            self.assertEqual((self.out / name).stat().st_mode & 0o777, 0o600)
+
+    def test_stdin_exact_choices(self):
+        for n in range(35):
+            self.card(YES, question=f'Question {n}?')
+        self.questions()
+        rows = [dict(id=f'q{n:03d}', pick=1, say='', p=95, kind='small_permission', never='none')
+                for n in range(1, 36)]
+        result = self.submit('predictions', rows)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['scored'], 35)
+
     def test_a_new_window_drops_old_predictions(self):
         self.card(YES)
         self.questions()
