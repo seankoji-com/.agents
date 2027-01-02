@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 SKILLS = ('babysitter', 'review-loop', 'challenge', 'focus-group',
           'agent-tuneup', 'reremember', 'test-writer', 'raise-issue', 'ship',
-          'think', 'review', 'choose-design', 'raise-pr',
+          'think', 'review', 'choose-design', 'raise-pr', 'hotpath',
           'implement', 'github-writing', 'hillclimb', 'backlog-burn', 'plan-report',
           'settle', 'ocr', 'new-skill', 'vote', 'eval')
 RETIRED = re.compile(r'agents-bootstrap|PKG/|(?:core|shared|plugins)/|bin/agents|'

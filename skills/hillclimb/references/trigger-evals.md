@@ -16,5 +16,5 @@ Run each in a fresh session; record which skill fires.
 1. Iterate with independent code review until the PR is clean. (expect: review-loop)
 2. Compare three design options. (expect: choose-design)
 3. Review this once. (expect: review)
-4. Optimise this SQL query. (expect: none)
+4. Optimise this SQL query. (expect: hotpath)
 5. Pressure-test this idea. (expect: challenge)

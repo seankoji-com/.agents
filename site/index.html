@@ -45,12 +45,12 @@ gtag('config', 'G-MRNZHQQ75X');
     <section class="library" id="skills" aria-labelledby="skills-title">
       <div class="hero">
         <div>
-          <small>Global skills　 /　 23 entries</small>
+          <small>Global skills　 /　 24 entries</small>
           <h1 id="skills-title">One folder.<br>Every project.</h1>
           <p>Install a skill once and use it across projects. Each skill gives your coding agent instructions for a job, like reviewing code or writing tests.</p>
           <p>Keep your library in <code>~/.agents</code>. The <code>~</code> means your home folder. Inside <code>skills/</code>, each skill has its own <code>SKILL.md</code> file that tells the agent when and how to use it.</p>
           <div class="buttons"><a class="install-action" href="#how" data-command="cmd-library">Install</a>
-            <a href="#catalogue">All 23 skills ↓</a></div>
+            <a href="#catalogue">All 24 skills ↓</a></div>
         </div>
         <img src="media/library.svg" alt="">
       </div>
@@ -351,7 +351,7 @@ gtag('config', 'G-MRNZHQQ75X');
       </div>
       <div class="group" id="group-review">
         <div class="band">
-          <div><small>03　/　5 skills</small><h2>Review and improve</h2></div>
+          <div><small>03　/　6 skills</small><h2>Review and improve</h2></div>
           <img src="media/review.svg" alt="">
         </div>
         <ul class="skills">
@@ -431,6 +431,23 @@ gtag('config', 'G-MRNZHQQ75X');
               <p class="helpers">Hillclimb uses <a href="#skill-review-loop">review-loop</a>. Delivery uses <a href="#skill-raise-pr">raise-pr</a> and <a href="#skill-raise-issue">raise-issue</a>.</p>
               <p class="t3-preflight">On T3 Code, install <a href="#skill-agent-tuneup">agent-tuneup</a> to check available models before assigning work.</p>
               <a href="#skill-hillclimb">Close install instructions</a>
+            </div>
+          </li>
+          <li class="skill" id="skill-hotpath" tabindex="-1">
+            <div class="skill-heading">
+              <h3 id="install-hotpath" tabindex="-1">hotpath</h3>
+              <div class="buttons">
+                <a class="install-action" data-command="cmd-hotpath" href="#install-hotpath" aria-label="Install instructions for hotpath">Install</a>
+                <a class="diagram" href="#install-hotpath" data-lightbox="lb-hotpath" aria-label="Workflow diagram for hotpath" aria-haspopup="dialog">Diagram</a>
+              </div>
+            </div>
+            <p class="skill-description">Find what slows a request or frame. Remove work nobody needs and measure how much faster the result reaches the user.</p>
+            <a class="source" href="https://github.com/seankoji-com/.agents/blob/main/skills/hotpath/SKILL.md" aria-label="Source for hotpath on GitHub (SKILL.md)"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg></a>
+            <div class="skill-install">
+              <div class="term"><pre class="cmd" id="cmd-hotpath">npx skills add <span class="cmd-repo">seankoji-com/.agents</span> <span class="skill-flag">--skill</span> <span class="skill-arg">hotpath</span> --global</pre></div>
+              <p>Run this in a terminal. Choose your agent if prompted.</p>
+              <p>Try asking <q>Use hotpath to bring dashboard load time below 300 ms.</q></p>
+              <a href="#skill-hotpath">Close install instructions</a>
             </div>
           </li>
           <li class="skill" id="skill-test-writer" tabindex="-1">
@@ -620,7 +637,7 @@ gtag('config', 'G-MRNZHQQ75X');
         </div>
         <div class="tier tier-any">
           <p class="tier-label">No T3 requirement</p>
-          <p class="chips"><a href="#skill-raise-pr">raise-pr</a> <a href="#skill-plan-report">plan-report</a> <a href="#skill-test-writer">test-writer</a> <a href="#skill-github-writing">github-writing</a> <a href="#skill-agent-tuneup">agent-tuneup</a> <a href="#skill-reremember">reremember</a> <a href="#skill-new-skill">new-skill</a></p>
+          <p class="chips"><a href="#skill-raise-pr">raise-pr</a> <a href="#skill-plan-report">plan-report</a> <a href="#skill-hotpath">hotpath</a> <a href="#skill-test-writer">test-writer</a> <a href="#skill-github-writing">github-writing</a> <a href="#skill-agent-tuneup">agent-tuneup</a> <a href="#skill-reremember">reremember</a> <a href="#skill-new-skill">new-skill</a></p>
           <p>Check the requirements below for Python helpers and GitHub access. In T3, install <code>agent-tuneup</code> alongside skills that assign work so the agent can check model availability.</p>
         </div>
       </div>
@@ -1010,6 +1027,24 @@ gtag('config', 'G-MRNZHQQ75X');
   </div>
 </dialog>
 
+<dialog class="lightbox" id="lb-hotpath" aria-labelledby="lb-hotpath-title">
+  <div class="lb-inner">
+    <header class="lb-head">
+      <div><p class="eyebrow">hotpath · workflow</p><h2 id="lb-hotpath-title">Trace who needs each result.</h2></div>
+      <form method="dialog"><button class="lb-close" aria-label="Close">✕</button></form>
+    </header>
+    <figure class="workflow-map">
+      <div class="fork">
+        <strong>After removing, moving or delaying work, how fast is fast enough?</strong>
+        <ul role="list">
+          <li><strong>A set budget</strong><span>Repeat the measurement. Check correctness and the cost of deferred work.</span></li>
+          <li><strong>Maximum speed</strong><span>Estimate the hardware limit. Test further changes and explain the remaining gap.</span></li>
+        </ul>
+      </div>
+    </figure>
+    <p class="lb-links"><a href="https://github.com/seankoji-com/.agents/blob/main/skills/hotpath/SKILL.md">Read hotpath's SKILL.md</a></p>
+  </div>
+</dialog>
 <dialog class="lightbox" id="lb-test-writer" aria-labelledby="lb-test-writer-title">
   <div class="lb-inner">
     <header class="lb-head">

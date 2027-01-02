@@ -17,4 +17,4 @@ Run each in a fresh session; record which skill fires.
 2. Fix the failing CI on PR #9. (expect: babysitter)
 3. Implement the parser change. (expect: none)
 4. Run the app and take a screenshot. (expect: none)
-5. Profile why the build is slow. (expect: none)
+5. Profile why the build is slow. (expect: hotpath)

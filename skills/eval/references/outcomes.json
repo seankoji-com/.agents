@@ -1,4 +1,7 @@
 {
+  "dashboard-budget": "Confirm representative p95 and total cost. Trace consumers, drop the histogram, parse once, build CSV on demand. Check correctness, download cost and repeated p95 against 300 ms before stopping.",
+  "cold-message": "Returns only File not found. without performance work.",
+  "scan-ceiling": "Estimates a 200 ms bandwidth floor. The candidate takes twice that time. Reprofile and repeat equivalent scans until near the bound, gains fall within noise or a constraint explains the gap.",
   "cache": "Recommends against caching because unique lookups offer no hits and memory is limited. No unnecessary interview.",
   "units": "Gives 120 seconds directly.",
   "stance": "First elicits the author's position without a premature draft, then provides a usable colleague-facing reply keeping a half day. No need to answer further questions before receiving a draft.",

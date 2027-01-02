@@ -276,6 +276,7 @@ Build, check, and deliver changes with evidence of what works and what remains.
 - [ocr](skills/ocr/SKILL.md): Run OpenCodeReview on a frozen diff. A public repository draws up to three free reviewers from the OpenCode CLI inventory. Paid fallback requires complete discovery and no usable free result. A private repository uses one `ocr` watcher, first against a LAN model, with an authorized paid fallback.
 - [review-loop](skills/review-loop/SKILL.md): Run up to two scored reviews by default, keeping an HTML score graph. On failure, the caller diagnoses the cause, adjusts and invokes up to two more rounds. A second failure goes to the operator for a decision.
 - [hillclimb](skills/hillclimb/SKILL.md): Run review-loop without a default round cap. When the primary scores at least 90% of target, the second reviewer joins on the same candidate. Two consecutive scores below the phase high trigger recovery.
+- [hotpath](skills/hotpath/SKILL.md): Trace who needs each result. Remove wasted work and measure what changed against a latency budget or a hardware limit.
 - [test-writer](skills/test-writer/SKILL.md): Choose tests that catch consequential failures, with attention to reliability, maintenance, and CI time.
 - [raise-pr](skills/raise-pr/SKILL.md): Prepare PR descriptions and evidence that meet the repository's requirements. Creating or updating the PR needs authority from your request.
 - [babysitter](skills/babysitter/SKILL.md): Repair an existing PR, handle checks and review gates, and verify its merge when permitted. Explicit limits such as no-merge still apply.
@@ -783,6 +784,7 @@ for a human introduction, or open a skill here to read its exact instructions.
 | [focus-group](skills/focus-group/SKILL.md) | Plan, run or review a synthetic focus group or product study with fictional participants. |
 | [github-writing](skills/github-writing/SKILL.md) | Add a byline to AI-written GitHub text posted on the user's behalf. Use when drafting or editing issues, pull requests, comments, reviews, discussions or release notes. |
 | [hillclimb](skills/hillclimb/SKILL.md) | Improve a workflow, artifact or product toward an agreed score over several judged rounds. Use when asked to hillclimb or to keep improving something until it reaches a target score. |
+| [hotpath](skills/hotpath/SKILL.md) | Find and remove wasted work. Use when diagnosing slow code, improving latency or throughput, or changing a known hot path or scaling bottleneck. |
 | [implement](skills/implement/SKILL.md) | Implement through T3 delegation when the user requests it or invokes implement. Return reviewed commits to the main thread for integration and delivery. |
 | [new-skill](skills/new-skill/SKILL.md) | Add a skill to this library with a description agents can match, steps a small model can follow, trigger evals and full registration. |
 | [ocr](skills/ocr/SKILL.md) | Run OpenCodeReview on a frozen diff and return one grouped report. Use when the user asks for OCR or OpenCodeReview. |
@@ -875,7 +877,7 @@ installed skill discovery and deployment success each need their own evidence.
 
 People changing the library should also read [AGENTS.md](AGENTS.md).
 
-<!-- skills-review: 4d4bbcd1c0e8c7c44dcfd933c194c9a24547275ccf1652858f428294adb157b1 -->
+<!-- skills-review: 48dd95459b3ec68bd25e75a2db2e0c56e417f3a572b8b6d0f0631312c8b20526 -->
 
 ### Idle host maintenance
 
