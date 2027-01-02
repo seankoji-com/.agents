@@ -163,6 +163,14 @@ class Bank(unittest.TestCase):
             (agents / 'skills/demo').mkdir(parents=True)
             (agents / 'skills/demo/SKILL.md').write_text('demo')
             arm = {'name': 'arm-under-test', 'agents': agents, 'dotfiles': dotfiles, 'rules': 'Read ~/.dotfiles/docs/agent-procedures.md'}
+            for label, rule in [('base', 'Check the draft'), ('candidate', 'Check the published version')]:
+                root = base / label
+                root.mkdir()
+                repo = runner.build({}, dict(arm, instructions=rule), root)
+                self.assertEqual((repo / 'CLAUDE.md').read_text(), rule)
+                self.assertEqual(runner.git(repo, 'status', '--porcelain'), '')
+            with self.assertRaisesRegex(ValueError, 'mask arm instructions'):
+                runner.build({'files': {'CLAUDE.md': 'fixture'}}, dict(arm, instructions='rule'), base / 'conflict')
             for case in runner.load_cases('.', 'all'):
                 with self.subTest(case['id']):
                     root = base / 'runs' / runner.folder_name(arm['name'], case['id'], 0)

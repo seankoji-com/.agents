@@ -71,15 +71,15 @@ one app. They use what T3 provides:
   Sonnet 5.6 at high effort. If Sonnet hits a quota or rate limit, the affected
   step retries once with Astra 6.3 at low effort. Linked hosts follow the same
   rule. The workflow skips subscriptions with a recorded active quota limit.
-  When Claude is already exhausted, reporting starts on Astra and Opus
+  When Claude is already exhausted, reporting starts on Astra and Sonnet
   repairs wait without consuming an attempt. If daily mining switches to
   Astra, the weekly draft uses Astra too.
   The coordinator reads
   the last day of T3 history on each linked host, read-only, and keeps only
   findings that would change what a future agent does. Each finding names the
   file that owns it and whether it needs a PR, an owner decision or T3
-  feedback, or only goes in the ledger. Each run opens a new thread that ends
-  with the report. The trigger host must run T3 in Sydney time with `~/.agents`
+  feedback, or only goes in the ledger. A separate thread posts the final
+  summary. The trigger host must run T3 in Sydney time with `~/.agents`
   registered as a project; other hosts are mined only where `~/.agents` is
   registered too. The coordinator follows every project cursor through the
   last page and reports incomplete scans separately from missing projects.
@@ -88,29 +88,49 @@ one app. They use what T3 provides:
   repositories it routes to and the weekly report brief come from an untracked
   `~/.config/improve-loop/config.json` on that host. The workflow saves the
   report, attention trend and ledger under `~/.local/state/improve-loop/`.
-  After saving the report, it runs [idle host maintenance](#idle-host-maintenance)
-  if enabled. It then asks Opus 5.6 at high effort to fix up to three problems per
+  It runs [idle host maintenance](#idle-host-maintenance) if enabled, then
+  asks Sonnet 5.6 at medium effort to fix up to three problems per
   repository in fresh local worktrees. Each must still be present, have
   high confidence, affect at least two threads and need no new authority.
-  Astra 6.3 at medium effort reviews the changes and the local check results.
-  The report lists pending work until the results arrive. Changes stay
-  uncommitted for the owner to inspect and publish.
+  Each fix must reproduce the failure on the original revision and pass the
+  replay, a control and a holdout. For instruction edits, the replay and
+  holdout must both improve and the control must pass on both revisions.
+  The workflow checks these results per finding, so code-only fixes in the
+  same batch can use their own tests. Astra 6.3 at high effort reviews the
+  evidence and the diff. The workflow checks the commit against the reviewed
+  bytes before it authorises delivery.
 
-  Repairs cover `.agents` on `origin/main` and `.dotfiles` on `origin/master`.
+  The private `repos` list accepts comma-separated GitHub owner/repository
+  names with matching registered checkouts under `~/repos` (use
+  `github-public-ci` for `.github`). These go through a PR, required checks,
+  merge and verification of the reviewed paths on the landed revision. The two direct entries
+  `~/.agents` and `~/.dotfiles` fast-forward `main` and `master` respectively
+  and use their own rollout tools. Every eligible fleet host must return
+  evidence for that revision. Manual-only devices stay outside automation.
+  Dotfiles publishes only on the designated Mac. A fresh session checks
+  GitHub and each required receiver. A partial deployment needs reconciliation
+  before retrying. A PR awaiting checks stays with its watcher and counts as
+  unverified in the summary until a merge can be confirmed.
+
+  Only after delivery attempts finish does the workflow post what went wrong,
+  what changed and what remains blocked. The dated summary lives in `reports/`.
+  The private `audits/` directory holds the detailed findings, host maintenance,
+  weekly draft and delivery receipts. Disable the old fixed-time poster when
+  installing this workflow so it cannot race the final summary.
   If the registered dotfiles project differs from the default, set
   `dotfilesProject` in the private config to `.dotfiles` or `repos/.dotfiles`
   relative to home. The ledger prevents repeat attempts on the same day.
   Interrupted, unreviewed or unaddressed work can retry on later days,
   up to three attempts in total. Policy changes and T3 feedback stay
   in the report for the owner.
-- **Daily attention targets.** Each improvement report opens with how often agents
+- **Daily attention targets.** Each private audit records how often agents
   asked you something they already knew. On each host,
   [`attention_kpi.py`](skills/agent-tuneup/scripts/attention_kpi.py) hides your
   answers while a model predicts them. Miners without a file editor can submit
   predictions and judgments through standard input. The helper checks every
   prediction before revealing replies for judging. A question counts as needless when the
   model was at least 90% sure, a wrong call could be put right, and you agreed.
-  The report compares that with a target of 5 a day, no irreversible wrong calls
+  The audit compares that with a target of 5 a day, no irreversible wrong calls
   and at most one reversible one, then proposes one change. Agents still ask
   wherever your rules say so; you decide whether to relax a rule.
 - **Scored loops in normal threads.** `review-loop` runs the rounds for
@@ -882,7 +902,7 @@ On idle machines it applies reversible updates on existing channels, respects
 pins and keeps project dependencies intact. It backs up dotfiles and settings
 before syncing clean checkouts or aligning non-sensitive preferences with
 the owner's tracked configuration. It leaves credentials, permissions,
-restarts and disruptive upgrades for the owner. The saved report lists the
+restarts and disruptive upgrades for the owner. The private audit lists the
 changes, checks, holds and rollback steps for each machine.
 
 ### Owner maintenance

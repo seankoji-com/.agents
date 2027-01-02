@@ -38,7 +38,7 @@ New runs wait while free memory is below `--min-free-mb`.
 | Procedures and references | `docs/` and `agents/references/` in the dotfiles checkout |
 | Shell guard | `home/.local/lib/t3-guard/` in the dotfiles checkout |
 | Skills | `skills/` in the library checkout |
-| Project AGENTS.md | `files` in a case |
+| Project AGENTS.md or CLAUDE.md | Use `--instructions base=before.md --instructions candidate=after.md` alongside those two arms. The runner loads each snapshot as the fixture’s CLAUDE.md. Omit fixture CLAUDE.md when comparing snapshots. |
 | Host system prompt | [env/system.md](env/system.md), a short stand-in for T3 Code's own text |
 | Tools and their answers | [mcp_tools.json](mcp_tools.json), and `mcp` or `cli` in a case |
 

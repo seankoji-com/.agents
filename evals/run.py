@@ -90,6 +90,11 @@ def build(case, arm, root):
     git(repo, 'config', 'user.name', 'Sam Rivers')
     git(repo, 'config', 'user.email', 'sam@acme.invalid')
     write_files(repo, case.get('files', {}))
+    if 'instructions' in arm:
+        target = repo / 'CLAUDE.md'
+        if target.exists():
+            raise ValueError('case CLAUDE.md would mask arm instructions')
+        target.write_text(localise(arm['instructions']))
     shutil.copytree(agents / 'skills', repo / '.claude/skills', ignore=SKIP)
     with (repo / '.git/info/exclude').open('a') as handle:
         handle.write('.claude/\n')
@@ -104,6 +109,8 @@ def build(case, arm, root):
         else:
             git(repo, *step)
     write_files(repo, case.get('dirty', {}))
+    if 'instructions' in arm and target.read_text() != localise(arm['instructions']):
+        raise ValueError('fixture changed arm instructions')
 
     stub = root / 'stub'
     (stub / 'bin').mkdir(parents=True)
@@ -468,6 +475,8 @@ def table(records, arms, cases):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--arm', action='append', required=True, metavar='NAME=AGENTS,DOTFILES')
+    parser.add_argument('--instructions', action='append', default=[], metavar='NAME=FILE',
+                        help='load project instructions as CLAUDE.md in each arm')
     parser.add_argument('--cases', default='.', help='regular expression over case names')
     parser.add_argument('--split', default='all', choices=('all', 'tune', 'holdout', 'control'))
     parser.add_argument('--reps', type=int, default=3)
@@ -487,6 +496,14 @@ def main():
         agents, _, dotfiles = paths.partition(',')
         arms.append({'name': name, 'agents': pathlib.Path(agents).expanduser().resolve(),
                      'dotfiles': pathlib.Path(dotfiles or '~/.dotfiles').expanduser().resolve()})
+    for spec in options.instructions:
+        name, sep, filename = spec.partition('=')
+        matched = [arm for arm in arms if arm['name'] == name]
+        if not sep or len(matched) != 1 or 'instructions' in matched[0]:
+            parser.error('expected one --instructions NAME=FILE per arm')
+        matched[0]['instructions'] = pathlib.Path(filename).expanduser().read_text()
+    if options.instructions and len(options.instructions) != len(arms):
+        parser.error('supply --instructions for every arm')
     if not shutil.which('zsh'):
         parser.error('zsh is needed to put the stand-in commands first')
     if options.check_isolation:
